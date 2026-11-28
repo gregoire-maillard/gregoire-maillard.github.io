@@ -43,7 +43,8 @@
     // 6.2 lesson flow: a wrong exercise comes back at most this many times
     RETRIES: 2,
     // 6.3 XP and streak
-    XP: { correct: 1, finish: 5, perfect: 5, review: 10, repeat: 0.5 },
+    XP: { correct: 1, finish: 5, perfect: 5, review: 10, repeat: 0.5, card: 1 },
+    CARD_XP_DAY: 15,       // flashcards: the first 15 cards studied each day earn XP.card each (a card answered again the same day earns nothing)
     STREAK_CARDS: 10,      // cards studied (new + reviews) that count a day toward the streak
     KEEP_DAYS: 400,        // xp.days and cards.days are kept this long
     MAX_MISTAKES: 1000,
@@ -558,7 +559,7 @@
       was: S.opt(S.one(["learning", "review", "relearning"]))
     }), "a card key (fc-0042:tr-en)"),
     days: S.map(RE.day, S.obj({ "new": S.int(0), reviews: S.int(0), again: S.int(0),
-                                lapses: S.opt(S.int(0)), mature: S.opt(S.int(0)), matureLapses: S.opt(S.int(0)) }), "a day")
+                                lapses: S.opt(S.int(0)), mature: S.opt(S.int(0)), matureLapses: S.opt(S.int(0)), xp: S.opt(S.int(0)) }), "a day")
   });
   SPEC.settings = S.obj({
     schema: S.lit(1), dailyGoal: S.one(C.GOALS), newPerDay: S.int(0, 100), reviewsPerDay: S.int(10, 9999),
@@ -637,6 +638,14 @@
     var day = dayOf(now, hourOf(settings));
     course.xp.total += n;
     course.xp.days[day] = xpOn(course, day) + n;
+    return n;
+  }
+  // Takes back XP given today (Undo of a flashcard answer), never below zero.
+  function removeXp(course, settings, n, now) {
+    var day = dayOf(now, hourOf(settings));
+    n = Math.min(Math.max(0, Math.round(n || 0)), xpOn(course, day));
+    course.xp.total = Math.max(0, course.xp.total - n);
+    if (course.xp.days[day] !== undefined) course.xp.days[day] -= n;
     return n;
   }
   // A day counts toward the streak once a lesson (or a unit review, or a mistakes practice) is finished,
@@ -909,7 +918,8 @@
       return session({
         deck: deck, cards: get("cards"), settings: get("settings"), course: get("course"), index: opts.index, now: opts.now, rng: opts.rng,
         save: function (cards, now) { put("cards", cards, now); },
-        onCredit: function (now) { store.update("course", function (c) { creditDay(c, get("settings"), now); }, now); }
+        onCredit: function (now) { store.update("course", function (c) { creditDay(c, get("settings"), now); }, now); },
+        onXp: function (n, now) { store.update("course", function (c) { if (n > 0) addXp(c, get("settings"), n, now); else removeXp(c, get("settings"), -n, now); }, now); }
       });
     };
     // Suspends (on = true) or unsuspends flashcards by key ("fc-0042:tr-en"); returns how many changed.
@@ -1154,7 +1164,7 @@
     };
   }
 
-  // session(o): one review session. o as for queue(), plus save(cards, now), onCredit(now), rng.
+  // session(o): one review session. o as for queue(), plus save(cards, now), onCredit(now), onXp(n, now) (n < 0 on Undo), rng.
   //   next(now) → { key, id, dir, kind: "new" | "learning" | "review", card } or { done: true, waitUntil }
   //   answer(key, grade, now) → the card's new state
   //   undo(now) → the key of the last answer, put back as it was (card, day counters, queue) and shown next; null if none.
@@ -1164,7 +1174,7 @@
     var byId = {};
     o.deck.forEach(function (c) { byId[c.id] = c; });
     var main = queue(o, o.now).main.slice();
-    var stats = { answered: 0, again: 0, "new": 0, reviews: 0 };
+    var stats = { answered: 0, again: 0, "new": 0, reviews: 0, xp: 0 };
     var last = null, redo = null;   // what undo() restores; the key it put back
     var dirsOn = function (key) { return st.directions.indexOf(key.slice(8)) >= 0 && byId[key.slice(0, 7)]; };
     var learning = function (until) {
@@ -1216,8 +1226,13 @@
         }
         if (g === 1) { d.again += 1; stats.again += 1; }
         stats.answered += 1;
+        // XP for flashcards: 1 per card for the first C.CARD_XP_DAY cards of the day; a card already answered today earns nothing
+        var earned = 0;
+        if (!(prev && prev.last && dayOf(prev.last, hour) === day) && (d.xp || 0) < C.CARD_XP_DAY) { d.xp = (d.xp || 0) + 1; earned = C.XP.card; }
+        last.xp = earned; stats.xp += earned;
         main = main.filter(function (k) { return k !== key; });
         if (o.save) o.save(prog, now);
+        if (earned && o.onXp) o.onXp(earned, now);
         if (before < C.STREAK_CARDS && d["new"] + d.reviews >= C.STREAK_CARDS && o.onCredit) o.onCredit(now);
         return s;
       },
@@ -1231,9 +1246,13 @@
         Object.keys(u.stats).forEach(function (k) { stats[k] = u.stats[k]; });
         redo = u.key;
         if (o.save) o.save(prog, ms(now));
+        if (u.xp && o.onXp) o.onXp(-u.xp, ms(now));
         return u.key;
       },
       canUndo: function () { return !!last; },
+      // XP the last answer earned (0 when none), and how many of today's flashcard XP are taken
+      lastXp: function () { return last ? last.xp || 0 : 0; },
+      xpToday: function (now) { var r = prog.days[dayOf(now == null ? Date.now() : ms(now), hour)]; return { xp: (r && r.xp) || 0, max: C.CARD_XP_DAY }; },
       counts: function (now) { return queue(o, now == null ? Date.now() : now).counts; }
     };
   }

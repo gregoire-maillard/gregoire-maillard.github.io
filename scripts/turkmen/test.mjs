@@ -674,7 +674,7 @@ test("session: learning cards come back when due, ahead of the queue; learn-ahea
   sess.answer(it.key, "good", NOW + 4 * MIN);
   const end = sess.next(NOW + 5 * MIN);
   assert.deepEqual(end, { done: true, waitUntil: null });
-  assert.deepEqual(cards.days["2026-10-14"], { new: 2, reviews: 0, again: 1, lapses: 0, mature: 0, matureLapses: 0 });
+  assert.deepEqual(cards.days["2026-10-14"], { new: 2, reviews: 0, again: 1, lapses: 0, mature: 0, matureLapses: 0, xp: 2 });
   assert.equal(sess.stats.answered, 5);
 });
 test("session: the 10th card studied in a day credits the streak once; save is called after every answer", () => {
@@ -684,6 +684,27 @@ test("session: the 10th card studied in a day credits the streak once; save is c
   const sess = TKM.srs.session({ deck, cards, settings: { ...SETTINGS(), newPerDay: 0 }, now: NOW, rng: rngMid, save: () => saves++, onCredit: () => credits++ });
   for (let i = 0; i < 12; i++) { const it = sess.next(NOW + i * 1000); sess.answer(it.key, "good", NOW + i * 1000); }
   assert.deepEqual([credits, saves, cards.days["2026-10-14"].reviews], [1, 12, 12]);
+});
+test("session: the first 15 cards of the day earn 1 XP each, a card answered again earns none, Undo takes it back", () => {
+  const deck = deckOf(30), cards = emptyCards();
+  for (let i = 0; i < 20; i++) cards.cards[`${deck[i].id}:tk-en`] = reviewState(3, at(2026, 10, 13, 4));
+  const xp = [];
+  const sess = TKM.srs.session({ deck, cards, settings: { ...SETTINGS(), newPerDay: 0 }, now: NOW, rng: rngMid, onXp: n => xp.push(n) });
+  let it = sess.next(NOW); sess.answer(it.key, "again", NOW);
+  assert.equal(sess.lastXp(), 1);
+  it = sess.next(NOW + 2 * MIN); assert.equal(it.kind, "learning"); sess.answer(it.key, "good", NOW + 2 * MIN);
+  assert.equal(sess.lastXp(), 0, "the same card again today");
+  for (let i = 0; i < 18; i++) { it = sess.next(NOW + (3 + i) * MIN); sess.answer(it.key, "easy", NOW + (3 + i) * MIN); }
+  assert.deepEqual([xp.length, sess.xpToday(NOW + HOUR), cards.days["2026-10-14"].xp], [15, { xp: 15, max: 15 }, 15]);
+  assert.equal(sess.lastXp(), 0, "past the 15th card");
+  assert.equal(sess.stats.xp, 15);
+  const sess2 = TKM.srs.session({ deck, cards, settings: { ...SETTINGS(), newPerDay: 5 }, now: NOW, rng: rngMid, onXp: n => xp.push(n) });
+  assert.equal(sess2.xpToday(NOW).xp, 15);
+  const store = TKM.createStore(fakeStorage()), s3 = store.cardSession(deckOf(4), { now: NOW, rng: rngMid });
+  it = s3.next(NOW); s3.answer(it.key, "good", NOW);
+  assert.deepEqual([store.course().xp.total, store.course().xp.days["2026-10-14"]], [1, 1]);
+  s3.undo(NOW);
+  assert.deepEqual([store.course().xp.total, store.course().xp.days["2026-10-14"], s3.lastXp()], [0, 0, 0]);
 });
 test("session: answering one direction buries the other for the rest of the day", () => {
   const deck = deckOf(1), cards = emptyCards();
@@ -726,7 +747,7 @@ test("session: retention counters: answers and lapses of cards in review, mature
   const relearn = sess.next(NOW + 11 * MIN);
   assert.equal(relearn.kind, "learning");
   sess.answer(relearn.key, "good", NOW + 11 * MIN);                    // relearning answers are not review answers
-  assert.deepEqual(cards.days["2026-10-14"], { new: 0, reviews: 4, again: 2, lapses: 2, mature: 2, matureLapses: 1 });
+  assert.deepEqual(cards.days["2026-10-14"], { new: 0, reviews: 4, again: 2, lapses: 2, mature: 2, matureLapses: 1, xp: 4 });
   const r = TKM.srs.retention(cards, NOW, SETTINGS(), 1);
   assert.deepEqual([r.all, r.young, r.mature], [{ reviews: 4, lapses: 2, rate: 0.5 }, { reviews: 2, lapses: 1, rate: 0.5 }, { reviews: 2, lapses: 1, rate: 0.5 }]);
 });

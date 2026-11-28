@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Daily Turkmen is now on iPhone</title>
+<!--
+  Daily Turkmen "now on iPhone" email (MAIL-TK), sent as a Resend Broadcast to Daily Turkmen learners who don't have
+  the app yet (app-launch-users.sql). A fork of scripts/turkish/emails/app-launch.html in Daily Turkmen's look:
+  the green of the logo, a carpet border with the red of the göl, diamonds instead of ticks.
+  send-app-launch.mjs fills in the App Store link. Resend fills in, for each learner, the first name (their display
+  name's first word, or "dostum", my friend) and their unsubscribe link. Keep the triple-brace placeholders as written.
+-->
+</head>
+<body style="margin:0;padding:0;background:#f4f3ef;">
+  <!-- Preheader: the grey preview line shown after the subject in the inbox -->
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f4f3ef;">Free, no ads, works offline, and your progress is already there.</div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f3ef;">
+    <tr>
+      <td align="center" style="padding:32px 16px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
+
+          <!-- Logo -->
+          <tr>
+            <td align="center" style="padding:0 0 20px;">
+              <a href="https://dailyturkmen.app/" style="text-decoration:none;">
+                <img src="https://gregoiremaillard.com/assets/img/daily-turkmen-email-icon.png" width="44" height="44" alt="" style="display:inline-block;vertical-align:middle;border:0;">
+                <span style="display:inline-block;vertical-align:middle;margin-left:10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:20px;font-weight:700;letter-spacing:-0.3px;color:#242424;"><span style="color:#167a55;font-weight:600;">Daily</span>Turkmen</span>
+              </a>
+            </td>
+          </tr>
+
+          <!-- Card -->
+          <tr>
+            <td style="background:#ffffff;border:1px solid #e4e3df;border-radius:12px;overflow:hidden;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <!-- Carpet border: the green of the logo with red göl diamonds -->
+                <tr><td align="center" bgcolor="#167a55" style="background:#167a55;padding:4px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:10px;line-height:12px;letter-spacing:5px;border-radius:11px 11px 0 0;"><span style="color:#b23a2e;">&#9670;</span> <span style="color:#ffffff;">&#9671;</span> <span style="color:#b23a2e;">&#9670;</span> <span style="color:#ffffff;">&#9671;</span> <span style="color:#b23a2e;">&#9670;</span> <span style="color:#ffffff;">&#9671;</span> <span style="color:#b23a2e;">&#9670;</span> <span style="color:#ffffff;">&#9671;</span> <span style="color:#b23a2e;">&#9670;</span> <span style="color:#ffffff;">&#9671;</span> <span style="color:#b23a2e;">&#9670;</span> <span style="color:#ffffff;">&#9671;</span> <span style="color:#b23a2e;">&#9670;</span> <span style="color:#ffffff;">&#9671;</span> <span style="color:#b23a2e;">&#9670;</span></td></tr>
+                <tr><td style="height:3px;background:#b23a2e;font-size:0;line-height:0;">&nbsp;</td></tr>
+                <tr>
+                  <td style="padding:30px 32px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+                    <p style="margin:0 0 6px;font-size:13px;font-weight:600;letter-spacing:0.6px;color:#b23a2e;" lang="tk">TÄZE!</p>
+                    <h1 style="margin:0 0 14px;font-size:24px;line-height:1.25;font-weight:700;color:#242424;">Daily Turkmen is now on iPhone</h1>
+                    <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#555555;">
+                      <span lang="tk">Salam, {{{contact.first_name|dostum}}}!</span> The course you've been learning on dailyturkmen.app now has its own iPhone app. It's free, it has no ads, and your profile comes with you: sign in, and your XP, streak, lessons and flashcards are already there.
+                    </p>
+                  </td>
+                </tr>
+
+                <!-- App card + button -->
+                <tr>
+                  <td style="padding:0 32px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fafaf8;border:1px solid #e4e3df;border-radius:10px;">
+                      <tr>
+                        <td width="64" valign="middle" style="padding:16px 0 16px 16px;">
+                          <a href="{{APP_STORE_URL}}" style="text-decoration:none;"><img src="https://gregoiremaillard.com/assets/img/daily-turkmen-email-icon.png" width="56" height="56" alt="Daily Turkmen app icon" style="display:block;border:0;"></a>
+                        </td>
+                        <td valign="middle" style="padding:16px 16px 16px 14px;">
+                          <p style="margin:0;font-size:16px;font-weight:700;color:#242424;">Daily Turkmen</p>
+                          <p style="margin:1px 0 0;font-size:13.5px;color:#555555;">Learn Turkmen: lessons &amp; words</p>
+                          <p style="margin:3px 0 0;font-size:12.5px;color:#8a8a86;">Free &middot; No ads &middot; iPhone</p>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td colspan="2" align="center" style="padding:0 16px 18px;">
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                              <td align="center" bgcolor="#167a55" style="border-radius:8px;">
+                                <a href="{{APP_STORE_URL}}" style="display:block;padding:14px 12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:8px;">Download on the App Store</a>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <!-- What's in the app -->
+                <tr>
+                  <td style="padding:0 32px 18px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+                    <p style="margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:0.6px;text-transform:uppercase;color:#6f6f6f;">In the app</p>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td width="30" valign="top" style="padding:0 0 12px;"><span style="display:inline-block;width:22px;height:22px;line-height:22px;border-radius:4px;background:#e6f2ec;color:#167a55;font-size:12px;font-weight:700;text-align:center;">&#9670;</span></td>
+                        <td valign="top" style="padding:1px 0 12px;font-size:15px;line-height:1.5;color:#555555;"><b style="color:#242424;">The whole course, A1 to B1.</b> 144 lessons, a grammar guide and a culture interlude for every unit, and 1,000 flashcards.</td>
+                      </tr>
+                      <tr>
+                        <td width="30" valign="top" style="padding:0 0 12px;"><span style="display:inline-block;width:22px;height:22px;line-height:22px;border-radius:4px;background:#e6f2ec;color:#167a55;font-size:12px;font-weight:700;text-align:center;">&#9670;</span></td>
+                        <td valign="top" style="padding:1px 0 12px;font-size:15px;line-height:1.5;color:#555555;"><b style="color:#242424;">Works offline.</b> Everything is built in, so you can practice on a plane, a train or in the Karakum.</td>
+                      </tr>
+                      <tr>
+                        <td width="30" valign="top" style="padding:0 0 12px;"><span style="display:inline-block;width:22px;height:22px;line-height:22px;border-radius:4px;background:#e6f2ec;color:#167a55;font-size:12px;font-weight:700;text-align:center;">&#9670;</span></td>
+                        <td valign="top" style="padding:1px 0 12px;font-size:15px;line-height:1.5;color:#555555;"><b style="color:#242424;">A daily reminder and a widget.</b> One nudge a day at the time you choose, and your streak and the word of the day on your home screen.</td>
+                      </tr>
+                      <tr>
+                        <td width="30" valign="top" style="padding:0 0 6px;"><span style="display:inline-block;width:22px;height:22px;line-height:22px;border-radius:4px;background:#e6f2ec;color:#167a55;font-size:12px;font-weight:700;text-align:center;">&#9670;</span></td>
+                        <td valign="top" style="padding:1px 0 6px;font-size:15px;line-height:1.5;color:#555555;"><b style="color:#242424;">One profile, everywhere.</b> Your progress syncs between the app and dailyturkmen.app.</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <!-- Sign-in note -->
+                <tr>
+                  <td style="padding:0 32px 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f2f8f5;border:1px solid #c4e2d4;border-radius:8px;">
+                      <tr>
+                        <td style="padding:12px 14px;font-size:14px;line-height:1.55;color:#242424;">
+                          <b>Signing in:</b> open the Profile tab and use the same email and password as on the website. Only ever used emailed sign-in links? Tap &ldquo;Forgot password?&rdquo; to choose a password first.
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <!-- Word of the day -->
+                <tr>
+                  <td style="padding:0 32px 28px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #e4e3df;">
+                      <tr>
+                        <td style="padding-top:20px;">
+                          <p style="margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:0.6px;text-transform:uppercase;color:#6f6f6f;">Word of the day</p>
+                          <p style="margin:0;font-size:22px;font-weight:700;color:#167a55;" lang="tk">jübi <span style="font-size:15px;font-weight:400;color:#6f6f6f;">/ jü-bi /</span></p>
+                          <p style="margin:2px 0 0;font-size:15px;color:#555555;">Pocket. The whole course now fits in your <i lang="tk">jübi</i>.</p>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <!-- No iPhone -->
+                <tr>
+                  <td style="padding:16px 32px 26px;background:#fafaf8;border-top:1px solid #e4e3df;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12.5px;line-height:1.55;color:#6f6f6f;">
+                    No iPhone? Daily Turkmen stays free on the web at <a href="https://dailyturkmen.app/" style="color:#167a55;">dailyturkmen.app</a>, on any phone, tablet or computer. Same profile, same progress.
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td align="center" style="padding:20px 16px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#8a8a86;">
+              You're getting this email because you learn Turkmen with a Daily Turkmen profile.<br>Questions or ideas? Write to <a href="mailto:gregoire.maillard@yahoo.fr" style="color:#8a8a86;">gregoire.maillard@yahoo.fr</a><br>
+              <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#8a8a86;">Unsubscribe</a> &middot; <a href="https://dailyturkmen.app/" style="color:#8a8a86;">dailyturkmen.app</a> &middot; Learn Turkmen, A1 to B1 &middot; Free, no ads
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
