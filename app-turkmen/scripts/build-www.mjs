@@ -19,6 +19,8 @@
 //     in-app purchase;
 //   - leaves out the header's Daily Turkish mark and sends the other links to Daily Turkish to
 //     https://dailyturkish.app/ (they open in Safari), as the mirror does;
+//   - leaves out the invitations to get the app (GETAPP-TK): the script assets/js/turkmen-getapp.js (not in FILES)
+//     and the About slot #getapp-about, and fails if an App Store link is left;
 //   - says "on this iPhone" where the pages say "in this browser";
 //   - leaves out the French edition's data (assets/data/turkmen/fr/) and the interface strings (i18n/), which the pages
 //     already carry inline: the app is in English (turkmen/TM-FR.md 4.5), and the French tree isn't filtered for 4+;
@@ -119,6 +121,9 @@ const VIEWPORT = /(<meta name="viewport" content=")([^"]*)(")/;
 const HEAD_END = /(\s*)<\/head>/;
 const TEA_FOOT = /\s*<footer class="dt-foot">[\s\S]*?buymeacoffee[\s\S]*?<\/footer>/;
 const TEA_ABOUT = /<h2>Support Daily Turkmen<\/h2>[\s\S]*?buymeacoffee[\s\S]*?<\/p>\s*(?=<h2>)/;
+// No invitation to get the app inside the app (GETAPP-TK): assets/js/turkmen-getapp.js is not in FILES.
+const GETAPP = /\s*<script defer src="\/assets\/js\/turkmen-getapp\.js"><\/script>/;
+const GETAPP_ABOUT = /\s*<div id="getapp-about"><\/div>(?:<!--[\s\S]*?-->)?/;
 const SISTER = /\s*<a class="at-tab at-set at-sis" href="\/turkish\.html"[^>]*>[\s\S]*?<\/a>/;   // the header's Daily Turkish mark
 // The first opening of the day: a green screen with the logo for about a second, then it fades (the look is in
 // src/turkmen-app.css). Inline in the hub's <head>, so it covers the page from the first paint; turkmen-app.js calls
@@ -143,7 +148,7 @@ for (const page of PAGES) {
   html = html.replace(VIEWPORT, (m, a, c, z) => a + (/viewport-fit=/.test(c) ? c : c + ", viewport-fit=cover") + (/maximum-scale=/.test(c) ? "" : ", maximum-scale=1") + z);
   if (!HEAD_END.test(html)) fail(page + ": no </head>");
   html = html.replace(HEAD_END, '$1  <link rel="stylesheet" href="/' + APP_CSS[0] + '">' + (page === "index.html" ? "$1  " + SPLASH : "") + "$1</head>");
-  html = html.replace(TEA_FOOT, "").replace(TEA_ABOUT, "").replace(SISTER, "");
+  html = html.replace(TEA_FOOT, "").replace(TEA_ABOUT, "").replace(SISTER, "").replace(GETAPP, "").replace(GETAPP_ABOUT, "");
   // Daily Turkish is another site here: its links open dailyturkish.app in Safari.
   html = html.replace(/href="\/turkish\.html"/g, 'href="https://dailyturkish.app/"').replace(/href="\/turkish([a-z]+)\.html/g, 'href="https://dailyturkish.app/turkish$1.html');
   // Progress lives on the phone.
@@ -169,6 +174,7 @@ for (const page of readdirSync(OUT).filter((f) => f.endsWith(".html"))) {
   const html = readFileSync(join(OUT, page), "utf8");
   if (/googletagmanager\.com|gtag\('config'/.test(html)) fail(page + ": the Google tag is still there");
   if (/href="[^"]*buymeacoffee/.test(html)) fail(page + ": a Buy me a cup of tea link is still there, update TEA_FOOT / TEA_ABOUT in build-www.mjs");
+  if (/src="[^"]*turkmen-getapp|id="getapp-about"|apps\.apple\.com\/app/.test(html)) fail(page + ": an invitation to get the app is still there, update GETAPP / GETAPP_ABOUT in build-www.mjs");
   if (/class="at-tab at-set at-sis"/.test(html)) fail(page + ": the header's Daily Turkish mark is still there, update SISTER in build-www.mjs");
   if (!/viewport-fit=cover/.test(html) || !html.includes(APP_CSS[0])) fail(page + ": viewport-fit=cover or the app stylesheet is missing");
   if (!/<html[^>]*data-app="ios"/.test(html)) fail(page + ": <html data-app> missing");

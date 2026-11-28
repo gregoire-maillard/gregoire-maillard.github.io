@@ -46,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir out
-          for p in turkmen/*.html assets/js/turkmen.js assets/js/turkmen-morph.js assets/js/turkmen-account.js assets/data/turkmen assets/img/daily-turkmen-* \
+          for p in turkmen/*.html assets/js/turkmen.js assets/js/turkmen-morph.js assets/js/turkmen-account.js assets/js/turkmen-getapp.js assets/data/turkmen assets/img/daily-turkmen-* \
                    assets/fonts assets/img/favicon.png stylesheets/styles.css LICENSE.txt; do
             if [ -e "$p" ]; then mkdir -p "out/$(dirname "$p")"; cp -R "$p" "out/$p"; fi
           done
@@ -70,6 +70,8 @@ jobs:
             mv "$f" "$n"
           done
           rmdir turkmen
+          # GETAPP-TK: the QR code's address is dailyturkmen.app/get/
+          mkdir get && cp get.html get/index.html
           if grep -rl --include='*.html' -e 'href="/turkmen/' -e 'dailyturkish.app/turkmen' . ; then
             echo "pages above still point to /turkmen/"; exit 1
           fi

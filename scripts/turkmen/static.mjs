@@ -121,6 +121,7 @@ function one(src, re, what) {
 }
 // The frame of a generated page (Google tag, icons, styles, header bar, footer), taken from turkmen/cards.html as it is in
 // the repo, so the pages look like the flashcards and follow any change to them.
+// Plus the app invitation script (GETAPP-TK: the iPhone banner; nothing until the app is live).
 // m: { title, description, canonical, image (share image name), imageAlt, kicker (html), h1, h1Html, body, css, ld,
 //      up ("../" one folder down), tab ("guide" | "cards": the header tab marked current) }
 function pageFrame(cardsSrc) {
@@ -169,6 +170,7 @@ ${gtag}
 ${m.body}
     </main>
     ${addFooterLinks(footer, up, "a generated page")}
+    <script defer src="/assets/js/turkmen-getapp.js"></script>
   </body>
 </html>
 `;
