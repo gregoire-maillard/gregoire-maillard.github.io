@@ -483,15 +483,15 @@
       .w-acts .btn.primary { flex-grow: 1.7; }
       .w-fine { margin-top: 9px; font-size: 12.5px; line-height: 1.4; color: var(--muted); text-align: center; }
 
-      /* the greeter, drawn from the A1 character's artwork with eyelids, happy eyes and two hooves added:
-         it blinks, covers its eyes while a password is typed, peeks when it's shown, shakes its head at an error, hops at the end */
+      /* the greeter, drawn from the A1 character's artwork (Martı, the seagull, CHARS-1) with an eyelid, a happy eye and a wing added:
+         it blinks, covers its eye while a password is typed, peeks when it's shown, shakes its head at an error, hops at the end */
       .cr { display: block; flex: none; transform-origin: 50% 90%; }
       .cr-bob { animation: cr-bob 3.4s ease-in-out infinite; }
       @keyframes cr-bob { 50% { transform: translateY(-2px); } }
       .cr .cr-lid { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); animation: cr-blink 5.5s 1.5s infinite; }
       @keyframes cr-blink { 0%, 94%, 100% { transform: scaleY(0); } 97% { transform: scaleY(1); } }
       .cr .cr-joy { opacity: 0; }
-      .cr .cr-paw { transform: translateY(42px); transition: transform .4s cubic-bezier(.3, 1.35, .5, 1); }
+      .cr .cr-paw { transform: translateY(46px); transition: transform .4s cubic-bezier(.3, 1.35, .5, 1); }
       .auth-pic.hide .cr-paw { transform: none; }
       .auth-pic.peek .cr-paw { transform: translateY(7px); }
       .auth-pic.yay .cr .cr-lid { animation: none; transform: scaleY(1); }
@@ -1105,21 +1105,20 @@
         var known = A && (!!A.user || (A.status === "loading" && !au.touched));
         $("lede-acct").hidden = NOACCT || !!known;
       }
-      // The greeter: the A1 character's artwork with eyelids, happy eyes and two hooves added (see .cr in the CSS).
+      // The greeter: the A1 character's artwork (Martı, CHARS-1) with an eyelid, a happy eye and a wing added (see .cr in the CSS).
       var GREETER = "a1", crSeq = 0;
       function critter(size) {
         var a = A && A.AVATARS ? A.AVATARS.filter(function (x) { return x.id === GREETER; })[0] : null;
         if (!a) return A && A.avatarSvg ? A.avatarSvg(GREETER, size) : "";
         var clip = "cr-clip" + (++crSeq);
-        var lid = function (x) { return '<ellipse class="cr-lid" cx="' + x + '" cy="29" rx="3" ry="2.9" fill="#9c97a1"/>'; };
-        var joy = function (x) { return '<path class="cr-joy" d="M' + (x - 2.4) + ' 29.8q2.4-2.8 4.8 0" fill="none" stroke="#2a2730" stroke-width="1.5" stroke-linecap="round"/>'; };
-        var paw = function (sx, ex, hx) {   // a foreleg from below the circle up to a hoof over the eye
-          var leg = "M" + sx + " 72 L" + ex + " 32";
-          return '<g class="cr-paw"><path d="' + leg + '" stroke="#6f6a76" stroke-width="9.2" stroke-linecap="round" fill="none"/><path d="' + leg + '" stroke="#a19ca6" stroke-width="7.2" stroke-linecap="round" fill="none"/>' +
-            '<ellipse cx="' + hx + '" cy="29.2" rx="5.5" ry="4.6" fill="#4f4957"/><path d="M' + (hx - 3.4) + ' 27.3q3.4-2.4 6.8 0" stroke="#78727f" stroke-width="1.1" fill="none" stroke-linecap="round"/></g>';
-        };
+        // the seagull is in profile: one eye at (30.6, 25.4), and its near wing comes up from below the circle to cover it
+        var lid = '<ellipse class="cr-lid" cx="30.6" cy="25.4" rx="2.8" ry="2.75" fill="#fff"/>';
+        var joy = '<path class="cr-joy" d="M28.2 26.3q2.4-2.8 4.8 0" fill="none" stroke="#1d1d1f" stroke-width="1.5" stroke-linecap="round"/>';
+        var wing = '<g class="cr-paw"><path d="M37 72C35.6 54 31 38 25.6 25c-1-2.6 1.2-4.9 3.6-3.6C38 27 47 45 55 72z" fill="#9fadba" stroke="#7d8a96" stroke-width="1"/>' +
+          '<path d="M38.5 66C37 52 33.5 40 30 31M44 66C41 53 37 42 32.6 34" stroke="#8796a3" stroke-width="1" fill="none" stroke-linecap="round"/>' +
+          '<path d="M25.6 25c-1-2.6 1.2-4.9 3.6-3.6 2.6 1.6 5 3.8 7 6.4l-8.4 3.2c-.8-1.9-1.5-3.9-2.2-6z" fill="#2b2f36"/><circle cx="28.4" cy="24" r="1" fill="#fff"/></g>';
         return '<svg class="cr cr-bob" viewBox="0 0 64 64" width="' + size + '" height="' + size + '" aria-hidden="true"><defs><clipPath id="' + clip + '"><circle cx="32" cy="32" r="32"/></clipPath></defs>' +
-          '<g clip-path="url(#' + clip + ')">' + a.art + lid(26.5) + lid(37.5) + joy(26.5) + joy(37.5) + paw(13, 24.5, 26.5) + paw(51, 39.5, 37.5) + "</g></svg>";
+          '<g clip-path="url(#' + clip + ')">' + a.art + lid + joy + wing + "</g></svg>";
       }
       function helloHtml() {
         if (!A || !A.avatarSvg || (NOACCT && !A.user)) return "";   // the app: no welcome card, no way into sign-in
@@ -1650,14 +1649,16 @@
       // grouped by kind. One earned since the last visit (ach.fresh) plays the unlock animation once.
       var ACH_GROUPS = [["Lessons & units", ["first-lesson", "lessons-10", "lessons-50", "perfect", "perfect-10", "repeat-5", "first-unit", "units-5", "golden-tile", "golden-5", "mistakes-10"]],
         ["Levels", ["a1", "a2", "b1"]], ["Regularity", ["streak-3", "streak-7", "streak-30", "streak-100", "goal-7", "goal-30", "days-50", "big-day"]],
-        ["Words", ["words-100", "words-500", "words-1000", "known-100", "cards-100"]], ["Reading & XP", ["guides-12", "culture-12", "xp-1000", "xp-5000", "xp-10000"]]];
+        ["Words", ["words-100", "words-500", "words-1000", "known-100", "known-500", "cards-100"]], ["Reading & XP", ["guides-12", "culture-12", "xp-1000", "xp-5000", "xp-10000"]]];
+      // CHARS-1: the character an achievement unlocks (Simitçi, Şahmeran), where characters are offered; else null
+      function charFor(id) { return A && A.AVATARS && !NOACCT ? A.AVATARS.filter(function (c) { return c.ach === id; })[0] || null : null; }
       function achLi(a) {
         var gold = a.hue === "gold", fresh = !!ach.fresh[a.id];
         return '<li class="' + (a.done ? "on" : "") + (gold ? " gold" : "") + (fresh && a.done ? " fresh" : "") + '"' + (gold ? "" : ' data-lvl="' + esc(a.hue) + '"') + ' data-ach="' + esc(a.id) + '">' +
           (a.done ? '<span class="a-new" aria-hidden="true">New</span>' : "") +
           '<span class="star' + (String(a.glyph).length > 3 ? " long" : "") + '" aria-hidden="true">' + esc(a.glyph) + "</span>" +
           '<span class="a-tr" lang="tr">' + esc(a.tr) + '</span><span class="a-en">' + esc(a.en) + "</span>" +
-          '<span class="a-how">' + esc(a.text) + "</span>" +
+          '<span class="a-how">' + esc(a.text) + (charFor(a.id) ? ". Unlocks " + esc(charFor(a.id).name) + "." : "") + "</span>" +
           (a.done ? '<span class="sr">Earned.</span>' : barHtml(ratio(a.have, a.need), "thin") + '<span class="a-n">' + num(a.have) + " / " + num(a.need) + "</span>") + "</li>";
       }
       function achievementsHtml(ix, course, cards, set) {
@@ -1714,7 +1715,7 @@
           b.className = "ach-toast" + (a.hue === "gold" ? " gold" : "");
           if (a.hue !== "gold") b.setAttribute("data-lvl", a.hue);
           b.innerHTML = '<span class="star' + (String(a.glyph).length > 3 ? " long" : "") + '" aria-hidden="true">' + esc(a.glyph) + '</span><span><span class="t-k">Achievement unlocked</span>' +
-            '<span class="t-n"><span lang="tr">' + esc(a.tr) + "</span> · " + esc(a.en) + '</span><span class="t-s">' + esc(a.text) + "</span></span>";
+            '<span class="t-n"><span lang="tr">' + esc(a.tr) + "</span> · " + esc(a.en) + '</span><span class="t-s">' + esc(a.text) + (charFor(a.id) ? ". New character: " + esc(charFor(a.id).name) : "") + "</span></span>";
         }
         b.setAttribute("role", "status");
         var gone = false, done = function () {
@@ -1813,23 +1814,30 @@
         clearTimeout(calWidth);
         calWidth = setTimeout(function () { if (!$("profile").hidden && st.index) renderDash(); }, 200);
       });
-      // ── characters: one per level, unlocked by certifying it ──
+      // ── characters: Tekir, one per level unlocked by certifying it, and two unlocked by an achievement (CHARS-1) ──
+      var charWhy = {};   // id → why that character is still locked (HTML), said when it's clicked
+      function lcFirst(t) { return t.charAt(0).toLowerCase() + t.slice(1); }
       function renderChars(s) {
         var el = $("pf-chars");
         if (!A || !A.AVATARS || NOACCT) { el.hidden = true; return; }
-        var open = A.unlocked(s), mine = A.avatar(), n = Object.keys(open).length;
+        var open = A.unlocked(s), mine = A.avatar(), n = Object.keys(open).length, achBy = {};
+        (s.achievements || []).forEach(function (x) { achBy[x.id] = x; });
+        charWhy = {};
         // a character whose level isn't certified any more (progress reset) goes back to the initial
         if (mine && !open[mine] && (!A.user || A.sync === "saved")) { A.setAvatar(null).catch(function () {}); mine = null; }
         var note = pf.charMsg || (mine ? (function (a) { return "<b>" + esc(a.name) + "</b>: " + esc(a.blurb) + "."; })(A.AVATARS.filter(function (a) { return a.id === mine; })[0])
           : n > 1 ? "Pick the character that shows next to your name." : "Certify A1 to unlock your next character.");
         el.innerHTML = '<div class="pf-card-h"><h3>Your character</h3><span>' + n + " of " + A.AVATARS.length + " unlocked</span></div>" +
           '<div class="chars">' + A.AVATARS.map(function (a) {
-            var ok = !!open[a.id], on = ok && a.id === mine;
+            var ok = !!open[a.id], on = ok && a.id === mine, x = a.ach ? achBy[a.ach] : null;
+            var lock = a.ach ? "Earn " + (x ? x.tr : "an achievement") + " to unlock " + a.name + (x ? ": " + lcFirst(x.text) : "") : "Certify " + a.cefr + " to unlock " + a.name;
+            if (!ok) charWhy[a.id] = !a.ach ? "Certify <b>" + a.cefr + "</b> to unlock " + (a.cefr === "A1" ? "your first character" : "this character") + ": finish every unit of the level."
+              : x ? 'Earn <b lang="tr">' + esc(x.tr) + "</b> to unlock " + esc(a.name) + ": " + esc(lcFirst(x.text)) + ". " + num(x.have) + " of " + num(x.need) + " so far." : esc(lock) + ".";
             return '<button type="button" class="char' + (ok ? "" : " locked") + '" data-av="' + a.id + '" aria-pressed="' + on + '"' + (ok ? "" : ' aria-disabled="true"') +
-              ' title="' + esc(ok ? a.name + ": " + a.blurb : "Certify " + a.cefr + " to unlock " + a.name) + '">' + A.avatarSvg(a.id, 52) +
-              '<span class="nm">' + esc(a.name) + '</span><span class="lv">' + a.cefr + "</span>" +
+              ' title="' + esc(ok ? a.name + ": " + a.blurb : lock) + '">' + A.avatarSvg(a.id, 52) +
+              '<span class="nm">' + esc(a.name) + '</span><span class="lv">' + esc(a.cefr || a.tag) + "</span>" +
               (on ? '<span class="corner">' + ICON.check + "</span>" : !ok ? '<span class="corner">' + ICON.lock + "</span>" : "") +
-              '<span class="sr">' + (ok ? (on ? ", your character" : "") : ", locked: certify " + a.cefr + " to unlock") + "</span></button>";
+              '<span class="sr">' + (ok ? (on ? ", your character" : "") : ", locked: " + esc(lcFirst(lock))) + "</span></button>";
           }).join("") + "</div>" +
           '<p class="char-note" role="status">' + note + (mine && mine !== A.START && !pf.charMsg ? ' <button type="button" class="linkbtn" data-av="' + A.START + '">Back to Tekir</button>' : "") + "</p>";
         el.hidden = false;
@@ -1838,7 +1846,7 @@
         var b = e.target.closest("[data-av]");
         if (!b || !A) return;
         var id = b.dataset.av, a = A.AVATARS.filter(function (x) { return x.id === id; })[0];
-        if (b.getAttribute("aria-disabled") === "true") { pf.charMsg = "Certify <b>" + a.cefr + "</b> to unlock " + (a.cefr === "A1" ? "your first character" : "this character") + ": finish every unit of the level."; renderProfile(); return; }
+        if (b.getAttribute("aria-disabled") === "true") { pf.charMsg = charWhy[id] || null; renderProfile(); return; }
         pf.charMsg = null;
         A.setAvatar(id || null).catch(function (er) { pf.charMsg = "Saved " + HERE + ", but not online yet (" + esc(er.message) + ")."; renderProfile(); });
         renderProfile();

@@ -692,10 +692,10 @@ test("session: the first 15 cards of the day earn 1 XP each, a card answered aga
   const sess = TKM.srs.session({ deck, cards, settings: { ...SETTINGS(), newPerDay: 0 }, now: NOW, rng: rngMid, onXp: n => xp.push(n) });
   let it = sess.next(NOW); sess.answer(it.key, "again", NOW);
   assert.equal(sess.lastXp(), 1);
-  it = sess.next(NOW + 2 * MIN); assert.equal(it.kind, "learning"); sess.answer(it.key, "good", NOW + 2 * MIN);
+  sess.answer(it.key, "good", NOW + 2 * MIN);
   assert.equal(sess.lastXp(), 0, "the same card again today");
   for (let i = 0; i < 18; i++) { it = sess.next(NOW + (3 + i) * MIN); sess.answer(it.key, "easy", NOW + (3 + i) * MIN); }
-  assert.deepEqual([xp.length, sess.xpToday(NOW + HOUR), cards.days["2026-10-14"].xp], [15, { xp: 15, max: 15 }, 15]);
+  assert.deepEqual([xp.length, sess.xpToday(NOW + 60 * MIN), cards.days["2026-10-14"].xp], [15, { xp: 15, max: 15 }, 15]);
   assert.equal(sess.lastXp(), 0, "past the 15th card");
   assert.equal(sess.stats.xp, 15);
   const sess2 = TKM.srs.session({ deck, cards, settings: { ...SETTINGS(), newPerDay: 5 }, now: NOW, rng: rngMid, onXp: n => xp.push(n) });

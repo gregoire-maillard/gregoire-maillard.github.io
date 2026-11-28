@@ -105,7 +105,11 @@ async function cmdTest(to, name) {
   const body = html(false)
     .replace(/\{\{\{contact\.first_name\|([^}]*)\}\}\}/g, (_, fb) => name || fb)
     .replaceAll("{{{RESEND_UNSUBSCRIBE_URL}}}", "https://dailyturkmen.app/");
-  const r = await api("POST", "/emails", { from: FROM, to: [to], subject: "[Test] " + SUBJECT, html: body });
+  // The Broadcast gets a List-Unsubscribe header from Resend; give the test one too, so inboxes judge the same email.
+  const r = await api("POST", "/emails", {
+    from: FROM, to: [to], subject: "[Test] " + SUBJECT, html: body,
+    headers: { "List-Unsubscribe": "<https://dailyturkmen.app/>, <mailto:gregoire.maillard@yahoo.fr?subject=unsubscribe>" },
+  });
   console.log(`✓ Test sent to ${to} (Resend id ${r.id}). In the test, "Unsubscribe" just opens dailyturkmen.app.`);
 }
 

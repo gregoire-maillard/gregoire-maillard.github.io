@@ -4,7 +4,7 @@ Ready to paste into App Store Connect (see `app/RELEASE.md`, section D). Every l
 (`len()` in Python, which counts the way App Store Connect does for these texts: ç, ğ, ı, İ, ö, ş, ü and • are one character each).
 Figures in the texts come from the app's own `app/www/assets/data/turkish/index.json`, after the 4+ content filter (60 units, 226 lessons,
 2,875 exercises, 1,000 cards (985 from the site's deck and 15 added for the app, APP-9); all six levels, A1 to C2, are ready; 12 conversations and 1 practice test; checked in APP-7)
-and from the pages themselves (32 achievements, the reminder, haptics, the optional profile).
+and from the pages themselves (33 achievements, the reminder, haptics, the optional profile).
 
 | Field | Characters | Limit |
 |---|---|---|
@@ -104,7 +104,7 @@ GRAMMAR, EXPLAINED
 • Study Turkish to English, English to Turkish, or both, and choose how many new words a day.
 
 KEEP GOING
-• A daily XP goal, a streak, a study calendar and 32 achievements.
+• A daily XP goal, a streak, a study calendar and 33 achievements.
 • An optional daily reminder at the time you choose, alternating a word of the day and a nudge to study. It skips the days you've already met your goal.
 • Haptic feedback on right and wrong answers, which you can turn off.
 • A home-screen widget with your streak and the word of the day.

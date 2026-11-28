@@ -808,6 +808,7 @@
       ["words-500", "Beş yüz kelime", "Five hundred words", "Learn 500 words in the flashcards", nWords, 500, "500", "c1"],
       ["words-1000", "Bin kelime", "The whole deck", "Learn all 1,000 words in the flashcards", nWords, 1000, "1000", "c1"],
       ["known-100", "Sağlam hafıza", "Solid memory", "Know 100 words well (reviewed at 3+ week intervals)", nKnown, 100, "∞", "c1"],
+      ["known-500", "Fil hafızası", "Elephant memory", "Know 500 words well (reviewed at 3+ week intervals)", nKnown, 500, "∞∞", "c1"],   // unlocks Şahmeran (CHARS-1)
       ["cards-100", "Maraton", "Marathon", "Study 100 flashcards in a single day", cardDay, 100, "🂠", "c1"],
       // reading
       ["guides-12", "Kitap kurdu", "Bookworm", "Read 12 grammar guides", count("guide"), 12, "§", "a2"],

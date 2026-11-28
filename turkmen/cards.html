@@ -211,6 +211,18 @@
       @media (max-width: 599px) { .ov { padding: 18px 16px 16px; } .ov-more { grid-template-columns: minmax(0, 1fr); } .due3 b { font-size: 22px; } .due3 > div { padding: 10px 10px; } .due3 span { white-space: nowrap; font-size: 12.5px; } }
 
       .sbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+      /* XP-CARDS: the first 15 cards of the day earn 1 XP each; a "+1 XP" flies from the card into the chip */
+      .xpc { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 7px; border-radius: 999px; background: var(--gold-wash); color: var(--gold-dark); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .xpc svg { width: 13px; height: 13px; fill: currentColor; }
+      .xpc.full { background: var(--gold-shine); color: #2b2006; box-shadow: inset 0 0 0 1px rgb(255 240 190 / .55); }
+      .xpc.bump { animation: xpc-bump .5s cubic-bezier(.3, 1.7, .5, 1); }
+      @keyframes xpc-bump { 0% { transform: scale(1); } 35% { transform: scale(1.28); } 100% { transform: scale(1); } }
+      .xp-pop { position: fixed; z-index: 60; pointer-events: none; display: inline-flex; align-items: center; gap: 3px; padding: 5px 12px 5px 10px; border-radius: 999px; background: var(--gold-shine); color: #2b2006; font-size: 16px; font-weight: 800; box-shadow: 0 4px 14px rgb(138 98 16 / 35%), inset 0 0 0 1px rgb(255 240 190 / .6); will-change: transform, opacity; }
+      .xp-pop svg { width: 15px; height: 15px; fill: currentColor; }
+      .xp-spark { position: fixed; z-index: 59; pointer-events: none; width: 7px; height: 7px; border-radius: 50%; background: #e0b23c; will-change: transform, opacity; }
+      .tally.x4 { grid-template-columns: repeat(4, auto); }
+      .tally .xpn { color: var(--gold-dark); }
+      @media (max-width: 599px) { .xpc { padding: 2px 7px 2px 5px; font-size: 12.5px; } .xpc .xl { display: none; } }
       .left { display: flex; align-items: center; gap: 14px; font-size: 14px; font-weight: 650; color: var(--ink); }
       .left > span { display: inline-flex; align-items: baseline; gap: 5px; padding-bottom: 2px; border-bottom: 2px solid transparent; }
       .left > span .dot { align-self: center; }
@@ -600,7 +612,7 @@
         view: "review", index: null, deck: null, byId: {}, error: null,
         mode: "overview",                 // review view: overview → study → done
         sess: null, prog: null, setObj: null, item: null, back: false, revealedAt: 0,
-        run: { answered: 0, "new": 0, reviews: 0, again: 0 }, sent: 0, lastDelta: null,
+        run: { answered: 0, "new": 0, reviews: 0, again: 0, xp: 0 }, sent: 0, lastDelta: null,
         waitTimer: null, saving: 0,
         browse: { q: "", filter: "all", sort: "rank", limit: 100, open: {} },
         charts: []
@@ -814,7 +826,7 @@
       function ensureSession() { if (!S.sess || store.cards() !== S.prog || store.settings() !== S.setObj) newSession(); }
       function startStudy() {
         if (!canStudy() || !S.deck) return;
-        S.run = { answered: 0, "new": 0, reviews: 0, again: 0 }; S.sent = 0; S.lastDelta = null;
+        S.run = { answered: 0, "new": 0, reviews: 0, again: 0, xp: 0 }; S.sent = 0; S.lastDelta = null;
         S.mode = "study"; S.sess = null;
         showNext();
       }
@@ -837,7 +849,7 @@
           '<p class="left" aria-label="' + esc(T.t("cards.study.left", { "new": c["new"], learning: c.learning, review: c.review })) + '">' +
           "<span" + cur("new") + ' style="color:var(--blue-dark)"><i class="dot new"></i>' + c["new"] + '<span class="lbl">' + esc(T.t("cards.study.lblNew")) + "</span></span>" +
           "<span" + cur("learning") + ' style="color:var(--warm)"><i class="dot lrn"></i>' + c.learning + '<span class="lbl">' + esc(T.t("cards.study.lblLearning")) + "</span></span>" +
-          "<span" + cur("review") + ' style="color:#2f6e3e"><i class="dot rev"></i>' + c.review + '<span class="lbl">' + esc(T.t("cards.study.lblReview")) + "</span></span></p>" +
+          "<span" + cur("review") + ' style="color:#2f6e3e"><i class="dot rev"></i>' + c.review + '<span class="lbl">' + esc(T.t("cards.study.lblReview")) + "</span></span></p>" + xpChip() +
           '<button type="button" class="btn ghost small" data-act="undo"' + (S.sess.canUndo() ? "" : " disabled") + ' title="' + esc(T.t("cards.study.undoTitle")) + '">' + ICON.undo + esc(T.t("cards.study.undo")) + "</button></div>";
         var kindLabel = T.t(kind === "new" ? "cards.kind.new" : kind === "review" ? "cards.kind.review" : st && st.s === "relearning" ? "cards.kind.relearning" : "cards.kind.learning");
         var lvl = T.RE.level.test(card.level || "") ? card.level : null;
@@ -912,6 +924,53 @@
           var n = $("fc"); if (n) n.classList.add("slide-in");
         };
       }
+      // XP-CARDS: the chip in the study bar (today's flashcard XP out of 15) and the "+1 XP" that flies into it
+      var BOLT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4 13.5h6.5L9.5 22 20 9.5h-6.6z"/></svg>';
+      function xpChip() {
+        var x = S.sess.xpToday(Date.now());
+        return '<span class="xpc' + (x.xp >= x.max ? " full" : "") + '" id="xpc" title="' + esc(T.t("common.sum.xp", { n: x.xp + "/" + x.max })) + '" aria-label="' + esc(T.t("common.sum.xp", { n: x.xp + "/" + x.max })) + '">' + BOLT + '<span class="xn">' + x.xp + "/" + x.max + '</span><span class="xl"> XP</span></span>';
+      }
+      function xpPop(n) {
+        var chip = $("xpc"), fc = $("fc"), x = S.sess.xpToday(Date.now());
+        var done = function () {
+          if (!chip || !chip.isConnected) return;
+          chip.querySelector(".xn").textContent = x.xp + "/" + x.max;
+          chip.classList.toggle("full", x.xp >= x.max);
+          chip.classList.remove("bump"); void chip.offsetWidth; chip.classList.add("bump");
+        };
+        var from = fc || document.querySelector("#v-review .card");
+        if (reduce || !from || !document.body.animate) { done(); return; }
+        if (chip) { chip.querySelector(".xn").textContent = (x.xp - n) + "/" + x.max; chip.classList.toggle("full", x.xp - n >= x.max); }
+        var a = from.getBoundingClientRect(), x0 = a.left + a.width / 2, y0 = Math.max(a.top + 40, 70);
+        var pop = document.createElement("div");
+        pop.className = "xp-pop"; pop.setAttribute("aria-hidden", "true"); pop.innerHTML = BOLT + "+" + n + " XP";
+        pop.style.left = x0 + "px"; pop.style.top = y0 + "px";
+        document.body.appendChild(pop);
+        var end;
+        if (chip) { var b = chip.getBoundingClientRect(); end = "translate(calc(-50% + " + (b.left + b.width / 2 - x0) + "px), calc(-50% + " + (b.top + b.height / 2 - y0) + "px)) scale(.45)"; }
+        else end = "translate(-50%, -160%) scale(1)";
+        var anim = pop.animate([
+          { transform: "translate(-50%, -50%) scale(.3)", opacity: 0 },
+          { transform: "translate(-50%, -95%) scale(1.18)", opacity: 1, offset: .22 },
+          { transform: "translate(-50%, -95%) scale(1)", opacity: 1, offset: .5 },
+          { transform: end, opacity: chip ? .35 : 0 }
+        ], { duration: 950, easing: "cubic-bezier(.5, 0, .3, 1)" });
+        var fin = function () { if (pop.parentNode) { pop.remove(); done(); } };
+        anim.onfinish = fin; setTimeout(fin, 1400);
+        for (var i = 0; i < 6; i++) {   // a few gold sparks burst from where the "+1" appears
+          var sp = document.createElement("i"), ang = (i / 6) * Math.PI * 2 + 0.4, dist = 34 + (i % 2) * 14;
+          sp.className = "xp-spark"; sp.setAttribute("aria-hidden", "true");
+          sp.style.left = (x0 - 3.5) + "px"; sp.style.top = (y0 - 3.5) + "px";
+          if (i % 3 === 1) sp.style.background = "#f7dc80";
+          document.body.appendChild(sp);
+          sp.animate([
+            { transform: "translate(0, 0) scale(.4)", opacity: 0 },
+            { transform: "translate(" + Math.cos(ang) * dist * .5 + "px, " + Math.sin(ang) * dist * .5 + "px) scale(1)", opacity: 1, offset: .3 },
+            { transform: "translate(" + Math.cos(ang) * dist + "px, " + Math.sin(ang) * dist + "px) scale(.2)", opacity: 0 }
+          ], { duration: 620, delay: 90, easing: "cubic-bezier(.2, .7, .3, 1)", fill: "backwards" }).onfinish = (function (e) { return function () { e.remove(); }; })(sp);
+          setTimeout((function (e) { return function () { if (e.parentNode) e.remove(); }; })(sp), 1200);
+        }
+      }
       function grade(g) {
         if (S.mode !== "study" || !S.item || !S.back || !canStudy()) return;
         if (Date.now() - S.revealedAt < 350) return;   // a double tap on "Show answer" must not land on a grade
@@ -919,7 +978,7 @@
         var key = S.item.key, prev = S.prog.cards[key] || null, s;
         S.saving++;
         try { s = S.sess.answer(key, g, Date.now()); } finally { S.saving--; }
-        var d = { answered: 1, "new": prev ? 0 : 1, reviews: prev && prev.s === "review" ? 1 : 0, again: g === 1 ? 1 : 0 };
+        var d = { answered: 1, "new": prev ? 0 : 1, reviews: prev && prev.s === "review" ? 1 : 0, again: g === 1 ? 1 : 0, xp: S.sess.lastXp() };
         Object.keys(d).forEach(function (k) { S.run[k] += d[k]; });
         S.lastDelta = d;
         if (s.leech && !(prev && prev.leech)) toast(T.t("cards.toast.leech", { n: s.lapses }), T.t("cards.toast.suspendIt"), function () { suspendKeys([key]); if (S.item && S.item.key === key) showNext(); });
@@ -927,6 +986,7 @@
         var slide = ghostOf(g);
         showNext();
         if (slide) slide();
+        if (d.xp) xpPop(d.xp);
       }
       function undo() {
         if (!S.sess || !S.sess.canUndo() || !canStudy()) return;
@@ -980,7 +1040,7 @@
           h += "<h2>" + esc(T.t("cards.done.today")) + "</h2><p>" + esc(tomorrowText(tomorrow, set.newPerDay, true)) + "</p>";
         }
         if (r.answered) {
-          h += '<div class="tally"><div><b class="num">' + r["new"] + "</b><span>" + esc(T.t("cards.tally.new")) + '</span></div><div><b class="num">' + r.reviews + "</b><span>" + esc(T.t("cards.tally.reviews")) + '</span></div><div><b class="num">' + r.again + "</b><span>" + esc(T.t("cards.grade.again")) + "</span></div></div>";
+          h += '<div class="tally' + (r.xp ? " x4" : "") + '"><div><b class="num">' + r["new"] + "</b><span>" + esc(T.t("cards.tally.new")) + '</span></div><div><b class="num">' + r.reviews + "</b><span>" + esc(T.t("cards.tally.reviews")) + '</span></div><div><b class="num">' + r.again + "</b><span>" + esc(T.t("cards.grade.again")) + "</span></div>" + (r.xp ? '<div><b class="num xpn">+' + r.xp + "</b><span>XP</span></div>" : "") + "</div>";
         }
         var s = T.progress.streak(course, set, now);
         if (s.done) h += '<p class="sub">' + esc(streakText(s, 0)) + "</p>";

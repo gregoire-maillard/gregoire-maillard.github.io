@@ -17,9 +17,10 @@ create table if not exists public.profiles (
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
 );
--- The character picked on the profile page (added 22 Oct 2026).
+-- The character picked on the profile page (added 22 Oct 2026; Simitçi and Şahmeran added 28 Nov 2026, CHARS-1:
+-- an existing table gets them from supabase-characters.sql).
 alter table public.profiles add column if not exists avatar text
-  check (avatar in ('a1', 'a2', 'b1', 'b2', 'c1', 'c2'));
+  check (avatar in ('a1', 'a2', 'b1', 'b2', 'c1', 'c2', 'simitci', 'sahmeran'));
 
 -- 2. Row-level security: each learner can only see and change their own row.
 alter table public.profiles enable row level security;
