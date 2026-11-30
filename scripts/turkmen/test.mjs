@@ -14,7 +14,9 @@
 //   - learning days and due dates hold in time zones with daylight saving time (the date tests run again
 //     in child processes under America/Toronto and Australia/Lord_Howe);
 //   - the French edition (turkmen/TM-FR.md): the French checker (7.2) and its copy in the validator, a French page's
-//     strings, data folder, directions and item IDs, the two pairs of flashcard directions and their export, and pages.mjs.
+//     strings, data folder, directions and item IDs, the two pairs of flashcard directions and their export, and pages.mjs;
+//     the French pages it writes into turkmen/fr/ (their head, the switch, noindex until the edition is live), what the
+//     English pages get once it is live, and the switch in turkmen.js (FR-BUILD-2).
 // While units are still unwritten, the path tests run on FIX: index.json with a1-u01 to a1-u03 marked ready.
 import fs from "fs";
 import os from "os";
@@ -1270,6 +1272,114 @@ test("pages.mjs --check: every page matches en.json; the French render fills eve
     }
     if (PAGES_MJS.PAGES[page]) assert.ok(out.includes(JSON.stringify(FR_STRINGS["common.tryAgain"])) || !out.includes("common.tryAgain"), `${page}: the inlined strings are French`);
   }
+});
+
+// ─────────────────────────── the French pages (FR-BUILD-2, TM-FR.md 3 and 4.2) ───────────────────────────
+const EDITION_PAGES = Object.keys(PAGES_MJS.EDITION_PAGES);
+const attrOf = (html, re) => { const m = re.exec(html); return m ? m[1] : null; };
+test("turkmen/fr/: each French page is its English page rendered in French, and on disk as pages.mjs writes it", () => {
+  for (const page of EDITION_PAGES) {
+    const src = fs.readFileSync(path.join(ROOT, "turkmen", page), "utf8"), fr = PAGES_MJS.render(page, src, "fr");
+    assert.equal(fs.readFileSync(path.join(ROOT, "turkmen/fr", page), "utf8"), fr, `turkmen/fr/${page} is out of date`);
+    const url = l => "https://dailyturkmen.app/" + (l === "fr" ? "fr/" : "") + PAGES_MJS.EDITION_PAGES[page];
+    assert.match(fr, /^<!doctype html>[\s\S]*?<html lang="fr">/, page);
+    assert.equal(attrOf(fr, /<link rel="canonical" href="([^"]*)"/), url("fr"), `${page}: canonical`);
+    assert.equal(attrOf(fr, /<meta property="og:url" content="([^"]*)"/), url("fr"), `${page}: og:url`);
+    // the flashcards without a French deck say « Bientôt disponible »: noindex and no hreflang, also once live (FR-PUBLISH)
+    const soonCards = FR_STRINGS._live && page === "cards.html" && !PAGES_MJS.frDeckSize();
+    if (soonCards) assert.ok(!/<link rel="alternate" hreflang=/.test(fr), `${page}: no hreflang while the French deck is empty`);
+    else {
+      assert.equal(attrOf(fr, /<link rel="alternate" hreflang="en" href="([^"]*)"/), url("en"), `${page}: hreflang en`);
+      assert.equal(attrOf(fr, /<link rel="alternate" hreflang="fr" href="([^"]*)"/), url("fr"), `${page}: hreflang fr`);
+      assert.equal(attrOf(fr, /<link rel="alternate" hreflang="x-default" href="([^"]*)"/), url("en"), `${page}: x-default is English`);
+    }
+    assert.match(fr, /<meta property="og:locale" content="fr_FR"/, page);
+    assert.equal((fr.match(/<meta name="robots" content="noindex"/g) || []).length, FR_STRINGS._live ? (page === "lesson.html" || soonCards ? 1 : 0) : 1, `${page}: noindex while _live is false, once`);
+    assert.match(fr, new RegExp(`<a class="at-tab at-set at-lang" href="\\.\\./${page.replace(".", "\\.")}" hreflang="en" lang="en" aria-label="English version" title="English version" data-tkm-ed="en">EN</a>`), `${page}: the switch to English`);
+    assert.ok(fr.indexOf('class="at-tab at-set at-lang"') < fr.indexOf('class="at-tab at-set at-sis"'), `${page}: the switch comes before the Daily Turkish mark`);
+    if (fs.existsSync(path.join(ROOT, "turkmen/fr/privacy.html"))) assert.ok(!/href="\.\.\/privacy\.html"/.test(fr), `${page}: the French privacy policy is linked once it exists`);
+    else assert.ok(!/href="privacy\.html"/.test(fr), `${page}: the privacy policy is linked in English until turkmen/fr/privacy.html exists`);
+    assert.ok(!/tkm-ed-note/.test(fr.replace(/<style>[\s\S]*?<\/style>/g, "")), `${page}: no French-browser notice on a French page`);
+  }
+});
+test("the English pages carry nothing of the French edition until it is live (TM-FR.md 3.4); once live, the switch, hreflang, the notice and the hub's redirect", () => {
+  const en = EN_STRINGS, fr = { ...FR_STRINGS };
+  for (const page of EDITION_PAGES) {
+    const src = fs.readFileSync(path.join(ROOT, "turkmen", page), "utf8");
+    if (!PAGES_MJS.stateOf(FR_STRINGS).promote) assert.ok(!/data-tkm-ed[\s=>]/.test(src.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "")), `turkmen/${page}: nothing of the French edition while _live is false or _beta true`);
+    const soonCards = page === "cards.html" && !PAGES_MJS.frDeckSize();
+    const live = PAGES_MJS.render(page, src, "en", en, fr, true), off = PAGES_MJS.render(page, src, "en", en, fr, false);
+    assert.match(live, new RegExp(`<a class="at-tab at-set at-lang" href="fr/${page.replace(".", "\\.")}" hreflang="fr" lang="fr" aria-label="Version française" title="Version française" data-tkm-ed="fr">FR</a>`), `${page}: the switch to French`);
+    if (soonCards) assert.ok(!/<link rel="alternate" hreflang=/.test(live), `${page}: no hreflang to a French page that says « Bientôt disponible »`);
+    else assert.match(live, /<link rel="alternate" hreflang="fr" href="https:\/\/dailyturkmen\.app\/fr\//, page);
+    assert.match(live, /<div class="tkm-ed-note" lang="fr" hidden data-tkm-ed="note"><a href="fr\//, `${page}: the notice, hidden until turkmen.js shows it`);
+    assert.equal(/location\.replace\("fr\/index\.html"/.test(live), page === "index.html", `${page}: only the hub redirects`);
+    assert.equal(PAGES_MJS.strip(live), off, `${page}: strip() takes out every line it added`);
+    assert.equal(PAGES_MJS.render(page, live, "en", en, fr, true), live, `${page}: rendering is idempotent`);
+    assert.equal(PAGES_MJS.render(page, live, "fr", en, fr, true), PAGES_MJS.render(page, src, "fr", en, fr, true), `${page}: the French page is the same from a live English source`);
+    assert.equal(/<meta name="robots" content="noindex" data-tkm-ed>/.test(PAGES_MJS.render(page, src, "fr", en, fr, true)), soonCards, `${page}: no added noindex once live (but the flashcards without a French deck)`);
+  }
+});
+test("FR-PUBLISH: the beta (_live and _beta) indexes the French pages, says « Version bêta » on the French hub, and leaves the English pages as they are", () => {
+  const en = EN_STRINGS, beta = { ...FR_STRINGS, _live: true, _beta: true }, out = { ...FR_STRINGS, _live: true, _beta: false };
+  assert.deepEqual(PAGES_MJS.stateOf(beta), { live: true, promote: false, beta: true });
+  assert.deepEqual(PAGES_MJS.stateOf(out), { live: true, promote: true, beta: false });
+  for (const page of EDITION_PAGES) {
+    const src = fs.readFileSync(path.join(ROOT, "turkmen", page), "utf8");
+    assert.equal(PAGES_MJS.render(page, src, "en", en, beta), PAGES_MJS.render(page, src, "en", en, beta, false), `${page}: the English page is as before FR-PUBLISH`);
+    const fr = PAGES_MJS.render(page, src, "fr", en, beta);
+    assert.equal(/data-tkm-ed="beta"/.test(fr), page === "index.html", `${page}: only the French hub has the beta line`);
+    assert.ok(!/data-tkm-ed="beta"/.test(PAGES_MJS.render(page, src, "fr", en, out)), `${page}: no beta line once out of beta`);
+    assert.equal(PAGES_MJS.strip(PAGES_MJS.render(page, src, "en", en, out)), PAGES_MJS.render(page, src, "en", en, beta), `${page}: out of beta, the English page only gains lines strip() takes out`);
+  }
+  const hub = PAGES_MJS.render("index.html", fs.readFileSync(path.join(ROOT, "turkmen/index.html"), "utf8"), "fr", en, beta);
+  assert.ok(hub.indexOf('data-i18n-html="hub.lede.html"') < hub.indexOf('data-tkm-ed="beta"'), "the beta line comes after the lede");
+  assert.ok(hub.includes(PAGES_MJS.readStrings("fr")["common.edition.beta"].replace(/&/g, "&amp;").replace(/</g, "&lt;")), "the beta line is fr.json's");
+  assert.match(FR_STRINGS["hub.lede.html"], /^Pour les francophones qui partent de zéro\u00a0: /, "the French lede says who it is for first");
+});
+test("FR-PUBLISH: turkmen/fr/privacy.html is the privacy policy in French, with the English one's frame and sections", () => {
+  const f = path.join(ROOT, "turkmen/fr/privacy.html");
+  if (!fs.existsSync(f)) return;
+  const fr = fs.readFileSync(f, "utf8"), en = fs.readFileSync(path.join(ROOT, "turkmen/privacy.html"), "utf8");
+  assert.match(fr, /<html lang="fr">/);
+  assert.equal(attrOf(fr, /<link rel="canonical" href="([^"]*)"/), "https://dailyturkmen.app/fr/privacy.html");
+  for (const [l, h] of [["en", "privacy.html"], ["fr", "fr/privacy.html"], ["x-default", "privacy.html"]])
+    assert.equal(attrOf(fr, new RegExp(`<link rel="alternate" hreflang="${l}" href="([^"]*)"`)), "https://dailyturkmen.app/" + h, `hreflang ${l}`);
+  assert.equal((fr.match(/<h2>/g) || []).length, (en.match(/<h2>/g) || []).length, "the same sections");
+  assert.equal((fr.match(/<li>/g) || []).length, (en.match(/<li>/g) || []).length, "the same points");
+  assert.equal(attrOf(fr, /<p class="date">([^<]*)</), "Mise à jour le " + attrOf(en, /<p class="date">Last updated ([^<]*)</).replace(" November ", " novembre "), "the same date as the English policy");
+  for (const h of [...en.matchAll(/href="(https?:[^"]*|mailto:[^"]*)"/g)].map(m => m[1].replace(/\?hl=fr$/, "")).filter(h => !/dailyturkmen\.app|gregoiremaillard\.com\/turkmen/.test(h)))
+    assert.ok(fr.includes(`href="${h}`), `the French policy links ${h} too`);
+  assert.ok(!/<style>[\s\S]*<\/style>/.test(en) || fr.includes(en.match(/<style>[\s\S]*?<\/style>/)[0].slice(0, 200)), "the English policy's styles");
+});
+test("the French edition's notices: TKM.data.inEnglish tells a unit not in French yet from one not written at all", () => {
+  const ix = JSON.parse(JSON.stringify(INDEX));
+  assert.equal(FRT.data.inEnglish(null, "a1-u04"), true, "while the English index isn't known");
+  assert.equal(FRT.data.inEnglish(ix, "a1-u04-l01"), INDEX.levels[0].units[3].status === "ready", "a lesson's unit");
+  const ix2 = JSON.parse(JSON.stringify(INDEX));   // flatten() remembers an index object: change a copy
+  ix2.levels[2].units[11].status = "planned"; delete ix2.levels[2].units[11].lessons;
+  assert.equal(FRT.data.inEnglish(ix2, "b1-u12-grammar"), false, "a unit the English edition doesn't have either");
+  assert.equal(FRT.englishHref("lesson.html?id=a1-u04-l01"), "../lesson.html?id=a1-u04-l01");
+  assert.equal(TKM.englishHref("lesson.html?id=a1-u04-l01"), "lesson.html?id=a1-u04-l01", "nothing to change in English");
+  assert.equal(FRT.t("common.pct", { n: 80 }), "80\u202f%"); assert.equal(TKM.t("common.pct", { n: 80 }), "80%");
+  assert.equal(FRT.t("hub.ach.andMore", { list: "A, B, C", n: 1 }), "A, B, C et 1 autre");
+  assert.equal(FRT.t("cards.chart.actLabel", { n: "12", days: 1, count: 1 }).includes("en 1 jour."), true);
+});
+test("the language switch: it opens the same page, query and hash in the other edition and stores the choice first", () => {
+  const listeners = {}, store = {}, link = { attrs: { href: "../lesson.html", "data-tkm-ed": "en" }, getAttribute(k) { return this.attrs[k]; }, setAttribute(k, v) { this.attrs[k] = v; },
+    addEventListener(t, f) { (listeners["link:" + t] = listeners["link:" + t] || []).push(f); } };
+  const doc = { readyState: "complete", documentElement: { getAttribute: k => (k === "lang" ? "fr" : null) },
+    querySelectorAll: sel => (sel === "a[data-tkm-ed]" ? [link] : []), querySelector: () => null };
+  const win = { location: { search: "?id=a1-u02-l03", hash: "#x" }, localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } },
+    addEventListener: (t, f) => { (listeners[t] = listeners[t] || []).push(f); }, navigator: { languages: ["fr-FR"] } };
+  const box = { module: { exports: {} }, document: doc, TKM_STRINGS: {}, ...win };
+  box.window = box;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "assets/js/turkmen.js"), "utf8"), box);
+  assert.equal(link.attrs.href, "../lesson.html?id=a1-u02-l03#x", "the href carries the query and hash at once");
+  box.location.hash = "#y"; listeners.hashchange.forEach(f => f());
+  assert.equal(link.attrs.href, "../lesson.html?id=a1-u02-l03#y", "and follows the hash");
+  listeners["link:click"].forEach(f => f({ currentTarget: link }));
+  assert.equal(store["tkm:v1:edition"], "en", "the choice is stored before the page changes");
 });
 
 // ─────────────────────────── run ───────────────────────────

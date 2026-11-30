@@ -21,6 +21,15 @@
 //                                                        generated pages; the workflow moves it to dailyturkmen.app/sitemap.xml,
 //                                                        which the mirror's robots.txt names (the root sitemap.xml it is given
 //                                                        is an empty placeholder, and must stay free of Turkmen URLs)
+// The French edition (FR-PUBLISH, turkmen/TM-FR.md 3), once fr.json's "_live" is true, the same way one folder down:
+//   turkmen/fr/guides/<unit>-grammar.html, -culture.html   one page per guide and interlude, in French (not in French yet:
+//                                                          « Bientôt disponible en français », noindex), its switch « EN »
+//                                                          pointing to the English static guide
+//   turkmen/fr/guide.html, turkmen/fr/index.html          the French index and hub, filled in
+//   + in turkmen/sitemap.xml, the French hub, index, flashcards (once the French deck has cards) and every guide written in French, with xhtml:link
+//     hreflang alternates (en, fr, x-default) on each page that exists in both editions. While fr.json's "_beta" is true
+//     the English pages carry nothing of the French edition (TM-FR.md 3.4): the sitemap is where the two meet.
+//   (The French word list, verbs and cheat sheet are FR-SEO's; the French pages' footers don't link the English ones.)
 // Every Turkmen page of the mirror gets window.TKM_STATIC_GUIDES = true before turkmen.js, so its links lead to the static
 // guides also when it renders again in a browser (progress, quiz), and its links to the Turkish course (/turkish.html,
 // /turkishprivacy.html) point to dailyturkish.app. Canonical and og: URLs are on dailyturkmen.app in the pages themselves;
@@ -264,6 +273,41 @@ const units = index.levels.flatMap((lv) => lv.units);
 const unitMeta = new Map();
 index.levels.forEach((lv) => lv.units.forEach((u, i) => unitMeta.set(u.id, { label: `${lv.cefr} · Unit ${i + 1}`, title: u.title, interlude: u.interlude })));
 
+// ── the French edition (FR-PUBLISH, TM-FR.md 3) ──
+// Published once fr.json's "_live" is true; while "_beta" is true too, the English pages are left exactly as they are
+// (no switch, no hreflang: TM-FR.md 3.4), so the French pages and the sitemap are the only things that change.
+const FR = join(TM, "fr");
+const frPath = join(OUT, "assets/data/turkmen/i18n/fr.json");
+const frStrings = existsSync(frPath) ? JSON.parse(readFileSync(frPath, "utf8")) : {};
+const FR_LIVE = frStrings._live === true, FR_PROMOTE = FR_LIVE && frStrings._beta !== true;
+if (FR_LIVE && !["index.html", "guide.html", "cards.html", "lesson.html"].every((f) => existsSync(join(FR, f)))) {
+  console.error("turkmen-static: fr.json says the French edition is live, but turkmen/fr/ isn't in the mirror (sync-dailyturkmen.yml copies it)");
+  process.exit(2);
+}
+const indexFr = FR_LIVE ? JSON.parse(readFileSync(join(OUT, "assets/data/turkmen/fr/index.json"), "utf8")) : null;
+const unitsFr = FR_LIVE ? indexFr.levels.flatMap((lv) => lv.units) : [];
+const frReady = new Set(unitsFr.filter((u) => u.status === "ready").map((u) => u.id));
+const tf = (k, vars = {}) => {
+  if (typeof frStrings[k] !== "string") throw new Error(`fr.json has no string “${k}”`);
+  return frStrings[k].replace(/\{(\w+)\}/g, (m, v) => (v in vars ? vars[v] : m));
+};
+const unitMetaFr = new Map();
+if (FR_LIVE) indexFr.levels.forEach((lv) => lv.units.forEach((u, i) => unitMetaFr.set(u.id, { label: tf("common.unitLabel", { cefr: lv.cefr, num: i + 1 }), title: u.title, interlude: u.interlude })));
+const HOME_FR = HOME + "fr/";
+const pair = (en, fr) => [["en", en], ["fr", fr], ["x-default", en]];   // hreflang alternates of a page in both editions
+// The edition's links on a page (the header's switch, the French-browser notice; pages.mjs marks them data-tkm-ed="en|fr").
+const edLinks = (src, href) => src.replace(/(<a\b[^>]*?\bhref=")[^"]*("[^>]*\bdata-tkm-ed="(?:en|fr)")/g, (m, a, b) => a + href + b);
+// A static guide's hreflang links: the template's (guide.html ↔ fr/guide.html) out; the guide's own in both editions, only
+// when it is written in both (TM-FR.md 3.2: an alternate that says « Bientôt disponible » is a page search engines drop).
+const ALT_LINK = /\n[ \t]*<link rel="alternate" hreflang="[^"]*" href="[^"]*" data-tkm-ed>/g;
+function guideAlternates(src, id, both, what) {
+  src = src.replace(ALT_LINK, "");
+  if (!both) return src;
+  const en = `${HOME}guides/${id}.html`, fr = `${HOME_FR}guides/${id}.html`, re = /(\n([ \t]*)<link rel="canonical" href="[^"]*">)/;
+  if ((src.match(new RegExp(re.source, "g")) || []).length !== 1) throw new Error(`template: expected one canonical in ${what}`);
+  return src.replace(re, (m, line, ind) => line + pair(en, fr).map(([l, h]) => `\n${ind}<link rel="alternate" hreflang="${l}" href="${h}" data-tkm-ed>`).join(""));
+}
+
 // ── guide pages: guide.html with the rendered rail and guide ──
 function guidePage(src, r, id, noindex) {
   let s = setHead(src, { ...r, noindex });
@@ -279,8 +323,8 @@ function guidePage(src, r, id, noindex) {
   return s;
 }
 
-const sitemap = [], generated = [];
-let written = 0, soon = 0, images = 0;
+const sitemap = [], generated = [], sitemapFr = [];
+let written = 0, soon = 0, images = 0, writtenFr = 0, soonFr = 0;
 try {
   const cardsSrc = readFileSync(join(TM, "cards.html"), "utf8");   // the frame of the generated pages, as in the repo
   const guideSrc = headerUp(withFlags(addFooterLinks(readFileSync(join(TM, "guide.html"), "utf8"), "../", "turkmen/guide.html"), "../", "turkmen/guide.html"), "turkmen/guide.html");
@@ -297,14 +341,17 @@ try {
   for (const u of units) {
     for (const kind of ["grammar", "culture"]) {
       const id = `${u.id}-${kind}`, ready = u.status === "ready", file = join(TM, "guides", id + ".html");
-      const src = swap(guideSrc, /<body>/, `<body data-guide="${attr(id)}">`, "<body>");
+      let src = swap(guideSrc, /<body>/, `<body data-guide="${attr(id)}">`, "<body>");
+      if (FR_PROMOTE) src = edLinks(src, `../fr/guides/${id}.html`);   // the switch and the notice: the same guide in French
       writeFileSync(file, src);   // rendered where it is published, so its links are the ones a visitor follows
       const r = await render(`/turkmen/guides/${id}.html`, guideDone);
       if (!r.main || !/doc-title/.test(r.main)) throw new Error(id + ": no guide rendered");
       const want = `${HOME}guides/${id}.html`;
       if (r.canonical !== want) throw new Error(`${id}: canonical ${r.canonical}, expected ${want}`);
-      writeFileSync(file, guidePage(src, r, id, !ready));
-      if (ready) { written++; sitemap.push({ loc: want, lastmod: lastmod([`assets/data/turkmen/${kind}/${u.id}.json`, "turkmen/guide.html"]) }); }
+      let out = guidePage(src, r, id, !ready);
+      if (FR_PROMOTE) out = guideAlternates(out, id, ready && frReady.has(u.id), id);
+      writeFileSync(file, out);
+      if (ready) { written++; sitemap.push({ loc: want, lastmod: lastmod([`assets/data/turkmen/${kind}/${u.id}.json`, "turkmen/guide.html"]), fr: frReady.has(u.id) ? `${HOME_FR}guides/${id}.html` : null }); }
       else soon++;
     }
   }
@@ -324,6 +371,55 @@ try {
   s = swap(s, /<nav class="lvl-nav" id="lvl-nav" aria-label="Levels"[^>]*><\/nav>/, `<nav class="lvl-nav" id="lvl-nav" aria-label="Levels">${hub.lvlNav}</nav>`, "#lvl-nav");
   s = swap(s, /<div id="levels"><\/div>/, `<div id="levels">${hub.levels}</div>`, "#levels");
   writeFileSync(join(TM, "index.html"), s);
+
+  // ── the French edition (FR-PUBLISH): its guides, index and hub, as above, one folder down ──
+  if (FR_LIVE) {
+    // links to the static guides (no footer links: the word list, verbs and cheat sheet aren't in French yet, FR-SEO)
+    for (const f of ["index.html", "guide.html", "cards.html", "lesson.html"]) writeFileSync(join(FR, f), withFlags(readFileSync(join(FR, f), "utf8"), "", "turkmen/fr/" + f));
+    const HOME_CRUMB_FR = ["Daily Turkmen", HOME_FR], GUIDES_CRUMB_FR = [tf("guide.ix.h"), HOME_FR + "guide.html"];
+    const guidePageFr = (src, r, id, noindex) => {
+      let t = setHead(src, { ...r, noindex });
+      t = swap(t, /<header id="rail"><\/header>/, `<header id="rail">${r.rail}</header>`, "#rail of the French guide");
+      t = swap(t, /<div id="main"><p class="loading"[^>]*>[^<]*<\/p><\/div>/, `<div id="main">${r.main}</div>`, "#main of the French guide");
+      t = swap(t, /\n\s*<noscript><p class="notice"[^>]*>[^<]*<\/p><\/noscript>/, "", "noscript of the French guide");
+      const trail = [HOME_CRUMB_FR, GUIDES_CRUMB_FR];
+      if (id) {
+        const m = /^(.+)-(grammar|culture)$/.exec(id), u = unitMetaFr.get(m[1]);
+        trail.push([`${u.label}\u00a0: ${m[2] === "grammar" ? u.title : tf("common.interlude") + ", " + u.interlude}`, `${HOME_FR}guides/${id}.html`]);
+      }
+      if (!noindex) t = addLd(t, crumbs(trail), id ? "fr/" + id : "turkmen/fr/guide.html");
+      return t;
+    };
+    const guideSrcFr = headerUp(withFlags(readFileSync(join(FR, "guide.html"), "utf8"), "../", "turkmen/fr/guide.html"), "turkmen/fr/guide.html");
+    mkdirSync(join(FR, "guides"), { recursive: true });
+    for (const u of unitsFr) {
+      for (const kind of ["grammar", "culture"]) {
+        const id = `${u.id}-${kind}`, ready = u.status === "ready", file = join(FR, "guides", id + ".html");
+        // the switch « EN »: the same guide in English, also while this one isn't in French yet
+        const src = edLinks(swap(guideSrcFr, /<body>/, `<body data-guide="${attr(id)}">`, "<body>"), `../../guides/${id}.html`);
+        writeFileSync(file, src);
+        const r = await render(`/turkmen/fr/guides/${id}.html`, guideDone);
+        if (!r.main || !/doc-title/.test(r.main)) throw new Error("fr/" + id + ": no guide rendered");
+        const want = `${HOME_FR}guides/${id}.html`;
+        if (r.canonical !== want) throw new Error(`fr/${id}: canonical ${r.canonical}, expected ${want}`);
+        if (!ready && !/data-tkm-ed|hreflang="en"/.test(r.main)) throw new Error(`fr/${id}: not in French, but no link to the English edition`);
+        writeFileSync(file, guideAlternates(guidePageFr(src, r, id, !ready), id, ready && unitMeta.has(u.id), "fr/" + id));
+        if (ready) { writtenFr++; sitemapFr.push({ loc: want, lastmod: lastmod([`assets/data/turkmen/fr/${kind}/${u.id}.json`, "turkmen/guide.html"]), en: `${HOME}guides/${id}.html` }); }
+        else soonFr++;
+      }
+    }
+    const ixFr = await render("/turkmen/fr/guide.html", guideDone);
+    if (ixFr.canonical !== HOME_FR + "guide.html") throw new Error(`turkmen/fr/guide.html: canonical ${ixFr.canonical}, expected ${HOME_FR}guide.html`);
+    writeFileSync(join(FR, "guide.html"), guidePageFr(readFileSync(join(FR, "guide.html"), "utf8"), ixFr, null, false));
+    const sumsFr = indexFr.levels.filter((lv) => existsSync(join(OUT, "assets/data/turkmen/fr/levels", lv.id + ".json"))).length;
+    const hubFr = await render("/turkmen/fr/index.html", `document.querySelectorAll("#levels details.level").length === ${indexFr.levels.length} && ` +
+      `document.querySelectorAll("#levels .lvl-sum").length === ${sumsFr}`);
+    let t = readFileSync(join(FR, "index.html"), "utf8");
+    t = swap(t, /<span id="path-meta"><\/span>/, `<span id="path-meta">${hubFr.pathMeta}</span>`, "#path-meta of the French hub");
+    t = swap(t, /<nav class="lvl-nav" id="lvl-nav" aria-label="([^"]*)"[^>]*><\/nav>/, `<nav class="lvl-nav" id="lvl-nav" aria-label="${attr(tf("hub.path.levels"))}">${hubFr.lvlNav}</nav>`, "#lvl-nav of the French hub");
+    t = swap(t, /<div id="levels"><\/div>/, `<div id="levels">${hubFr.levels}</div>`, "#levels of the French hub");
+    writeFileSync(join(FR, "index.html"), t);
+  }
 
   // ── SEO-TK: the word list, the conjugation pages and the grammar cheat sheet, built from the deck and the engine ──
   const fcFiles = index.flashcards.files.map((f) => ({ path: "assets/data/turkmen/" + f, range: (f.match(/fc-(\d+)-(\d+)\.json$/) || []).slice(1).map(Number) }));
@@ -407,10 +503,28 @@ const head = [
   { loc: HOME + "guide.html", lastmod: lastmod(["turkmen/guide.html", "assets/data/turkmen/index.json"]) },
   { loc: HOME + "cards.html", lastmod: lastmod(["turkmen/cards.html"]) }
 ];
-const urls = head.concat(sitemap, generated);
+// The French edition (FR-PUBLISH): its hub, index, flashcards and written guides, and on each page that exists in both
+// editions the hreflang alternates of the two (TM-FR.md 3.2), as xhtml:link (Google's sitemap form of hreflang).
+if (FR_LIVE) {
+  const frHead = [
+    { loc: HOME_FR, lastmod: lastmod(["turkmen/fr/index.html", "assets/data/turkmen/fr/index.json", "assets/data/turkmen/i18n/fr.json"]) },
+    { loc: HOME_FR + "guide.html", lastmod: lastmod(["turkmen/fr/guide.html", "assets/data/turkmen/fr/index.json", "assets/data/turkmen/i18n/fr.json"]) },
+    // the French flashcards only once the French deck has cards: until then the page says « Bientôt disponible » (noindex)
+    ...(indexFr.flashcards && indexFr.flashcards.count > 0 ? [{ loc: HOME_FR + "cards.html", lastmod: lastmod(["turkmen/fr/cards.html", "assets/data/turkmen/fr/index.json"]) }] : [])
+  ];
+  frHead.forEach((x, i) => { x.alts = pair(head[i].loc, x.loc); head[i].alts = x.alts; });
+  head.push(...frHead);
+  for (const x of sitemap) if (x.fr) x.alts = pair(x.loc, x.fr);
+  for (const x of sitemapFr) x.alts = pair(x.en, x.loc);
+}
+const urls = head.concat(sitemap, sitemapFr, generated);
 if (readFileSync(join(OUT, "sitemap.xml"), "utf8").includes(HOME)) { console.error("turkmen-static: sitemap.xml lists Turkmen pages (run on a fresh mirror folder)"); process.exit(1); }
-writeFileSync(join(TM, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  urls.map((x) => `  <url><loc>${text(x.loc)}</loc><lastmod>${x.lastmod}</lastmod></url>`).join("\n") + "\n</urlset>\n");
+const xhtml = urls.some((x) => x.alts);
+writeFileSync(join(TM, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"' +
+  (xhtml ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : "") + '>\n' +
+  urls.map((x) => `  <url><loc>${text(x.loc)}</loc><lastmod>${x.lastmod}</lastmod>` +
+    (x.alts ? x.alts.map(([l, h]) => `\n    <xhtml:link rel="alternate" hreflang="${l}" href="${text(h)}"/>`).join("") + "\n  " : "") + "</url>").join("\n") + "\n</urlset>\n");
 
+if (FR_LIVE) console.log(`turkmen-static: French edition${FR_PROMOTE ? "" : " (beta: the English pages left as they are)"}: ${writtenFr} guide pages, ${soonFr} not in French yet (noindex), index and hub filled in`);
 console.log(`turkmen-static: ${written} guide pages, ${soon} coming-soon pages (noindex), index and hub filled in, ${generated.length} word-list, verb and cheat-sheet pages ` +
   `with ${images} share images, links to the Turkish course pointed to dailyturkish.app in ${relinked} pages, ${urls.length} URLs in turkmen/sitemap.xml`);

@@ -1,9 +1,15 @@
 #!/usr/bin/env node
 // Turkmen course: the interface strings of the pages (turkmen/TM-FR.md 4; FR-BUILD-1). No dependencies; Node 18 or later.
 //
-//   node scripts/turkmen/pages.mjs                 fill the strings into turkmen/*.html from assets/data/turkmen/i18n/en.json
-//   node scripts/turkmen/pages.mjs --check         exit 1 if a page is out of date or a key is missing (test.mjs runs it)
-//   node scripts/turkmen/pages.mjs --preview dir   write the French pages into dir (a preview: turkmen/fr/ is FR-BUILD-2's)
+//   node scripts/turkmen/pages.mjs                 fill the strings into turkmen/*.html from assets/data/turkmen/i18n/en.json,
+//                                                  and write the French pages turkmen/fr/*.html (FR-BUILD-2)
+//   node scripts/turkmen/pages.mjs --check         exit 1 if a page, English or French, is out of date or a key is missing
+//                                                  (test.mjs runs it)
+//   node scripts/turkmen/pages.mjs --preview dir [--live]
+//                                                  write both editions into dir as turkmen/ holds them (dir/*.html and
+//                                                  dir/fr/*.html), for a look; --live as they will be once the edition is
+//                                                  out of beta ("_live" true, "_beta" false): the switch and hreflang on the
+//                                                  English pages too, the French-browser notice, no noindex
 //
 // The pages stay single sources in turkmen/. Their text lives in the two string files:
 //   - markup carries data-i18n="key" (the element's own text: its one run of text, the child elements kept),
@@ -12,12 +18,22 @@
 //     turkmen.js as <script id="tkm-strings">window.TKM_STRINGS = {…};</script>: the groups of PAGES below, minus the
 //     keys only the markup uses, so each text appears once in a page.
 // A key missing from fr.json shows the English string on a French page (validate.mjs --lang fr reports it).
+//
+// The two editions (TM-FR.md 3): a French page is its English page with <html lang="fr">, the French strings, its
+// canonical and og:url under https://dailyturkmen.app/fr/, og:locale, hreflang links to both editions, and the language
+// switch in the header bar (« EN »). While fr.json's "_live" is false (3.4) the French pages are noindex and the
+// English pages get nothing. While "_live" and "_beta" are both true (FR-PUBLISH) the French pages are indexed, the
+// French hub says it's a beta, and the English pages still get nothing: they stay byte for byte as they were. Once
+// "_beta" is false too, the English pages get the switch ("FR"), the hreflang links, the French-browser notice and,
+// on the hub, the redirect for a browser whose stored choice is French. Every line this
+// script adds carries data-tkm-ed, so it can take them out again: a page is never edited by hand there.
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const TM = path.join(ROOT, "turkmen");
+const FR_DIR = path.join(TM, "fr");
 const I18N = path.join(ROOT, "assets/data/turkmen/i18n");
 const JS = ["assets/js/turkmen.js", "assets/js/turkmen-account.js"].map(f => path.join(ROOT, f));
 const rel = p => path.relative(ROOT, p).split(path.sep).join("/");
@@ -30,6 +46,10 @@ export const PAGES = {
   "cards.html": ["common", "core", "account", "cards", "tag", "pos", "form"],
   "404.html": null,
 };
+// The pages that exist in both editions, and their address under https://dailyturkmen.app/ (TM-FR.md 3.1): the hub is
+// the folder itself, as its English canonical is.
+export const EDITION_PAGES = { "index.html": "", "lesson.html": "lesson.html", "guide.html": "guide.html", "cards.html": "cards.html" };
+export const SITE = "https://dailyturkmen.app/";
 // The order of the groups in the string files.
 export const GROUPS = ["common", "meta", "core", "account", "hub", "char", "ach", "lesson", "guide", "cards", "tag", "pos", "form", "notfound"];
 
@@ -177,6 +197,7 @@ export function inlineFor(page, src, strings, file) {
   for (const k of Object.keys(strings)) {
     if (k.startsWith("_") || (!groups.includes(k.split(".")[0]) && !used.has(k))) continue;
     if (mk.has(k) && !used.has(k)) continue;
+    if (k.startsWith("common.edition.") && !used.has(k)) continue;   // the switch and the notice: this script writes them
     out[k] = strings[k];
   }
   return out;
@@ -193,12 +214,101 @@ export function withInline(src, obj, file) {
   return src.slice(0, i) + `<script id="tkm-strings">window.TKM_STRINGS = ${json};</script>\n` + indent + src.slice(i);
 }
 
-// A page in one edition: English from en.json; French from fr.json over en.json, with <html lang="fr">.
-export function render(page, src, lang, en = readStrings("en"), fr = readStrings("fr")) {
+// ── the two editions (TM-FR.md 3) ──
+// Every line edition() adds carries data-tkm-ed, on its own line: strip() takes them all out again.
+const ED_LINE = /^[ \t]*<[^\n]*\sdata-tkm-ed(?:[\s=>])[^\n]*\n/gm;
+export const strip = src => src.replace(ED_LINE, "");
+export const isLive = fr => fr && fr._live === true;
+export const isBeta = fr => fr && fr._beta === true;
+// The French deck's size (assets/data/turkmen/fr/index.json, written by validate.mjs --lang fr --index): while it is 0 the
+// French flashcards page only says « Bientôt disponible » (TM-FR.md 5.3), so it stays noindex and has no hreflang
+// (3.2: an alternate that points to « Bientôt disponible » is a page search engines would drop). FR-FC-1's --index
+// changes the count, and --check then asks for the page to be written again.
+export const frDeckSize = () => {
+  try { return (JSON.parse(fs.readFileSync(path.join(ROOT, "assets/data/turkmen/fr/index.json"), "utf8")).flashcards || {}).count || 0; }
+  catch (e) { return 0; }
+};
+// The edition's state (TM-FR.md 3.4): `live`, the French pages are indexed; `promote`, the English pages link to them
+// (switch, hreflang, notice, redirect); `beta`, the French hub says « Version bêta ». From fr.json, unless `live` is
+// given: true is the edition out of beta, false the edition before FR-PUBLISH.
+export const stateOf = (fr, live) => live === undefined
+  ? { live: isLive(fr), promote: isLive(fr) && !isBeta(fr), beta: isBeta(fr) }
+  : { live: !!live, promote: !!live, beta: false };
+// Inserts `lines` before the line that holds `at` (a string or a regex), with that line's indent.
+function before(src, at, lines, file) {
+  const m = typeof at === "string" ? { index: src.indexOf(at) } : at.exec(src);
+  if (!m || m.index < 0) throw new Error(`${file}: no ${at} to put the edition's lines before`);
+  const start = src.lastIndexOf("\n", m.index) + 1, ind = src.slice(start).match(/^[ \t]*/)[0];
+  return src.slice(0, start) + lines.map(l => ind + l + "\n").join("") + src.slice(start);
+}
+// Inserts `lines` after the line that holds `at`.
+function after(src, at, lines, file) {
+  const i = src.indexOf(at);
+  if (i < 0) throw new Error(`${file}: no ${at} to put the edition's lines after`);
+  const start = src.lastIndexOf("\n", i) + 1, end = src.indexOf("\n", i) + 1, ind = src.slice(start).match(/^[ \t]*/)[0];
+  return src.slice(0, end) + lines.map(l => ind + l + "\n").join("") + src.slice(end);
+}
+// The hub's redirect (3.3): opened from outside the site by a browser whose stored choice is French, the English hub
+// replaces itself with the French one. The switch stores the choice before it leaves, so it never bounces.
+const REDIRECT = '<script data-tkm-ed>try{if(localStorage.getItem("tkm:v1:edition")==="fr"&&!(document.referrer&&new URL(document.referrer).host===location.host))location.replace("fr/index.html"+location.search+location.hash)}catch(e){}</script>';
+// The page in its edition: the head, the switch, the notice. `strings` are the edition's (French over English); `state`
+// as stateOf() gives it.
+function edition(src, page, lang, strings, state, file) {
+  const { promote, beta } = state;
+  const fr = lang === "fr", other = fr ? "en" : "fr";
+  // a page with nothing in French yet (the flashcards without a French deck) stays as before FR-PUBLISH, on its own:
+  // the French one noindex, and neither edition's has hreflang links once live
+  const soon = page === "cards.html" && !frDeckSize(), live = state.live && !(fr && soon), linked = fr ? !(soon && state.live) : promote && !soon;
+  const url = l => SITE + (l === "fr" ? "fr/" : "") + EDITION_PAGES[page];
+  const head = [];
+  if (fr) {
+    for (const [re, name] of [[/(<link rel="canonical" href=")([^"]*)(")/, "canonical"], [/(<meta property="og:url" content=")([^"]*)(")/, "og:url"]]) {
+      const m = re.exec(src);
+      if (!m) throw new Error(`${file}: no ${name}`);
+      if (m[2] !== url("en")) throw new Error(`${file}: its ${name} is ${m[2]}, not ${url("en")}`);
+      src = src.replace(re, (all, a, b, c) => a + url("fr") + c);
+    }
+    // the privacy policy is English until FR-PUBLISH writes turkmen/fr/privacy.html (4.2): link the English one meanwhile
+    if (!fs.existsSync(path.join(FR_DIR, "privacy.html"))) src = src.replace(/href="privacy\.html"/g, 'href="../privacy.html" hreflang="en"');
+    if (!live && !/<meta name="robots" content="noindex">/.test(src)) head.push('<meta name="robots" content="noindex" data-tkm-ed>');
+    head.push('<meta property="og:locale" content="fr_FR" data-tkm-ed>');
+    // the share image with French words on it (FR-PUBLISH, 3.2), once it is in the repo
+    if (fs.existsSync(path.join(ROOT, "assets/img/daily-turkmen-share-fr.png"))) src = src.replace(/(<meta property="og:image" content="[^"]*\/daily-turkmen-share)(\.png")/, "$1-fr$2");
+  }
+  if (linked) {
+    head.push(`<link rel="alternate" hreflang="en" href="${url("en")}" data-tkm-ed>`,
+              `<link rel="alternate" hreflang="fr" href="${url("fr")}" data-tkm-ed>`,
+              `<link rel="alternate" hreflang="x-default" href="${url("en")}" data-tkm-ed>`);
+  }
+  if (!fr && promote && page === "index.html") head.push(REDIRECT);
+  if (head.length) src = after(src, '<link rel="canonical" href="', head, file);
+  if (fr || promote) {
+    // The switch (3.3): two letters in the header bar, before the hairline and the Daily Turkish mark. Its href is the
+    // same page in the other edition; turkmen.js adds the query and the hash, and stores the choice, when it's used.
+    const href = (fr ? "../" : "fr/") + page, name = escAttr(value(strings, "common.edition.switchName", file));
+    src = before(src, '<a class="at-tab at-set at-sis"', [`<a class="at-tab at-set at-lang" href="${href}" hreflang="${other}" lang="${other}" aria-label="${name}" title="${name}" data-tkm-ed="${other}">${escText(value(strings, "common.edition.switch", file))}</a>`], file);
+  }
+  if (fr && beta && page === "index.html") {
+    // The beta line (FR-PUBLISH): under the French hub's lede, while fr.json's "_beta" is true.
+    src = after(src, 'data-i18n-html="hub.lede.html"', [`<p class="tkm-beta" style="margin:10px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)" data-tkm-ed="beta">${escText(value(strings, "common.edition.beta", file))}</p>`], file);
+  }
+  if (!fr && promote) {
+    // The notice for a browser whose first language is French (3.3), hidden until turkmen.js shows it; in French, as
+    // the page it links to.
+    const note = `<div class="tkm-ed-note" lang="fr" hidden data-tkm-ed="note"><a href="fr/${page}" hreflang="fr" data-tkm-ed="fr">${escText(value(strings, "common.edition.notice", file))}</a><button type="button" aria-label="${escAttr(value(strings, "common.edition.noticeClose", file))}" data-tkm-ed-x>×</button></div>`;
+    src = before(src, /<main\b/, [note], file);
+  }
+  return src;
+}
+
+// A page in one edition: English from en.json; French from fr.json over en.json, with <html lang="fr"> and the French
+// head. `live` defaults to fr.json's "_live" and "_beta" (stateOf).
+export function render(page, src, lang, en = readStrings("en"), fr = readStrings("fr"), live) {
   const file = "turkmen/" + page;
   const strings = lang === "fr" ? { ...en, ...Object.fromEntries(Object.entries(fr).filter(([k]) => !k.startsWith("_"))) } : en;
-  let out = fill(src, strings, file);
+  let out = fill(strip(src), strings, file);
   out = withInline(out, inlineFor(page, out, strings, file), file);
+  if (page in EDITION_PAGES) out = edition(out, page, lang, strings, stateOf(fr, live), file);
   if (lang === "fr") out = out.replace(/<html lang="en">/, '<html lang="fr">');
   return out;
 }
@@ -225,26 +335,36 @@ export function problems() {
 // ── command line ──
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), check = args.includes("--check"), pi = args.indexOf("--preview");
-  const preview = pi >= 0 ? path.resolve(args[pi + 1] || "") : null;
+  const preview = pi >= 0 ? path.resolve(args[pi + 1] || "") : null, liveOpt = args.includes("--live");
   const en = readStrings("en"), fr = readStrings("fr");
   const bad = problems();
   let changed = 0;
+  const write = (f, text) => {
+    const now = fs.existsSync(f) ? fs.readFileSync(f, "utf8") : null;
+    if (now === text) return;
+    changed++;
+    if (check) bad.push(`${rel(f)} is ${now === null ? "missing" : "out of date"}: run node scripts/turkmen/pages.mjs`);
+    else { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); }
+  };
   for (const page of Object.keys(PAGES)) {
     const f = path.join(TM, page), src = fs.readFileSync(f, "utf8");
-    let out;
-    try { out = render(page, src, "en", en, fr); } catch (e) { bad.push(e.message); continue; }
-    if (out !== src) {
-      changed++;
-      if (check) bad.push(`turkmen/${page} is out of date: run node scripts/turkmen/pages.mjs`);
-      else fs.writeFileSync(f, out);
-    }
-    if (preview) {
-      fs.mkdirSync(preview, { recursive: true });
-      fs.writeFileSync(path.join(preview, page), render(page, src, "fr", en, fr));
-    }
+    try {
+      write(f, render(page, src, "en", en, fr));
+      if (page in EDITION_PAGES) write(path.join(FR_DIR, page), render(page, src, "fr", en, fr));
+      if (preview) {
+        const live = liveOpt ? true : undefined;
+        fs.mkdirSync(path.join(preview, "fr"), { recursive: true });
+        fs.writeFileSync(path.join(preview, page), render(page, src, "en", en, fr, live));
+        if (page in EDITION_PAGES) fs.writeFileSync(path.join(preview, "fr", page), render(page, src, "fr", en, fr, live));
+      }
+    } catch (e) { bad.push(e.message); }
+  }
+  // turkmen/fr/ holds the generated pages, and the French privacy policy once FR-PUBLISH writes it by hand
+  if (fs.existsSync(FR_DIR)) for (const name of fs.readdirSync(FR_DIR)) {
+    if (!(name in EDITION_PAGES) && name !== "privacy.html" && name !== ".DS_Store") bad.push(`turkmen/fr/${name}: not a page this script writes (TM-FR.md 4.2)`);
   }
   for (const b of bad) console.log("ERROR  " + b);
-  console.log(check ? `pages.mjs --check: ${bad.length ? bad.length + " problem(s)" : "every page is up to date"}.`
-    : `pages.mjs: ${changed} page(s) written${preview ? `, French preview in ${preview}` : ""}${bad.length ? `, ${bad.length} problem(s)` : ""}.`);
+  console.log(check ? `pages.mjs --check: ${bad.length ? bad.length + " problem(s)" : "every page is up to date, English and French"}.`
+    : `pages.mjs: ${changed} page(s) written${isLive(fr) ? (isBeta(fr) ? " (French live as a beta: the English pages unchanged)" : "") : " (French not live: noindex)"}${preview ? `, preview in ${preview}${liveOpt ? " (as if live)" : ""}` : ""}${bad.length ? `, ${bad.length} problem(s)` : ""}.`);
   process.exit(bad.length ? 1 : 0);
 }

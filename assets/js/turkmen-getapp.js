@@ -3,7 +3,8 @@
 // Daily Turkmen · invitations to get the iPhone app (GETAPP-TK, turkmen/TM-PROJECT.md 3). A fork of
 // turkish-getapp.js (Daily Turkish's GETAPP-1), which loads nothing from it: the same pieces, in the Daily Turkmen green.
 // Website and dailyturkmen.app only: app-turkmen/scripts/build-www.mjs leaves this script out of the app, and it does
-// nothing on a page flagged <html data-app>. A classic script, loaded with defer after turkmen.js and
+// nothing on a page flagged <html data-app>, nor on the French edition's pages (<html lang="fr">: the app is in
+// English). A classic script, loaded with defer after turkmen.js and
 // turkmen-account.js; it needs neither (it reads the streak from TKM when the page has it).
 //
 //   iPhone (Safari or any browser on an iPhone): a banner above the header bar, the app's icon, a line and "Get".
@@ -33,6 +34,9 @@
 
   var doc = document, html = doc.documentElement, w = window;
   if (html.hasAttribute("data-app") || w.Capacitor) { w.TKMGetApp = null; return; }   // the app itself
+  // The French edition (turkmen/fr/, TM-FR.md 4.5): the app is in English until its own French localization, so the
+  // French pages invite no one to it (FR-BUILD-2).
+  if (/^fr(?:-|$)/i.test(html.getAttribute("lang") || "")) { w.TKMGetApp = null; return; }
 
   var GET_URL = "https://dailyturkmen.app/get/";      // what the QR code says
   var HIDE_KEY = "tkm:getapp:hide", PREVIEW_KEY = "tkm:getapp:preview", HIDE_DAYS = 30;

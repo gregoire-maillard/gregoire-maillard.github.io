@@ -659,6 +659,15 @@
     },
     // Is this ID in the edition's language yet? (always, in English)
     ready: function (ix, id) { return !FR || translated(ix, id); },
+    // The English edition's index (FR-BUILD-2): a French page reads it to tell a unit not in French yet, which links the
+    // same address in English, from one not written in either edition. Resolves to null when it can't be read.
+    englishIndex: function () { return fetchJson(C.DATA_EN + "index.json", { cache: "no-cache" }).catch(function () { return null; }); },
+    // Is this unit, or the unit of this ID, written in the English edition? True while the English index isn't known.
+    inEnglish: function (ixEn, id) {
+      if (!ixEn) return true;
+      var u = flatten(ixEn).unit[String(id).slice(0, 6)];
+      return !!u && u.status === "ready";
+    },
     // Is this card ("fc-0042") in the edition's deck? In French, only the cards of the French files listed (5.3).
     cardReady: function (ix, cardId) {
       if (!FR) return true;
@@ -1540,6 +1549,44 @@
   // The Turkish course's iPhone app marks its copies of the pages <html data-app="ios">. The Turkmen course has no app
   // yet (TM-PROJECT.md 1) and no page sets it, so this is null; it stays for pages forked from the Turkish ones.
   var APP = (root && root.document && root.document.documentElement && root.document.documentElement.getAttribute("data-app")) || null;
+
+  // The language switch and the French-browser notice (TM-FR.md 3.3), which scripts/turkmen/pages.mjs writes into the
+  // pages (data-tkm-ed): the switch opens the same page, query and hash in the other edition, and stores the choice in
+  // localStorage tkm:v1:edition first ("en" or "fr", outside the progress and its export), so the English hub's
+  // redirect, which reads it, never bounces; the notice shows on an English page to a browser whose first language is
+  // French, until it is closed (tkm:v1:edition-note) or a choice is stored. Nothing happens on a page without them.
+  var ED_KEY = "tkm:v1:edition", ED_NOTE = "tkm:v1:edition-note";
+  function lsGet(k) { try { return root.localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { root.localStorage.setItem(k, v); } catch (e) { /* storage blocked: the switch still works */ } }
+  function editionLinks() {
+    var d = root && root.document;
+    if (!d || !d.querySelectorAll) return;
+    var links = d.querySelectorAll("a[data-tkm-ed]");
+    if (!links.length) return;
+    var target = function (a) { return a.getAttribute("href").replace(/[?#].*$/, "") + root.location.search + root.location.hash; };
+    var refresh = function () { for (var i = 0; i < links.length; i++) links[i].setAttribute("href", target(links[i])); };
+    refresh();
+    root.addEventListener("hashchange", refresh);
+    root.addEventListener("popstate", refresh);
+    for (var i = 0; i < links.length; i++) links[i].addEventListener("click", function (e) {
+      var a = e.currentTarget;
+      lsSet(ED_KEY, a.getAttribute("data-tkm-ed"));
+      a.setAttribute("href", target(a));
+    });
+    var note = d.querySelector('[data-tkm-ed="note"]');
+    if (note && !FR && !lsGet(ED_KEY) && !lsGet(ED_NOTE)) {
+      var langs = (root.navigator && (root.navigator.languages && root.navigator.languages.length ? root.navigator.languages : [root.navigator.language])) || [];
+      if (/^fr(?:-|$)/i.test(String(langs[0] || ""))) {
+        note.hidden = false;
+        var x = note.querySelector("[data-tkm-ed-x]");
+        if (x) x.addEventListener("click", function () { lsSet(ED_NOTE, "closed"); note.hidden = true; });
+      }
+    }
+  }
+  if (root && root.document) {
+    if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", editionLinks);
+    else editionLinks();
+  }
 
   var TKM = {
     C: C, RE: RE, app: APP,

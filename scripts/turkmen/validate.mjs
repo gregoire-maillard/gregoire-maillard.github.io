@@ -1781,6 +1781,7 @@ function checkStrings(mode) {
     return;
   }
   if (typeof fr._live !== "boolean") err(label, "“_live” must be true or false (TM-FR.md 3.4)");
+  if ("_beta" in fr && typeof fr._beta !== "boolean") err(label, "“_beta” must be true or false (TM-FR.md 3.4)");
   for (const k of Object.keys(en)) {
     if (k.startsWith("_")) continue;
     FSTAT.keys++;
@@ -1799,7 +1800,8 @@ function checkStrings(mode) {
     for (const s of isPlural(f) ? Object.values(f) : [f]) {
       if (s !== s.normalize("NFC")) err(w, "text is not NFC-normalized");
       if (/[\u0000-\u0009\u000b-\u001f]/.test(s)) err(w, "contains a control character");
-      frTypo(s, w); untranslated(s, isPlural(e) ? undefined : e, w);
+      // common.edition.*: the link to the other edition, written in that edition's language in both files (FR-BUILD-2)
+      frTypo(s, w); if (!k.startsWith("common.edition.")) untranslated(s, isPlural(e) ? undefined : e, w);
     }
     if (ok) FSTAT.strings++;
   }

@@ -104,7 +104,7 @@
     libPromise = new Promise(function (resolve, reject) {
       var s = document.createElement("script");
       s.src = CFG.lib; s.async = true;
-      s.onload = function () { window.supabase && window.supabase.createClient ? resolve() : reject(new Error("library missing")); };
+      s.onload = function () { window.supabase && window.supabase.createClient ? resolve() : reject(new Error(T.t("account.libMissing"))); };
       s.onerror = function () { reject(new Error(T.t("account.libFailed"))); };
       document.head.appendChild(s);
     });
