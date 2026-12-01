@@ -1,0 +1,241 @@
+{
+  "id": "a1-u09-l01",
+  "unit": "a1-u09",
+  "order": 1,
+  "title": "Ma famille",
+  "goal": "Dire mon, ton, son et notre avec les suffixes possessifs, et nommer tes frères et sœurs.",
+  "points": ["gp-possessive-suffixes"],
+  "intro": {
+    "text": "Ajoute `-(Y)m` pour **mon**, **ma**, **mes** : *kaka* → *kakam*, *dost* → *dostum*, *öý* → *öýüm*. **Ton** se dit `-(Y)ň`, **son** `-(s)Y` : *kakaň*, *kakasy*. *meniň* devant est facultatif. Un *e* final devient *ä* : *ejäm*.",
+    "see": "gp-possessive-suffixes"
+  },
+  "vocab": [
+    {
+      "tk": "maşgala",
+      "fr": "famille",
+      "pos": "noun",
+      "card": "fc-0175"
+    },
+    {
+      "tk": "dogan",
+      "fr": "frère ou sœur ; frère",
+      "pos": "noun",
+      "card": "fc-0199"
+    },
+    {
+      "tk": "uýa",
+      "fr": "grande sœur, sœur aînée",
+      "pos": "noun",
+      "card": "fc-0288"
+    },
+    {
+      "tk": "jigi",
+      "fr": "petit frère, petite sœur",
+      "pos": "noun",
+      "card": "fc-0289"
+    },
+    {
+      "tk": "meniň",
+      "fr": "mon, ma, mes (facultatif devant -(Y)m)",
+      "pos": "pron"
+    },
+    {
+      "tk": "seniň",
+      "fr": "ton, ta, tes (facultatif devant -(Y)ň)",
+      "pos": "pron"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "a1-u09-l01-e01",
+      "type": "match",
+      "pairs": [
+        ["maşgala", "famille"],
+        ["aga", "grand frère"],
+        ["uýa", "grande sœur"],
+        ["jigi", "petit frère ou petite sœur"],
+        ["dogan", "frère ou sœur"],
+        ["kaka", "père"]
+      ]
+    },
+    {
+      "id": "a1-u09-l01-e02",
+      "type": "mcq",
+      "points": ["gp-possessive-suffixes"],
+      "question": "Comment dit-on **mon père** ?",
+      "options": ["kakam", "kakaym", "kakasy", "kakaň"],
+      "optionsLang": "tk",
+      "answer": 0,
+      "why": {
+        "1": "Après une voyelle, **mon** se dit seulement *-m* : *kakam*.",
+        "2": "*kakasy*, c’est **son** père.",
+        "3": "*kakaň*, c’est **ton** père."
+      },
+      "explain": "*kaka* finit par une voyelle : **mon** se dit *-m*, *kakam*."
+    },
+    {
+      "id": "a1-u09-l01-e03",
+      "type": "conjugate",
+      "points": ["gp-possessive-suffixes", "gp-harmony-rounding"],
+      "base": "dost",
+      "form": "possessive",
+      "label": "*dost* (ami) : mon ami, ton ami…",
+      "cells": [
+        {
+          "p": "men",
+          "accept": ["dostum"]
+        },
+        {
+          "p": "sen",
+          "accept": ["dostuň"]
+        },
+        {
+          "p": "ol",
+          "accept": ["dosty"]
+        },
+        {
+          "p": "biz",
+          "accept": ["dostumyz"]
+        },
+        {
+          "p": "siz",
+          "accept": ["dostuňyz"]
+        },
+        {
+          "p": "olar",
+          "accept": ["dosty", "dostlary"]
+        }
+      ],
+      "explain": "Après le *o* de *dost*, la voyelle de la deuxième syllabe s’arrondit : *dostum, dostuň*. Une voyelle finale, non : *dosty*. À partir de la troisième syllabe, on revient à *y* : *dostumyz*."
+    },
+    {
+      "id": "a1-u09-l01-e04",
+      "type": "cloze",
+      "points": ["gp-possessive-suffixes"],
+      "text": "Bu meniň uýa___.",
+      "fr": "Voici ma grande sœur.",
+      "blanks": [
+        {
+          "accept": ["m"],
+          "reject": [
+            {
+              "answer": "ym",
+              "why": "Après une voyelle, **ma** se dit seulement *-m* : *uýam*."
+            },
+            {
+              "answer": "sy",
+              "why": "*uýasy*, c’est **sa** grande sœur. **Ma**, c’est *-m* : *uýam*."
+            }
+          ]
+        }
+      ],
+      "explain": "*uýa* finit par une voyelle : *uýa* + *-m* = *uýam*. Le même *-m* sert pour « mon » et « ma »."
+    },
+    {
+      "id": "a1-u09-l01-e05",
+      "type": "translate",
+      "points": ["gp-possessive-suffixes"],
+      "from": "fr",
+      "prompt": "Mon frère est médecin.",
+      "accept": ["Meniň doganym lukman.", "(Meniň) [agam|jigim] lukman.", "Doganym lukman.", "(Meniň) [doganym|agam|jigim] lukmandyr."],
+      "reject": [
+        {
+          "answer": "Meniň dogan lukman.",
+          "why": "**Mon** est un suffixe sur le nom : *doganym*. *meniň* seul ne suffit pas."
+        },
+        {
+          "answer": "Men dogan lukman.",
+          "why": "**Mon** est un suffixe sur le nom : *doganym*, avec *meniň* devant si tu veux."
+        }
+      ],
+      "explain": "*dogan* est un frère ou une sœur, quel que soit l’âge ; *aga* est un grand frère, *jigi* un petit frère."
+    },
+    {
+      "id": "a1-u09-l01-e06",
+      "type": "translate",
+      "points": ["gp-possessive-suffixes", "gp-locative"],
+      "from": "tk",
+      "prompt": "Ejäň nirede?",
+      "accept": ["Où est ta mère ?", "Où est ta maman ?", "Ta [mère|maman] est où ?", "Elle est où, ta [mère|maman] ?"],
+      "explain": "*ejäň* : *eje* + *-ň*, ta mère. Le *e* final devient *ä*."
+    },
+    {
+      "id": "a1-u09-l01-e07",
+      "type": "mcq",
+      "points": ["gp-possessive-suffixes"],
+      "question": "*Öýümiz uly.* Qu’est-ce que ça veut dire ?",
+      "options": ["Notre maison est grande.", "Ma maison est grande.", "Ta maison est grande."],
+      "optionsLang": "fr",
+      "answer": 0,
+      "why": {
+        "1": "**Ma** maison, ce serait *öýüm*. *-ümiz*, c’est **notre**.",
+        "2": "**Ta** maison, ce serait *öýüň*, ou *öýüňiz* pour **votre**."
+      },
+      "explain": "*öý* + *-ümiz* : notre maison."
+    },
+    {
+      "id": "a1-u09-l01-e08",
+      "type": "morph",
+      "points": ["gp-possessive-suffixes"],
+      "base": "eje",
+      "gloss": "Notre mère",
+      "parts": ["ejä", "miz"],
+      "distractors": ["eje", "imiz", "myz"],
+      "result": "ejämiz",
+      "explain": "*eje* finit par une voyelle : **notre** se dit *-miz*. Devant, le *e* final devient *ä* : *ejämiz*."
+    },
+    {
+      "id": "a1-u09-l01-e09",
+      "type": "wordbank",
+      "points": ["gp-possessive-suffixes", "gp-question-my"],
+      "from": "fr",
+      "prompt": "C’est ta famille ?",
+      "text": "Bu seniň maşgalaňmy?",
+      "answer": ["Bu", "seniň", "maşgalaňmy"],
+      "distractors": ["maşgalam", "maşgalasy", "meniň"],
+      "accept": ["Bu maşgalaňmy?"]
+    },
+    {
+      "id": "a1-u09-l01-e10",
+      "type": "translate",
+      "points": ["gp-possessive-suffixes", "gp-nationality-words"],
+      "from": "fr",
+      "prompt": "Notre professeur est turkmène.",
+      "accept": ["Mugallymymyz türkmen.", "Biziň mugallymymyz türkmen.", "(Biziň) mugallymymyz türkmendir."],
+      "reject": [
+        {
+          "answer": "Biz mugallym türkmen.",
+          "why": "**Notre** est un suffixe sur le nom : *mugallymymyz*."
+        }
+      ]
+    },
+    {
+      "id": "a1-u09-l01-e11",
+      "type": "cloze",
+      "points": ["gp-possessive-suffixes", "gp-harmony-rounding"],
+      "text": "Dost___ daşoguzly.",
+      "fr": "Mon ami est de Daşoguz.",
+      "blanks": [
+        {
+          "options": ["um", "ym", "im"],
+          "answer": 0
+        }
+      ],
+      "explain": "*dost* a un *o* dans sa première syllabe : la voyelle de la deuxième s’arrondit, *dostum*."
+    },
+    {
+      "id": "a1-u09-l01-e12",
+      "type": "mcq",
+      "points": ["gp-possessive-suffixes"],
+      "question": "*Bu Merdan. Kakasy mugallym.* Qui est professeur ?",
+      "options": ["Le père de Merdan", "Merdan", "Mon père"],
+      "optionsLang": "fr",
+      "answer": 0,
+      "why": {
+        "1": "*Kakasy*, c’est **son** père, le père de Merdan.",
+        "2": "**Mon** père, ce serait *kakam*."
+      },
+      "explain": "*kaka* + *-sy* : son père."
+    }
+  ]
+}

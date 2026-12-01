@@ -1867,7 +1867,8 @@ function runBatchFr(name) {
   }
   return lines;
 }
-// --vocab with --lang fr: the French glosses of each lesson's words, and a lesson's gloss among its card's (TM-FR.md 8.4)
+// --vocab with --lang fr: the French glosses of each lesson's words, and a lesson's gloss among its card's, or each of
+// its glosses separated by « ; » (TM-FR.md 8.4)
 function runVocabFr() {
   for (const uid of REG.order) {
     const u = CF.units.get(uid);
@@ -1879,7 +1880,9 @@ function runVocabFr() {
       console.log(`  ${lid}: ${l.v.vocab.map(x => `${x.tk} = ${x.fr}`).join(" · ") || "(no new words)"}`);
       l.v.vocab.forEach((x, i) => {
         const k = x.card && CF.cards.get(x.card);
-        if (k && Array.isArray(k.c.fr) && !k.c.fr.some(g => norm(g, "fr") === norm(x.fr, "fr"))) warn(`${l.file} › vocab[${i}].fr`, `“${x.fr}” is not among the French glosses of ${x.card} (${k.c.fr.join("; ")})`);
+        // a lesson gloss "a ; b" lists two of the card's glosses, as the English lessons join theirs with "; "
+        const cg = k && Array.isArray(k.c.fr) ? k.c.fr.map(g => norm(g, "fr")) : null;
+        if (cg && !cg.includes(norm(x.fr, "fr")) && !x.fr.split(/\s*;\s*/).every(p => cg.includes(norm(p, "fr")))) warn(`${l.file} › vocab[${i}].fr`, `“${x.fr}” is not among the French glosses of ${x.card} (${k.c.fr.join("; ")})`);
       });
     }
   }

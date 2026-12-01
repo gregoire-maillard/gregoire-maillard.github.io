@@ -1,0 +1,289 @@
+{
+  "id": "a1-u11-l02",
+  "unit": "a1-u11",
+  "order": 2,
+  "title": "Quel âge ? Combien ?",
+  "goal": "Compter au-delà de cent, garder le nom au singulier après un nombre, dire ton âge et un prix.",
+  "points": ["gp-numbers", "gp-numbers-singular", "gp-age-price"],
+  "intro": {
+    "text": "Après un nombre, le nom reste au singulier : *üç (sany) alma*, *bäş kişi*. Pour l’âge, pas de verbe « avoir » : *ýaş* avec **mon** et le locatif, *Men ýigrimi ýaşymda* ; on demande *Sen näçe ýaşyňda?* Les prix : *iki manat elli teňňe*.",
+    "see": "gp-age-price"
+  },
+  "vocab": [
+    {
+      "tk": "altmyş",
+      "fr": "soixante",
+      "pos": "num",
+      "card": "fc-0462"
+    },
+    {
+      "tk": "ýetmiş",
+      "fr": "soixante-dix",
+      "pos": "num",
+      "card": "fc-0463"
+    },
+    {
+      "tk": "segsen",
+      "fr": "quatre-vingts",
+      "pos": "num",
+      "card": "fc-0464"
+    },
+    {
+      "tk": "togsan",
+      "fr": "quatre-vingt-dix",
+      "pos": "num",
+      "card": "fc-0465"
+    },
+    {
+      "tk": "müň",
+      "fr": "mille",
+      "pos": "num",
+      "card": "fc-0424"
+    },
+    {
+      "tk": "sany",
+      "fr": "pièce (compte les choses après un nombre)",
+      "pos": "noun",
+      "card": "fc-0266"
+    },
+    {
+      "tk": "kişi",
+      "fr": "personne (après un nombre)",
+      "pos": "noun",
+      "card": "fc-0182"
+    },
+    {
+      "tk": "az",
+      "fr": "peu, peu de",
+      "pos": "adj",
+      "card": "fc-0181"
+    },
+    {
+      "tk": "birnäçe",
+      "fr": "plusieurs, quelques",
+      "pos": "det",
+      "card": "fc-0242"
+    },
+    {
+      "tk": "teňňe",
+      "fr": "tenge (centième de manat) ; pièce de monnaie",
+      "pos": "noun",
+      "card": "fc-0610"
+    },
+    {
+      "tk": "ýaş",
+      "fr": "âge ; an (d’âge)",
+      "pos": "noun",
+      "card": "fc-0276"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "a1-u11-l02-e01",
+      "type": "match",
+      "pairs": [
+        ["altmyş", "soixante"],
+        ["ýetmiş", "soixante-dix"],
+        ["segsen", "quatre-vingts"],
+        ["togsan", "quatre-vingt-dix"],
+        ["müň", "mille"],
+        ["teňňe", "tenge (pièce de monnaie)"]
+      ]
+    },
+    {
+      "id": "a1-u11-l02-e02",
+      "type": "mcq",
+      "points": ["gp-numbers-singular"],
+      "question": "Comment dit-on **trois pommes** ?",
+      "options": ["üç alma", "üç almalar", "üçünji alma"],
+      "optionsLang": "tk",
+      "answer": 0,
+      "why": {
+        "1": "Après un nombre, le nom reste au singulier : *üç alma*.",
+        "2": "*üçünji alma*, c’est **la troisième pomme**."
+      },
+      "explain": "*üç alma*, ou *üç sany alma* : le nombre dit déjà combien il y en a."
+    },
+    {
+      "id": "a1-u11-l02-e03",
+      "type": "translate",
+      "points": ["gp-age-price"],
+      "from": "fr",
+      "prompt": "J’ai vingt ans.",
+      "accept": ["Men ýigrimi ýaşymda.", "Ýigrimi ýaşymda.", "(Men) 20 ýaşymda."],
+      "reject": [
+        {
+          "answer": "Men ýigrimi ýaş.",
+          "why": "L’âge prend **mon** et le locatif : *ýigrimi ýaşymda*."
+        }
+      ],
+      "explain": "Pas de verbe « avoir » : *ýaş* + *-ym* (mon) + *-da*, mot à mot « je suis à mes vingt ans »."
+    },
+    {
+      "id": "a1-u11-l02-e04",
+      "type": "conjugate",
+      "points": ["gp-age-price", "gp-pronominal-n"],
+      "base": "ýaş",
+      "form": "possessive-locative",
+      "label": "*ýigrimi ýaş…* : j’ai vingt ans, tu as vingt ans…",
+      "cells": [
+        {
+          "p": "men",
+          "accept": ["ýaşymda"]
+        },
+        {
+          "p": "sen",
+          "accept": ["ýaşyňda"]
+        },
+        {
+          "p": "ol",
+          "accept": ["ýaşynda"]
+        },
+        {
+          "p": "biz",
+          "accept": ["ýaşymyzda"]
+        },
+        {
+          "p": "siz",
+          "accept": ["ýaşyňyzda"]
+        },
+        {
+          "p": "olar",
+          "accept": ["ýaşynda"]
+        }
+      ],
+      "explain": "Le possessif de chaque personne, puis *-da*. **Son, sa, leur** amènent le *n* : *ýaşynda*."
+    },
+    {
+      "id": "a1-u11-l02-e05",
+      "type": "translate",
+      "points": ["gp-age-price", "gp-question-words"],
+      "from": "tk",
+      "prompt": "Sen näçe ýaşyňda?",
+      "accept": ["Tu as quel âge ?", "Quel âge as-tu ?"],
+      "reject": [
+        {
+          "answer": "Quel âge avez-vous ?",
+          "why": "*Sen* et *-yň* tutoient : **Quel âge as-tu ?** Pour vouvoyer, ce serait *Siz näçe ýaşyňyzda?*"
+        }
+      ],
+      "explain": "*näçe* : combien ; *ýaşyňda* : « à ton âge », donc « tu as quel âge ? »."
+    },
+    {
+      "id": "a1-u11-l02-e06",
+      "type": "cloze",
+      "points": ["gp-numbers-singular"],
+      "text": "Stolda üç ___ alma bar.",
+      "fr": "Il y a trois pommes sur la table.",
+      "blanks": [
+        {
+          "options": ["sany", "kişi", "ýaş"],
+          "answer": 0
+        }
+      ],
+      "explain": "*sany* compte les choses : *üç sany alma*. *kişi* compte les personnes."
+    },
+    {
+      "id": "a1-u11-l02-e07",
+      "type": "translate",
+      "points": ["gp-numbers-singular", "gp-bar-yok"],
+      "from": "fr",
+      "prompt": "Il y a cinq personnes dans la pièce.",
+      "accept": ["Otagda bäş kişi bar.", "Otagda bäş adam bar."],
+      "reject": [
+        {
+          "answer": "Otagda bäş adamlar bar.",
+          "why": "Après un nombre, le nom reste au singulier : *bäş adam*, ou *bäş kişi*."
+        }
+      ],
+      "explain": "*kişi* ou *adam* au singulier après *bäş*."
+    },
+    {
+      "id": "a1-u11-l02-e08",
+      "type": "mcq",
+      "points": ["gp-numbers-singular"],
+      "question": "*Bu ýerde adam az.* Qu’est-ce que ça veut dire ?",
+      "options": ["Il y a peu de monde ici.", "Il y a beaucoup de monde ici.", "Il n’y a personne ici."],
+      "optionsLang": "fr",
+      "answer": 0,
+      "why": {
+        "1": "**Beaucoup** de monde se dirait *köp* : *Bu ýerde adam köp*.",
+        "2": "**Personne** se dirait *Bu ýerde hiç kim ýok*."
+      },
+      "explain": "*az*, c’est peu : *adam az*, peu de gens."
+    },
+    {
+      "id": "a1-u11-l02-e09",
+      "type": "translate",
+      "points": ["gp-age-price", "gp-numbers"],
+      "from": "fr",
+      "prompt": "Ce pain coûte 2 manats 50.",
+      "accept": ["Bu çörek iki manat elli teňňe.", "Bu çörek 2 manat 50 teňňe."],
+      "reject": [
+        {
+          "answer": "Bu çörek iki manatlar elli teňňeler.",
+          "why": "Après un nombre, le nom reste au singulier : *iki manat elli teňňe*."
+        }
+      ],
+      "explain": "Le français peut omettre les centimes ; le turkmène dit *teňňe* : *iki manat elli teňňe*."
+    },
+    {
+      "id": "a1-u11-l02-e10",
+      "type": "translate",
+      "points": ["gp-age-price", "gp-pronominal-n"],
+      "from": "tk",
+      "prompt": "Kakam altmyş bäş ýaşynda.",
+      "accept": ["Mon père a soixante-cinq ans.", "Mon [père|papa] a 65 ans.", "Mon papa a soixante-cinq ans."],
+      "explain": "*kakam* : mon père ; *ýaşynda* : « à son âge », avec le *n* après *-y*."
+    },
+    {
+      "id": "a1-u11-l02-e11",
+      "type": "wordbank",
+      "points": ["gp-numbers-singular"],
+      "from": "fr",
+      "prompt": "Il y a plusieurs magasins dans le village.",
+      "text": "Obada birnäçe dükan bar.",
+      "answer": ["Obada", "birnäçe", "dükan", "bar"],
+      "distractors": ["dükanlar", "kişi", "ýok"]
+    },
+    {
+      "id": "a1-u11-l02-e12",
+      "type": "mcq",
+      "points": ["gp-age-price"],
+      "question": "*Bir manatda näçe teňňe bar?*",
+      "options": ["ýüz", "on", "müň"],
+      "optionsLang": "tk",
+      "answer": 0,
+      "why": {
+        "1": "Pas dix : un manat vaut cent teňňe.",
+        "2": "Pas mille : un manat vaut cent teňňe."
+      },
+      "explain": "*Bir manatda ýüz teňňe bar* : il y a cent teňňe dans un manat, comme cent centimes dans un euro."
+    },
+    {
+      "id": "a1-u11-l02-e13",
+      "type": "translate",
+      "points": ["gp-age-price", "gp-possessive-suffixes", "gp-pronominal-n"],
+      "from": "fr",
+      "prompt": "Quel âge a ta mère ?",
+      "accept": ["Ejäň näçe ýaşynda?", "Seniň [ejäň|ejeň] näçe ýaşynda?", "Ejeň näçe ýaşynda?", "(Siziň) [ejäňiz|ejeňiz] näçe ýaşynda?"],
+      "reject": [
+        {
+          "answer": "Ejäň näçe ýaşyňda?",
+          "why": "C’est l’âge de ta mère : **son** âge, *ýaşynda*. *ýaşyňda*, c’est **ton** âge."
+        }
+      ],
+      "explain": "*ejäň* (ta mère) + *ýaşynda* (à son âge) : deux possessifs, un pour chaque personne.",
+      "diacritics": "strict"
+    },
+    {
+      "id": "a1-u11-l02-e14",
+      "type": "translate",
+      "points": ["gp-numbers", "gp-age-price"],
+      "from": "tk",
+      "prompt": "Bu haly müň manat.",
+      "accept": ["Ce tapis coûte mille manats.", "Ce tapis coûte 1000 manats.", "Ce tapis coûte 1 000 manats.", "Ce tapis fait mille manats.", "Ce tapis, c’est mille manats."],
+      "explain": "*müň* : mille ; *manat* reste au singulier."
+    }
+  ]
+}

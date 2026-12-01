@@ -1,0 +1,222 @@
+{
+  "id": "a1-u05-l04",
+  "unit": "a1-u05",
+  "order": 4,
+  "title": "Personne à la maison",
+  "goal": "Dire où sont les choses dans la maison, dire personne et rien, et suivre un court appel téléphonique.",
+  "points": ["gp-bar-yok", "gp-locative", "gp-place-words"],
+  "intro": {
+    "text": "Avec *ýok*, *hiç kim* veut dire **personne** et *hiç zat*, **rien** : *Öýde hiç kim ýok* (il n’y a personne à la maison), *Otagda hiç zat ýok* (il n’y a rien dans la pièce). Comme « ne… personne », il faut les deux mots.",
+    "see": "gp-bar-yok"
+  },
+  "vocab": [
+    {
+      "tk": "hiç kim",
+      "fr": "personne (avec ýok)",
+      "pos": "pron",
+      "card": "fc-0135"
+    },
+    {
+      "tk": "hiç zat",
+      "fr": "rien (avec ýok)",
+      "pos": "pron",
+      "card": "fc-0815"
+    },
+    {
+      "tk": "jaý",
+      "fr": "bâtiment ; maison",
+      "pos": "noun",
+      "card": "fc-0805"
+    },
+    {
+      "tk": "ýatak",
+      "fr": "lit",
+      "pos": "noun"
+    },
+    {
+      "tk": "diwan",
+      "fr": "canapé",
+      "pos": "noun"
+    },
+    {
+      "tk": "şkaf",
+      "fr": "armoire, placard",
+      "pos": "noun"
+    },
+    {
+      "tk": "çyra",
+      "fr": "lampe",
+      "pos": "noun",
+      "card": "fc-0679"
+    },
+    {
+      "tk": "Alo?",
+      "fr": "Allô ?",
+      "pos": "phrase"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "a1-u05-l04-e01",
+      "type": "match",
+      "pairs": [
+        ["ýatak", "lit"],
+        ["diwan", "canapé"],
+        ["şkaf", "armoire"],
+        ["çyra", "lampe"],
+        ["jaý", "bâtiment"]
+      ]
+    },
+    {
+      "id": "a1-u05-l04-e02",
+      "type": "translate",
+      "points": ["gp-bar-yok", "gp-locative"],
+      "from": "tk",
+      "prompt": "Öýde hiç kim ýok.",
+      "accept": ["Il n’y a personne à la maison.", "Personne n’est à la maison.", "Il n’y a personne dans la maison.", "Il n’y a personne chez [moi|nous]."],
+      "explain": "*hiç kim* … *ýok* : il n’y a personne. *öýde* : à la maison."
+    },
+    {
+      "id": "a1-u05-l04-e03",
+      "type": "translate",
+      "points": ["gp-bar-yok"],
+      "from": "fr",
+      "prompt": "Il n’y a rien dans la pièce.",
+      "accept": ["Otagda hiç zat ýok."],
+      "explain": "*hiç zat*, rien, va avec *ýok*, comme « rien » avec « ne »."
+    },
+    {
+      "id": "a1-u05-l04-e04",
+      "type": "mcq",
+      "points": ["gp-locative"],
+      "question": "Où est Merjen ?",
+      "context": [
+        {
+          "who": "Aýgül",
+          "tk": "Alo? Merjen, sen öýdemi?",
+          "fr": "Allô ? Merjen, tu es à la maison ?"
+        },
+        {
+          "who": "Merjen",
+          "tk": "Ýok, men öýde däl, men kitaphanada."
+        }
+      ],
+      "options": ["À la bibliothèque.", "À la maison.", "Au magasin."],
+      "optionsLang": "fr",
+      "answer": 0,
+      "why": {
+        "1": "Merjen dit qu’elle n’est **pas** à la maison : *öýde däl*.",
+        "2": "Au magasin, ce serait *dükanda*."
+      },
+      "explain": "*kitaphana* + *-da* : à la bibliothèque."
+    },
+    {
+      "id": "a1-u05-l04-e05",
+      "type": "cloze",
+      "points": ["gp-bar-yok"],
+      "text": "Otagda ýatak bar, ýöne diwan ___.",
+      "fr": "Il y a un lit dans la chambre, mais il n’y a pas de canapé.",
+      "blanks": [
+        {
+          "accept": ["ýok"],
+          "reject": [
+            {
+              "answer": "däl",
+              "why": "Pour dire qu’il n’y en a **pas**, prends *ýok*. *däl* nie une description."
+            }
+          ]
+        }
+      ],
+      "explain": "*diwan ýok* : il n’y a pas de canapé."
+    },
+    {
+      "id": "a1-u05-l04-e06",
+      "type": "translate",
+      "points": ["gp-locative", "gp-question-my"],
+      "from": "fr",
+      "prompt": "La lampe est sur la table ?",
+      "accept": ["Çyra stoldamy?"],
+      "explain": "*stol* + *-da* + *-my* : sur la table ?"
+    },
+    {
+      "id": "a1-u05-l04-e07",
+      "type": "translate",
+      "points": ["gp-locative", "gp-place-words"],
+      "from": "tk",
+      "prompt": "Şkaf otagda däl, ol ýerde.",
+      "accept": [
+        "L’armoire n’est pas dans la pièce, elle est là-bas.",
+        "L’armoire n’est pas dans la pièce, elle est là.",
+        "L’armoire n’est pas dans la chambre, elle est [là|là-bas].",
+        "Le placard n’est pas dans la [pièce|chambre], il est [là|là-bas]."
+      ],
+      "explain": "*otagda däl* : pas dans la pièce ; *ol ýerde* : là-bas."
+    },
+    {
+      "id": "a1-u05-l04-e08",
+      "type": "wordbank",
+      "points": ["gp-bar-yok", "gp-question-my"],
+      "from": "tk",
+      "prompt": "Jaýda hiç kim ýokmy?",
+      "text": "Il n’y a personne dans le bâtiment ?",
+      "answer": ["Il", "n’", "y", "a", "personne", "dans", "le", "bâtiment"],
+      "distractors": ["quelqu’un", "maison", "la"],
+      "accept": ["Il n’y a personne dans la maison ?"]
+    },
+    {
+      "id": "a1-u05-l04-e09",
+      "type": "mcq",
+      "points": ["gp-bar-yok"],
+      "question": "*Merdan işhanada ýok.* Que veut dire cette phrase ?",
+      "options": ["Merdan n’est pas au bureau.", "Il n’y a pas de bureau.", "Merdan est au bureau."],
+      "optionsLang": "fr",
+      "answer": 0,
+      "why": {
+        "1": "Ce serait *Işhana ýok*.",
+        "2": "*ýok* rend la phrase négative."
+      },
+      "explain": "Avec une personne, *ýok* dit qu’elle n’est pas là : Merdan n’est pas au bureau."
+    },
+    {
+      "id": "a1-u05-l04-e10",
+      "type": "translate",
+      "points": ["gp-bar-yok", "gp-locative"],
+      "from": "fr",
+      "prompt": "Il n’y a personne dans la salle de classe.",
+      "accept": ["Synpda hiç kim ýok."],
+      "explain": "*synpda* (dans la salle de classe), *hiç kim ýok* (il n’y a personne)."
+    },
+    {
+      "id": "a1-u05-l04-e11",
+      "type": "translate",
+      "points": ["gp-locative"],
+      "from": "tk",
+      "prompt": "Alo? Aýna, sen nirede?",
+      "accept": ["Allô ? Aýna, où es-tu ?", "Allô ? Aýna, tu es où ?"],
+      "explain": "*Alo?* : allô ? ; *sen nirede?* : où es-tu ?"
+    },
+    {
+      "id": "a1-u05-l04-e12",
+      "type": "mcq",
+      "points": ["gp-place-words", "gp-bar-yok"],
+      "question": "*Sende pul barmy?* Quelle réponse veut dire **Non, je n’ai pas d’argent** ?",
+      "options": ["Ýok, mende pul ýok.", "Ýok, sende pul ýok.", "Ýok, men pul däl."],
+      "optionsLang": "tk",
+      "answer": 0,
+      "why": {
+        "1": "*sende*, c’est **sur toi** : la réponse parle de toi, donc *mende*.",
+        "2": "Cette phrase dit **je ne suis pas de l’argent**."
+      },
+      "explain": "*mende pul ýok* : je n’ai pas d’argent sur moi."
+    },
+    {
+      "id": "a1-u05-l04-e13",
+      "type": "translate",
+      "points": ["gp-bar-yok", "gp-locative"],
+      "from": "fr",
+      "prompt": "Il y a un canapé dans la pièce, mais il n’y a pas de lampe.",
+      "accept": ["Otagda diwan bar, ýöne çyra ýok."],
+      "explain": "*diwan bar* : il y a un canapé ; *ýöne* : mais ; *çyra ýok* : il n’y a pas de lampe."
+    }
+  ]
+}

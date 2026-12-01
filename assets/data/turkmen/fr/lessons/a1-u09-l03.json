@@ -1,0 +1,255 @@
+{
+  "id": "a1-u09-l03",
+  "unit": "a1-u09",
+  "order": 3,
+  "title": "Le fils, le nez et la bouche",
+  "goal": "Faire tomber la voyelle de ogul, burun et agyz devant une terminaison à voyelle, et adoucir k et p devant les possessifs.",
+  "points": ["gp-vowel-loss", "gp-possessive-voicing", "gp-possessive-suffixes"],
+  "intro": {
+    "text": "Quelques mots perdent une voyelle devant une terminaison qui commence par une voyelle : *ogul* → *oglum* (mon fils), *burun* → *burnum*, *agyz* → *agzym*. Et *k*, *p*, *ç* s’adoucissent comme avant : *aýak* → *aýagym*, *kitap* → *kitabym*.",
+    "see": "gp-vowel-loss"
+  },
+  "vocab": [
+    {
+      "tk": "ogul",
+      "fr": "fils",
+      "pos": "noun",
+      "card": "fc-0232"
+    },
+    {
+      "tk": "baş",
+      "fr": "tête",
+      "pos": "noun",
+      "card": "fc-0121"
+    },
+    {
+      "tk": "göz",
+      "fr": "œil",
+      "pos": "noun",
+      "card": "fc-0156"
+    },
+    {
+      "tk": "el",
+      "fr": "main",
+      "pos": "noun",
+      "card": "fc-0092"
+    },
+    {
+      "tk": "aýak",
+      "fr": "pied ; jambe",
+      "pos": "noun",
+      "card": "fc-0386"
+    },
+    {
+      "tk": "gulak",
+      "fr": "oreille",
+      "pos": "noun",
+      "card": "fc-0510"
+    },
+    {
+      "tk": "burun",
+      "fr": "nez",
+      "pos": "noun",
+      "card": "fc-0931"
+    },
+    {
+      "tk": "agyz",
+      "fr": "bouche",
+      "pos": "noun",
+      "card": "fc-0582"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "a1-u09-l03-e01",
+      "type": "match",
+      "pairs": [
+        ["baş", "tête"],
+        ["göz", "œil"],
+        ["el", "main"],
+        ["aýak", "pied, jambe"],
+        ["burun", "nez"],
+        ["agyz", "bouche"]
+      ]
+    },
+    {
+      "id": "a1-u09-l03-e02",
+      "type": "mcq",
+      "points": ["gp-vowel-loss"],
+      "question": "Comment dit-on **mon fils** ?",
+      "options": ["oglum", "ogulum", "ogulym", "oglym"],
+      "optionsLang": "tk",
+      "answer": 0,
+      "why": {
+        "1": "*ogul* perd son second *u* devant une voyelle : *ogl-*, puis *-um* : *oglum*.",
+        "2": "*ogul* perd son second *u* devant une voyelle, et la terminaison s’arrondit après le *o* : *oglum*.",
+        "3": "Après le *o* de la première syllabe, la voyelle de la deuxième s’arrondit : *oglum*."
+      },
+      "explain": "*ogul* + *-um* : le *u* de *-gul* tombe, *ogl* + *um* = *oglum*."
+    },
+    {
+      "id": "a1-u09-l03-e03",
+      "type": "morph",
+      "points": ["gp-vowel-loss", "gp-possessive-suffixes"],
+      "base": "burun",
+      "gloss": "Mon nez",
+      "parts": ["burn", "um"],
+      "distractors": ["burun", "ym", "im"],
+      "result": "burnum",
+      "explain": "*burun* perd son second *u* devant une terminaison à voyelle : *burn* + *um*. La terminaison s’arrondit après le *u* de la première syllabe."
+    },
+    {
+      "id": "a1-u09-l03-e04",
+      "type": "morph",
+      "points": ["gp-possessive-voicing", "gp-possessive-suffixes"],
+      "base": "aýak",
+      "gloss": "Mon pied",
+      "parts": ["aýag", "ym"],
+      "distractors": ["aýak", "um", "im"],
+      "result": "aýagym",
+      "explain": "Devant une voyelle, le *k* de *aýak* devient *g* : *aýag* + *ym* = *aýagym*."
+    },
+    {
+      "id": "a1-u09-l03-e05",
+      "type": "cloze",
+      "points": ["gp-vowel-loss", "gp-possessive-have"],
+      "text": "Meniň iki ___ bar.",
+      "fr": "J’ai deux fils.",
+      "blanks": [
+        {
+          "accept": ["oglum"],
+          "reject": [
+            {
+              "answer": "ogulum",
+              "why": "*ogul* perd son second *u* devant une voyelle : *oglum*."
+            },
+            {
+              "answer": "ogullarym",
+              "why": "Après un nombre, le nom reste au singulier : *iki oglum*."
+            },
+            {
+              "answer": "ogul",
+              "why": "**Avoir** demande **mes** sur le nom : *oglum bar*."
+            }
+          ]
+        }
+      ],
+      "explain": "*iki oglum bar* : le singulier après le nombre, *ogul* sans son second *u*, et *-um* pour **mes**."
+    },
+    {
+      "id": "a1-u09-l03-e06",
+      "type": "translate",
+      "points": ["gp-vowel-loss", "gp-locative"],
+      "from": "fr",
+      "prompt": "Mon fils est à l’école.",
+      "accept": ["Oglum mekdepde.", "Meniň oglum mekdepde."],
+      "reject": [
+        {
+          "answer": "Ogulum mekdepde.",
+          "why": "*ogul* perd son second *u* devant une voyelle : *oglum*."
+        },
+        {
+          "answer": "Meniň ogulum mekdepde.",
+          "why": "*ogul* perd son second *u* devant une voyelle : *oglum*."
+        },
+        {
+          "answer": "Oglum mekdepe.",
+          "why": "Être à l’école, c’est le locatif : *mekdepde*."
+        }
+      ]
+    },
+    {
+      "id": "a1-u09-l03-e07",
+      "type": "translate",
+      "points": ["gp-vowel-loss", "gp-locative"],
+      "from": "tk",
+      "prompt": "Agzyňda näme bar?",
+      "accept": ["Qu’est-ce que tu as dans la bouche ?", "Qu’est-ce qu’il y a dans ta bouche ?", "Tu as quoi dans la bouche ?", "Qu’as-tu dans la bouche ?"],
+      "explain": "*agyz* perd son *y* : *agz* + *-yň* (ta) + *-da* (dans). Le français dit « la bouche », le turkmène « ta bouche »."
+    },
+    {
+      "id": "a1-u09-l03-e08",
+      "type": "mcq",
+      "points": ["gp-vowel-loss"],
+      "question": "Quel mot garde toutes ses lettres devant **mon** ?",
+      "options": ["göz → gözüm", "burun → burnum", "ogul → oglum"],
+      "optionsLang": "fr",
+      "answer": 0,
+      "why": {
+        "1": "*burun* fait partie des rares mots qui perdent une voyelle.",
+        "2": "*ogul* fait partie des rares mots qui perdent une voyelle."
+      },
+      "explain": "La plupart des mots gardent toutes leurs lettres : *gözüm*, *elim*. Seuls quelques-uns perdent une voyelle : *oglum*, *burnum*, *agzym*."
+    },
+    {
+      "id": "a1-u09-l03-e09",
+      "type": "translate",
+      "points": ["gp-possessive-suffixes"],
+      "from": "fr",
+      "prompt": "J’ai les mains froides.",
+      "accept": ["Ellerim sowuk.", "Meniň ellerim sowuk.", "(Meniň) elim sowuk."],
+      "explain": "Le français dit « les mains », le turkmène « mes mains ». Le pluriel vient avant le possessif : *el* + *-ler* + *-im* = *ellerim*."
+    },
+    {
+      "id": "a1-u09-l03-e10",
+      "type": "wordbank",
+      "points": ["gp-possessive-suffixes", "gp-harmony-rounding"],
+      "from": "tk",
+      "prompt": "Seniň gözüň owadan.",
+      "text": "Tes yeux sont beaux.",
+      "answer": ["Tes", "yeux", "sont", "beaux"],
+      "distractors": ["Mes", "mains", "grands"],
+      "explain": "*gözüň* : *göz* + *-üň*, ton œil, ici tes yeux. *seniň* devant insiste : **tes** yeux à toi."
+    },
+    {
+      "id": "a1-u09-l03-e11",
+      "type": "mcq",
+      "points": ["gp-possessive-voicing"],
+      "question": "*kitap* → *kitabym*. Quel mot suit la même règle ?",
+      "options": ["gulak → gulagym", "göz → gözüm", "baş → başym"],
+      "optionsLang": "fr",
+      "answer": 0,
+      "why": {
+        "1": "Le *z* ne change jamais : seuls *k*, *p*, *ç* (et *t* dans quelques mots) s’adoucissent.",
+        "2": "Le *ş* ne change jamais : seuls *k*, *p*, *ç* (et *t* dans quelques mots) s’adoucissent."
+      },
+      "explain": "*gulak* finit par *k*, qui devient *g* devant une voyelle : *gulagym*."
+    },
+    {
+      "id": "a1-u09-l03-e12",
+      "type": "translate",
+      "points": ["gp-possessive-voicing"],
+      "from": "fr",
+      "prompt": "Où est mon livre ?",
+      "accept": ["Kitabym nirede?", "Meniň kitabym nirede?"],
+      "reject": [
+        {
+          "answer": "Kitapym nirede?",
+          "why": "Devant une voyelle, le *p* devient *b* : *kitabym*."
+        },
+        {
+          "answer": "Meniň kitapym nirede?",
+          "why": "Devant une voyelle, le *p* devient *b* : *kitabym*."
+        },
+        {
+          "answer": "Meniň kitap nirede?",
+          "why": "**Mon** est un suffixe sur le nom : *kitabym*."
+        }
+      ]
+    },
+    {
+      "id": "a1-u09-l03-e13",
+      "type": "cloze",
+      "points": ["gp-possessive-voicing"],
+      "text": "Meniň aýa___ uly däl.",
+      "fr": "Mon pied n’est pas grand.",
+      "blanks": [
+        {
+          "options": ["gym", "kym", "gum"],
+          "answer": 0
+        }
+      ],
+      "explain": "*aýak* + *-ym* (mon) : le *k* devient *g* devant la voyelle, et la terminaison garde *y* après le *a* : *aýagym*."
+    }
+  ]
+}

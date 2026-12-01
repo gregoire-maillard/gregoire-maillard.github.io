@@ -1,0 +1,230 @@
+{
+  "id": "a2-u02-l03",
+  "unit": "a2-u02",
+  "order": 3,
+  "title": "Tiens, il est professeur !",
+  "goal": "Dire ce que tu viens d’apprendre ou d’entendre avec eken, et reconnaître le début des contes.",
+  "points": ["gp-eken", "gp-past-copula"],
+  "intro": {
+    "text": "*eken*, un mot séparé après un nom ou un adjectif, marque ce que tu viens de découvrir ou d’entendre : *Ol mugallym eken* (Tiens, il est professeur ; il paraît qu’il est professeur). Les contes populaires commencent par *Bir bar eken, bir ýok eken* : il était une fois.",
+    "see": "gp-eken"
+  },
+  "vocab": [
+    {
+      "tk": "eken",
+      "fr": "il se trouve que, en fait ; apparemment, paraît-il",
+      "pos": "particle",
+      "card": "fc-0801"
+    },
+    {
+      "tk": "erteki",
+      "fr": "conte populaire, conte",
+      "pos": "noun"
+    },
+    {
+      "tk": "patyşa",
+      "fr": "roi, shah",
+      "pos": "noun",
+      "card": "fc-0585"
+    },
+    {
+      "tk": "tilki",
+      "fr": "renard",
+      "pos": "noun"
+    },
+    {
+      "tk": "möjek",
+      "fr": "loup",
+      "pos": "noun"
+    },
+    {
+      "tk": "gyzykly",
+      "fr": "intéressant",
+      "pos": "adj",
+      "card": "fc-0797"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "a2-u02-l03-e01",
+      "type": "match",
+      "pairs": [
+        ["eken", "en fait, apparemment"],
+        ["erteki", "conte"],
+        ["patyşa", "roi"],
+        ["tilki", "renard"],
+        ["möjek", "loup"],
+        ["gyzykly", "intéressant"]
+      ]
+    },
+    {
+      "id": "a2-u02-l03-e02",
+      "type": "mcq",
+      "points": ["gp-eken"],
+      "question": "Tu viens d’apprendre que Merdan est médecin. Que dis-tu ?",
+      "options": ["Merdan lukman eken.", "Merdan lukman.", "Merdan lukmandy."],
+      "optionsLang": "tk",
+      "answer": 0,
+      "why": {
+        "1": "*Merdan lukman* énonce un simple fait. Ça ne dit pas que tu viens de l’apprendre.",
+        "2": "*lukmandy* veut dire qu’il **était** médecin."
+      },
+      "explain": "*eken* marque ce que tu viens de découvrir : *Merdan lukman eken*, tiens, Merdan est médecin."
+    },
+    {
+      "id": "a2-u02-l03-e03",
+      "type": "translate",
+      "points": ["gp-eken", "gp-demonstratives"],
+      "from": "tk",
+      "prompt": "Bu kitap gyzykly eken.",
+      "accept": [
+        "Ce livre est intéressant, en fait.",
+        "[Tiens|En fait|Finalement|Apparemment], ce livre est intéressant.",
+        "Ce livre est intéressant[, finalement|, apparemment|, à ce qu’il paraît].",
+        "Il paraît que ce livre est intéressant.",
+        "Ce livre est intéressant."
+      ]
+    },
+    {
+      "id": "a2-u02-l03-e04",
+      "type": "cloze",
+      "points": ["gp-eken", "gp-bar-yok"],
+      "text": "Bu ýerde kafe bar ___.",
+      "fr": "Il y a un café ici, je vois.",
+      "blanks": [
+        {
+          "accept": ["eken"]
+        }
+      ],
+      "explain": "*bar eken* : il y en a un, tu viens de le découvrir."
+    },
+    {
+      "id": "a2-u02-l03-e05",
+      "type": "translate",
+      "points": ["gp-eken", "gp-bar-yok", "gp-locative"],
+      "from": "fr",
+      "prompt": "En fait, Merdan n’est pas à la maison.",
+      "accept": ["Merdan öýde ýok eken.", "Merdan öýde däl eken."],
+      "reject": [
+        {
+          "answer": "Merdan öýde ýokdy.",
+          "why": "*ýokdy* dit qu’il n’était pas là, comme une chose que tu savais. Pour ce que tu viens de découvrir : *ýok eken*."
+        }
+      ]
+    },
+    {
+      "id": "a2-u02-l03-e06",
+      "type": "mcq",
+      "points": ["gp-eken"],
+      "question": "Comment commencent d’habitude les contes populaires turkmènes ?",
+      "options": ["Bir bar eken, bir ýok eken.", "Bir bardy, bir ýokdy.", "Bir gün bar."],
+      "optionsLang": "tk",
+      "answer": 0,
+      "why": {
+        "1": "*bardy* dit ce que tu sais. Le conteur n’y était pas, donc : *bar eken*.",
+        "2": "Ce n’est pas une formule. Les contes commencent par *Bir bar eken, bir ýok eken*."
+      },
+      "explain": "*Bir bar eken, bir ýok eken* : mot à mot « il y avait un, il n’y avait pas un », le **il était une fois** turkmène."
+    },
+    {
+      "id": "a2-u02-l03-e07",
+      "type": "translate",
+      "points": ["gp-eken", "gp-copula-present"],
+      "from": "fr",
+      "prompt": "Tiens, il est professeur !",
+      "accept": ["Ol mugallym eken!", "Mugallym eken!"],
+      "reject": [
+        {
+          "answer": "Ol mugallymeken!",
+          "why": "*eken* est un mot séparé : *mugallym eken*."
+        },
+        {
+          "answer": "Ol mugallymdy eken!",
+          "why": "*eken* ne prend pas *-dy* : *Ol mugallym eken*."
+        }
+      ]
+    },
+    {
+      "id": "a2-u02-l03-e08",
+      "type": "wordbank",
+      "points": ["gp-eken", "gp-locative", "gp-bir-indefinite"],
+      "from": "fr",
+      "prompt": "Dans un village, il y avait un vieil homme. (comme dans un conte)",
+      "text": "Bir obada bir garry adam bar eken.",
+      "answer": ["Bir", "obada", "bir", "garry", "adam", "bar", "eken"],
+      "distractors": ["bardy", "oba", "ýok"]
+    },
+    {
+      "id": "a2-u02-l03-e09",
+      "type": "translate",
+      "points": ["gp-eken"],
+      "from": "tk",
+      "prompt": "Tilki örän akylly eken.",
+      "accept": [
+        "Le renard était très malin.",
+        "Le renard était très [rusé|intelligent].",
+        "Le renard était très [malin|rusé|intelligent][, dit-on|, paraît-il].",
+        "Le renard est très [malin|rusé|intelligent][, en fait|, apparemment|, paraît-il].",
+        "[En fait|Apparemment|Il paraît que], le renard est très [malin|rusé|intelligent].",
+        "Il paraît que le renard était très [malin|rusé|intelligent]."
+      ]
+    },
+    {
+      "id": "a2-u02-l03-e10",
+      "type": "cloze",
+      "points": ["gp-eken", "gp-genitive-possessive", "gp-numbers-singular"],
+      "text": "Patyşanyň üç gyzy bar ___.",
+      "fr": "Le roi avait trois filles. (dans un conte)",
+      "blanks": [
+        {
+          "options": ["eken", "dy", "däl"],
+          "answer": 0
+        }
+      ],
+      "explain": "Un conte se raconte avec *eken* : *üç gyzy bar eken*, il avait trois filles."
+    },
+    {
+      "id": "a2-u02-l03-e11",
+      "type": "mcq",
+      "points": ["gp-eken"],
+      "question": "*Selbi kesel eken.* Comment la personne qui parle le sait-elle ?",
+      "options": ["On le lui a dit, ou elle vient de le découvrir.", "Elle l’a vue hier et s’en souvient.", "Elle fait une supposition sur demain."],
+      "optionsLang": "fr",
+      "answer": 0,
+      "why": {
+        "1": "Une chose qu’on a vue et dont on se souvient se dirait au simple passé : *Selbi keseldi*.",
+        "2": "*eken* ne parle pas du futur ; il dit comment on a appris quelque chose."
+      },
+      "explain": "*eken* marque une nouvelle : une chose entendue ou qu’on vient de découvrir."
+    },
+    {
+      "id": "a2-u02-l03-e12",
+      "type": "translate",
+      "points": ["gp-eken", "gp-bar-yok", "gp-locative"],
+      "from": "fr",
+      "prompt": "Tiens, il n’y a pas de lait à la maison.",
+      "accept": ["Öýde süýt ýok eken."],
+      "reject": [
+        {
+          "answer": "Öýde süýt ýokdy.",
+          "why": "*ýokdy*, c’est **il n’y avait pas**, une chose que tu savais. Pour ce que tu viens de découvrir : *ýok eken*."
+        }
+      ]
+    },
+    {
+      "id": "a2-u02-l03-e13",
+      "type": "translate",
+      "points": ["gp-eken"],
+      "from": "tk",
+      "prompt": "Möjek aç eken.",
+      "accept": [
+        "Le loup avait faim.",
+        "Le loup avait faim[, dit-on|, paraît-il|, en fait].",
+        "Le loup a faim[, en fait|, apparemment|, paraît-il|, je vois].",
+        "[En fait|Apparemment|Tiens|Il paraît que], le loup a faim.",
+        "Il paraît que le loup avait faim.",
+        "Le loup était affamé."
+      ]
+    }
+  ]
+}

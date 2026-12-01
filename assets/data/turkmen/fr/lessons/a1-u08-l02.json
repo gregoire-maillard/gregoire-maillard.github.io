@@ -1,0 +1,256 @@
+{
+  "id": "a1-u08-l02",
+  "unit": "a1-u08",
+  "order": 2,
+  "title": "Kitap, kitaby",
+  "goal": "Adoucir un k, un p ou un ç final devant une terminaison à voyelle, et le garder devant une consonne.",
+  "points": ["gp-voicing", "gp-accusative"],
+  "intro": {
+    "text": "Devant une terminaison qui commence par une voyelle, le *k*, le *p* ou le *ç* final d’un mot de plus d’une syllabe devient *g*, *b* ou *j* : *kitap* → *kitaby*, *çörek* → *çöregi*, *agaç* → *agajy*. Devant une consonne, il reste : *kitapda*.",
+    "see": "gp-voicing"
+  },
+  "vocab": [
+    {
+      "tk": "çörek",
+      "fr": "pain",
+      "pos": "noun",
+      "card": "fc-0185"
+    },
+    {
+      "tk": "agaç",
+      "fr": "arbre ; bois",
+      "pos": "noun",
+      "card": "fc-0832"
+    },
+    {
+      "tk": "çäýnek",
+      "fr": "théière",
+      "pos": "noun",
+      "card": "fc-0700"
+    },
+    {
+      "tk": "bilet",
+      "fr": "billet, ticket",
+      "pos": "noun",
+      "card": "fc-0974"
+    },
+    {
+      "tk": "tapmak",
+      "fr": "trouver",
+      "pos": "verb",
+      "card": "fc-0056"
+    },
+    {
+      "tk": "gözlemek",
+      "fr": "chercher",
+      "pos": "verb",
+      "card": "fc-0093"
+    },
+    {
+      "tk": "goýmak",
+      "fr": "mettre, poser",
+      "pos": "verb",
+      "card": "fc-0083"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "a1-u08-l02-e01",
+      "type": "match",
+      "pairs": [
+        ["çörek", "pain"],
+        ["agaç", "arbre"],
+        ["çäýnek", "théière"],
+        ["tapmak", "trouver"],
+        ["gözlemek", "chercher"],
+        ["goýmak", "poser"]
+      ]
+    },
+    {
+      "id": "a1-u08-l02-e02",
+      "type": "mcq",
+      "points": ["gp-voicing", "gp-accusative"],
+      "question": "Comment écrit-on *kitap* avec la terminaison du complément ?",
+      "options": ["kitaby", "kitapy", "kitabi", "kitapny"],
+      "optionsLang": "tk",
+      "answer": 0,
+      "why": {
+        "1": "Devant une voyelle, le *p* de *kitap* devient *b* : *kitaby*, jamais *kitapy*.",
+        "2": "*kitap* a des voyelles postérieures : la terminaison est *-y*, pas *-i*.",
+        "3": "*kitap* finit par une consonne : la terminaison n’a pas de *n* ; et le *p* devient *b*."
+      },
+      "explain": "*kitap* + *-y* : le *p* s’adoucit en *b* devant la voyelle, *kitaby*."
+    },
+    {
+      "id": "a1-u08-l02-e03",
+      "type": "cloze",
+      "points": ["gp-voicing", "gp-accusative"],
+      "text": "Men ___ alýaryn.",
+      "fr": "J’achète le pain.",
+      "blanks": [
+        {
+          "accept": ["çöregi"],
+          "reject": [
+            {
+              "answer": "çöreki",
+              "why": "Devant une voyelle, le *k* de *çörek* devient *g* : *çöregi*."
+            },
+            {
+              "answer": "çörek",
+              "why": "**Le** pain est un pain précis : il lui faut la terminaison du complément, *çöregi*."
+            },
+            {
+              "answer": "çöregy",
+              "why": "La dernière voyelle de *çörek* est *e*, une voyelle antérieure : *-i*."
+            }
+          ]
+        }
+      ],
+      "explain": "*çörek* + *-i* : le *k* devient *g* devant la voyelle, *çöregi*."
+    },
+    {
+      "id": "a1-u08-l02-e04",
+      "type": "morph",
+      "points": ["gp-voicing", "gp-accusative"],
+      "base": "agaç",
+      "gloss": "L’arbre (complément)",
+      "parts": ["agaj", "y"],
+      "distractors": ["agaç", "i", "ny"],
+      "result": "agajy",
+      "explain": "Devant une voyelle, le *ç* de *agaç* devient *j* : *agaj* + *y* = *agajy*."
+    },
+    {
+      "id": "a1-u08-l02-e05",
+      "type": "translate",
+      "points": ["gp-voicing", "gp-accusative"],
+      "from": "fr",
+      "prompt": "Je cherche le livre.",
+      "accept": ["Men kitaby gözleýärin.", "Kitaby gözleýärin."],
+      "reject": [
+        {
+          "answer": "Men kitapy gözleýärin.",
+          "why": "Devant une voyelle, le *p* devient *b* : *kitaby*."
+        },
+        {
+          "answer": "Kitapy gözleýärin.",
+          "why": "Devant une voyelle, le *p* devient *b* : *kitaby*."
+        },
+        {
+          "answer": "Men kitap gözleýärin.",
+          "why": "**Le** livre est un livre précis : il prend la terminaison, *kitaby*."
+        }
+      ]
+    },
+    {
+      "id": "a1-u08-l02-e06",
+      "type": "translate",
+      "points": ["gp-accusative"],
+      "from": "tk",
+      "prompt": "Batyr bileti tapýar.",
+      "accept": ["Batyr trouve le billet.", "Batyr trouve le ticket.", "Batyr est en train de trouver le billet."],
+      "reject": [
+        {
+          "answer": "Batyr trouve un billet.",
+          "why": "*bileti* a la terminaison : c’est un billet précis, **le** billet."
+        }
+      ],
+      "explain": "*bilet* finit par *t*, et la plupart des mots en *t* le gardent : *bileti*."
+    },
+    {
+      "id": "a1-u08-l02-e07",
+      "type": "mcq",
+      "points": ["gp-voicing"],
+      "question": "*at* veut dire **nom** et **cheval**. Lequel est **le cheval**, en complément ?",
+      "options": ["aty", "ady"],
+      "optionsLang": "tk",
+      "answer": 0,
+      "why": {
+        "1": "*ady* est le complément de *at*, **nom** : ce mot a une voyelle longue, donc son *t* s’adoucit."
+      },
+      "explain": "Les mots d’une syllabe gardent en général leur consonne : *at* (cheval) → *aty*. *at* (nom) a un *a* long et s’adoucit : *ady*."
+    },
+    {
+      "id": "a1-u08-l02-e08",
+      "type": "cloze",
+      "points": ["gp-voicing", "gp-dative", "gp-locative"],
+      "text": "Biz mekdeb___ barýarys. Aýna mekdep___.",
+      "fr": "Nous allons à l’école. Aýna est à l’école.",
+      "blanks": [
+        {
+          "options": ["e", "a", "de"],
+          "answer": 0
+        },
+        {
+          "options": ["de", "e", "da"],
+          "answer": 0
+        }
+      ],
+      "explain": "Devant la voyelle du datif, *p* devient *b* : *mekdebe*. Devant la consonne du locatif, il reste : *mekdepde*."
+    },
+    {
+      "id": "a1-u08-l02-e09",
+      "type": "translate",
+      "points": ["gp-voicing", "gp-accusative"],
+      "from": "fr",
+      "prompt": "Je cherche la théière.",
+      "accept": ["Men çäýnegi gözleýärin.", "Çäýnegi gözleýärin."],
+      "reject": [
+        {
+          "answer": "Men çäýneki gözleýärin.",
+          "why": "Devant une voyelle, le *k* de *çäýnek* devient *g* : *çäýnegi*."
+        },
+        {
+          "answer": "Çäýneki gözleýärin.",
+          "why": "Devant une voyelle, le *k* de *çäýnek* devient *g* : *çäýnegi*."
+        }
+      ]
+    },
+    {
+      "id": "a1-u08-l02-e10",
+      "type": "wordbank",
+      "points": ["gp-voicing", "gp-accusative", "gp-dative"],
+      "from": "tk",
+      "prompt": "Mähri çöregi stola goýýar.",
+      "text": "Mähri pose le pain sur la table.",
+      "answer": ["Mähri", "pose", "le", "pain", "sur", "la", "table"],
+      "distractors": ["prend", "dans", "un"]
+    },
+    {
+      "id": "a1-u08-l02-e11",
+      "type": "translate",
+      "points": ["gp-voicing", "gp-bar-yok"],
+      "from": "tk",
+      "prompt": "Kitapda surat bar.",
+      "accept": ["Il y a une image dans le livre.", "Il y a [une photo|des images|des photos] dans le livre.", "Le livre a [une image|des images|une photo|des photos]."],
+      "explain": "*-da* commence par une consonne : le *p* de *kitap* reste, *kitapda*."
+    },
+    {
+      "id": "a1-u08-l02-e12",
+      "type": "mcq",
+      "points": ["gp-voicing", "gp-accusative"],
+      "question": "Laquelle est juste ? **Je lis le nouveau livre.**",
+      "options": ["Men täze kitaby okaýaryn.", "Men täze kitapy okaýaryn.", "Men täze kitabda okaýaryn."],
+      "optionsLang": "tk",
+      "answer": 0,
+      "why": {
+        "1": "Devant une voyelle, le *p* devient *b* : *kitaby*.",
+        "2": "Devant la consonne de *-da*, le *p* resterait ; et **lire le livre** demande de toute façon la terminaison du complément : *kitaby*."
+      },
+      "explain": "*täze kitaby* : un livre précis, avec *p* → *b* devant la voyelle."
+    },
+    {
+      "id": "a1-u08-l02-e13",
+      "type": "translate",
+      "points": ["gp-voicing", "gp-accusative"],
+      "from": "fr",
+      "prompt": "Aýna achète le pain.",
+      "accept": ["Aýna çöregi alýar."],
+      "reject": [
+        {
+          "answer": "Aýna çöreki alýar.",
+          "why": "Devant une voyelle, le *k* de *çörek* devient *g* : *çöregi*."
+        }
+      ]
+    }
+  ]
+}

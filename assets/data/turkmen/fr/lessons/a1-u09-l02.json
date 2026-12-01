@@ -1,0 +1,263 @@
+{
+  "id": "a1-u09-l02",
+  "unit": "a1-u09",
+  "order": 2,
+  "title": "J’ai deux sœurs",
+  "goal": "Dire ce que tu as et n’as pas avec un possessif et bar ou ýok, et le demander avec barmy.",
+  "points": ["gp-possessive-have", "gp-possessive-suffixes"],
+  "intro": {
+    "text": "Le turkmène n’a pas de verbe **avoir**. Pour dire **j’ai**, mets le possessif sur la chose et ajoute *bar* : *Meniň doganym bar*. **Je n’ai pas** : *ýok*. On demande avec *barmy?* : *Jigiň barmy?* Après un nombre, le nom reste au singulier : *iki doganym*.",
+    "see": "gp-possessive-have"
+  },
+  "vocab": [
+    {
+      "tk": "iki",
+      "fr": "deux",
+      "pos": "num",
+      "card": "fc-0074"
+    },
+    {
+      "tk": "üç",
+      "fr": "trois",
+      "pos": "num",
+      "card": "fc-0214"
+    },
+    {
+      "tk": "çaga",
+      "fr": "enfant",
+      "pos": "noun",
+      "card": "fc-0072"
+    },
+    {
+      "tk": "gyz",
+      "fr": "fille",
+      "pos": "noun",
+      "card": "fc-0081"
+    },
+    {
+      "tk": "oglan",
+      "fr": "garçon",
+      "pos": "noun",
+      "card": "fc-0082"
+    },
+    {
+      "tk": "wagt",
+      "fr": "temps",
+      "pos": "noun",
+      "card": "fc-0033"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "a1-u09-l02-e01",
+      "type": "match",
+      "pairs": [
+        ["iki", "deux"],
+        ["üç", "trois"],
+        ["çaga", "enfant"],
+        ["gyz", "fille"],
+        ["oglan", "garçon"],
+        ["wagt", "temps"]
+      ]
+    },
+    {
+      "id": "a1-u09-l02-e02",
+      "type": "conjugate",
+      "points": ["gp-possessive-have"],
+      "base": "dogan",
+      "form": "possessive-bar",
+      "label": "*dogan* + *bar* : j’ai un frère ou une sœur, tu as…",
+      "cells": [
+        {
+          "p": "men",
+          "accept": ["doganym bar"]
+        },
+        {
+          "p": "sen",
+          "accept": ["doganyň bar"]
+        },
+        {
+          "p": "ol",
+          "accept": ["dogany bar"]
+        },
+        {
+          "p": "biz",
+          "accept": ["doganymyz bar"]
+        },
+        {
+          "p": "siz",
+          "accept": ["doganyňyz bar"]
+        },
+        {
+          "p": "olar",
+          "accept": ["dogany bar", "doganlary bar"]
+        }
+      ],
+      "explain": "Le suffixe possessif change avec la personne ; *bar* ne change pas."
+    },
+    {
+      "id": "a1-u09-l02-e03",
+      "type": "translate",
+      "points": ["gp-possessive-have"],
+      "from": "fr",
+      "prompt": "J’ai deux filles.",
+      "accept": ["Meniň iki gyzym bar.", "Iki gyzym bar."],
+      "reject": [
+        {
+          "answer": "Meniň iki gyzlarym bar.",
+          "why": "Après un nombre, le nom reste au singulier : *iki gyzym*."
+        },
+        {
+          "answer": "Men iki gyz bar.",
+          "why": "Le turkmène n’a pas de verbe **avoir** : mets **mes** sur le nom et ajoute *bar*, *iki gyzym bar*."
+        },
+        {
+          "answer": "Meniň iki gyz bar.",
+          "why": "**Mes** est un suffixe sur le nom : *gyzym*."
+        }
+      ]
+    },
+    {
+      "id": "a1-u09-l02-e04",
+      "type": "translate",
+      "points": ["gp-possessive-have"],
+      "from": "tk",
+      "prompt": "Seniň maşynyň barmy?",
+      "accept": ["Tu as une voiture ?", "Tu as une voiture, toi ?"],
+      "explain": "Mot à mot : « ta voiture existe ? ». *maşynyň* : *maşyn* + *-yň*, ta voiture."
+    },
+    {
+      "id": "a1-u09-l02-e05",
+      "type": "mcq",
+      "points": ["gp-possessive-have"],
+      "question": "Comment dit-on **je n’ai pas le temps** ?",
+      "options": ["Meniň wagtym ýok.", "Men wagt ýok.", "Meniň wagtym däl."],
+      "optionsLang": "tk",
+      "answer": 0,
+      "why": {
+        "1": "**Avoir** se dit avec le possessif sur le nom et *bar* ou *ýok* : *wagtym ýok*.",
+        "2": "*däl* dit ce qu’une chose **n’est pas**. Ne pas avoir, c’est *ýok*."
+      },
+      "explain": "*wagt* + *-ym* (mon temps) + *ýok* (n’existe pas) : je n’ai pas le temps."
+    },
+    {
+      "id": "a1-u09-l02-e06",
+      "type": "cloze",
+      "points": ["gp-possessive-have"],
+      "text": "Jigi___ barmy? — Hawa, bir jigim bar.",
+      "fr": "Tu as un petit frère ou une petite sœur ? — Oui, j’en ai un.",
+      "blanks": [
+        {
+          "accept": ["ň"],
+          "reject": [
+            {
+              "answer": "iň",
+              "why": "Après une voyelle, **ton** se dit seulement *-ň* : *jigiň*."
+            },
+            {
+              "answer": "m",
+              "why": "*jigim*, c’est **mon** petit frère. La question porte sur le **tien** : *jigiň*."
+            }
+          ]
+        }
+      ],
+      "explain": "*jigi* finit par une voyelle : **ton** se dit *-ň*, *jigiň barmy?*"
+    },
+    {
+      "id": "a1-u09-l02-e07",
+      "type": "wordbank",
+      "points": ["gp-possessive-have"],
+      "from": "fr",
+      "prompt": "Je n’ai pas d’enfants.",
+      "text": "Meniň çagam ýok.",
+      "answer": ["Meniň", "çagam", "ýok"],
+      "distractors": ["çaga", "bar", "däl"],
+      "accept": ["Çagam ýok."]
+    },
+    {
+      "id": "a1-u09-l02-e08",
+      "type": "mcq",
+      "points": ["gp-possessive-have"],
+      "question": "Combien Arslan a-t-il de grandes sœurs ?",
+      "context": [
+        {
+          "who": "Gülşat",
+          "tk": "Arslan, seniň doganyň barmy?",
+          "fr": "Arslan, tu as des frères et sœurs ?"
+        },
+        {
+          "who": "Arslan",
+          "tk": "Hawa, meniň bir agam we iki uýam bar. Jigim ýok."
+        }
+      ],
+      "options": ["Deux.", "Une.", "Aucune."],
+      "optionsLang": "fr",
+      "answer": 0,
+      "why": {
+        "1": "Il a **un** grand frère, *bir agam*, et **deux** grandes sœurs, *iki uýam*.",
+        "2": "*Jigim ýok* : c’est un petit frère ou une petite sœur qu’il n’a pas."
+      },
+      "explain": "*iki uýam bar* : j’ai deux grandes sœurs."
+    },
+    {
+      "id": "a1-u09-l02-e09",
+      "type": "translate",
+      "points": ["gp-possessive-have", "gp-place-words"],
+      "from": "fr",
+      "prompt": "Tu as un stylo ?",
+      "accept": ["Sende ruçka barmy?", "(Seniň) ruçkaň barmy?"],
+      "explain": "Les deux marchent : *Sende ruçka barmy?* demande si tu en as un sur toi maintenant, *Ruçkaň barmy?* si tu en possèdes un."
+    },
+    {
+      "id": "a1-u09-l02-e10",
+      "type": "translate",
+      "points": ["gp-possessive-have"],
+      "from": "tk",
+      "prompt": "Meniň pulum ýok.",
+      "accept": ["Je n’ai pas d’argent.", "Je n’ai pas un sou."],
+      "explain": "*pulum* : mon argent ; *ýok* : n’existe pas. Pas de verbe « avoir » en turkmène."
+    },
+    {
+      "id": "a1-u09-l02-e11",
+      "type": "mcq",
+      "points": ["gp-possessive-have", "gp-answers"],
+      "question": "On te demande *Wagtyň barmy?* Tu as le temps. Que réponds-tu ?",
+      "options": ["Hawa, bar.", "Hawa, wagtym.", "Hawa, men bar."],
+      "optionsLang": "tk",
+      "answer": 0,
+      "why": {
+        "1": "Ça veut dire **oui, mon temps**. La réponse courte répète *bar*.",
+        "2": "*Men bar* voudrait dire **j’existe**. Répète seulement *bar*."
+      },
+      "explain": "La réponse courte reprend le mot de la question : *bar* ou *ýok*."
+    },
+    {
+      "id": "a1-u09-l02-e12",
+      "type": "cloze",
+      "points": ["gp-possessive-have"],
+      "text": "Meniň üç ___ bar.",
+      "fr": "J’ai trois enfants.",
+      "blanks": [
+        {
+          "options": ["çagam", "çagalarym", "çaga"],
+          "answer": 0
+        }
+      ],
+      "explain": "Après un nombre, le nom reste au singulier, avec **mes** dessus : *üç çagam*."
+    },
+    {
+      "id": "a1-u09-l02-e13",
+      "type": "translate",
+      "points": ["gp-possessive-have"],
+      "from": "tk",
+      "prompt": "Iki jigim we bir uýam bar.",
+      "accept": [
+        "J’ai deux petits frères et une grande sœur.",
+        "J’ai deux [petites sœurs|cadets|cadettes] et une [grande sœur|sœur aînée].",
+        "J’ai deux petits frères et une sœur aînée.",
+        "J’ai un petit frère, une petite sœur et une [grande sœur|sœur aînée]."
+      ],
+      "explain": "*jigi* est un petit frère ou une petite sœur, *uýa* une grande sœur ; *-m* veut dire **mon**, **ma**, **mes**, et *bar* dit qu’ils existent."
+    }
+  ]
+}
