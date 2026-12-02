@@ -333,56 +333,12 @@
 
   // ── merging two copies of the progress ──
   function isObj(v) { return v !== null && typeof v === "object" && !Array.isArray(v); }
-  function laterIso(a, b) { return !a ? b : !b ? a : (a > b ? a : b); }
   function emptyCourse(c) { return !c || (!Object.keys(c.lessons || {}).length && !Object.keys(c.units || {}).length && !(c.xp && c.xp.total)); }
   function emptyCards(c) { return !c || !Object.keys(c.cards || {}).length; }
-  function maxDays(a, b) {
-    var out = {};
-    [a || {}, b || {}].forEach(function (d) { Object.keys(d).forEach(function (k) { out[k] = Math.max(out[k] || 0, d[k] || 0); }); });
-    return out;
-  }
-  function mergeCourse(a, b, now) {
-    var out = JSON.parse(JSON.stringify(a));
-    Object.keys(b.lessons || {}).forEach(function (id) {
-      var x = out.lessons[id], y = b.lessons[id];
-      if (!x) { out.lessons[id] = y; return; }
-      var m = { first: x.first < y.first ? x.first : y.first, last: laterIso(x.last, y.last), runs: Math.max(x.runs, y.runs), best: Math.max(x.best, y.best), xp: Math.max(x.xp, y.xp) };
-      if (x.via === "test" && y.via === "test") m.via = "test";           // done for real on either side beats "tested out"
-      out.lessons[id] = m;
-    });
-    Object.keys(b.units || {}).forEach(function (id) {
-      var x = out.units[id] || {}, y = b.units[id], m = {};
-      ["reviewed", "tested", "guide", "culture"].forEach(function (k) { var v = laterIso(x[k], y[k]); if (v) m[k] = v; });
-      if (x.reviewBest != null || y.reviewBest != null) m.reviewBest = Math.max(x.reviewBest || 0, y.reviewBest || 0);
-      out.units[id] = m;
-    });
-    Object.keys(b.mistakes || {}).forEach(function (id) {
-      var x = out.mistakes[id], y = b.mistakes[id];
-      if (!x || y.last > x.last) out.mistakes[id] = y;
-    });
-    // XP: start from the copy with more, and add what the other earned on days the first doesn't know about.
-    var big = a.xp.total >= b.xp.total ? a.xp : b.xp, small = big === a.xp ? b.xp : a.xp, extra = 0;
-    Object.keys(small.days || {}).forEach(function (d) { extra += Math.max(0, (small.days[d] || 0) - ((big.days || {})[d] || 0)); });
-    out.xp = { total: big.total + extra, days: maxDays(a.xp.days, b.xp.days) };
-    var sa = a.streak, sb = b.streak, newer = (sb.last || "") > (sa.last || "") ? sb : sa;
-    out.streak = { current: newer.current, best: Math.max(sa.best, sb.best, newer.current), last: newer.last };
-    out.updated = T.iso(now);
-    return out;
-  }
-  function mergeCards(a, b, now) {
-    var out = JSON.parse(JSON.stringify(a));
-    Object.keys(b.cards || {}).forEach(function (k) {
-      var x = out.cards[k], y = b.cards[k];
-      if (!x || (y.last || 0) > (x.last || 0)) out.cards[k] = y;
-    });
-    Object.keys(b.days || {}).forEach(function (d) {
-      var x = out.days[d] || {}, y = b.days[d], m = {};
-      Object.keys(x).concat(Object.keys(y)).forEach(function (f) { m[f] = Math.max(x[f] || 0, y[f] || 0); });
-      out.days[d] = m;
-    });
-    out.updated = T.iso(now);
-    return out;
-  }
+  // Merging (COMPAT-1): the course script's, shared with "Combine" when a file is imported. It keeps fields
+  // this version doesn't know, so a newer device's data isn't lost when an older one syncs.
+  function mergeCourse(a, b, now) { return T.progress.mergeCourse(a, b, now); }
+  function mergeCards(a, b, now) { return T.progress.mergeCards(a, b, now); }
 
   // ── what the profile page and the profiles row show ──
   // ix is the course index (T.data.index()); course and cards default to this browser's progress.
@@ -444,11 +400,10 @@
   }
   function apply(parts) {
     var cur = snapshot();
-    if (JSON.stringify(cur) === JSON.stringify(parts)) return true;
+    if (JSON.stringify(cur) === JSON.stringify(parts)) return { ok: true, errors: [] };
     applying = true;
     try {
-      var r = store.importData({ app: T.C.APP, schema: 1, exported: T.iso(Date.now()), course: parts.course, cards: parts.cards, settings: parts.settings });
-      return r.ok;
+      return store.importData({ app: T.C.APP, schema: 1, exported: T.iso(Date.now()), course: parts.course, cards: parts.cards, settings: parts.settings });
     } finally { applying = false; }
   }
   function fail(e) {
@@ -505,7 +460,10 @@
         else if (k === "cards") result[k] = emptyCards(local.cards) ? remote.cards : emptyCards(remote.cards) ? local.cards : mergeCards(local.cards, remote.cards, now);
         else result[k] = m ? local.settings : remote.settings;   // first sync on a device: the profile's settings
       });
-      if (!apply(result)) throw new Error("the online copy couldn't be read");
+      var got = apply(result);
+      // Refused only when the online copy comes from a newer version (schema above 1) or isn't progress at all:
+      // nothing is written then, so the newer copy stays as it is until this device is updated (COMPAT-1).
+      if (!got.ok) throw new Error(got.errors[0] === T.progress.NEWER ? "it was saved by a newer version; update " + (T.app ? "the app" : "this page") + " to sync it" : "the online copy couldn't be read");
       result = snapshot();   // what the store actually holds (repaired and pruned)
       var same = JSON.stringify(result) === JSON.stringify(remote);
       if (same) { setMarker(markFor(row.rev, result)); return; }

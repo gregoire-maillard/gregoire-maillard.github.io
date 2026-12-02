@@ -1473,14 +1473,21 @@
         reader.onload = function () {
           var obj;
           try { obj = JSON.parse(reader.result); } catch (e) { showConfirm("<b>This file isn't a progress export</b>: it isn't valid JSON.", true); return; }
-          var errors = T.progress.validate(obj);
+          // COMPAT-1: files from the website and from any version of the app are read the same way. Only a file that
+          // isn't progress, or one saved by a newer version, is refused; entries that don't match are skipped.
+          var chk = T.progress.check(obj), errors = chk.fatal;
           if (errors.length) {
+            if (errors[0] === T.progress.NEWER) { showConfirm("<b>This file can't be imported yet.</b> " + esc(errors[0]), true); return; }
             showConfirm("<b>This file can't be imported.</b> It doesn't match the progress format:<ul>" + errors.slice(0, 6).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + (errors.length > 6 ? "<li>and " + (errors.length - 6) + " more</li>" : "") + "</ul>", true);
             return;
           }
           pending = obj;
-          showConfirm("<b>Replace the progress " + HERE + "?</b><br>The file, exported on " + esc(dateLabel(obj.exported)) + ", has " + esc(summary(obj.course, obj.cards)) + ". " + (APP ? "This iPhone" : "This browser") + " has " + esc(summary(store.course(), store.cards())) + "." +
-            '<div class="btns"><button type="button" class="btn primary" data-act="import">Replace my progress</button><button type="button" class="btn" data-act="cancel">Cancel</button></div>');
+          var P = T.progress, fc = P.repair(P.SPEC.course, obj.course, P.defaults("course")), fk = P.repair(P.SPEC.cards, obj.cards, P.defaults("cards"));
+          var when = /^\d{4}-\d{2}-\d{2}T/.test(obj.exported || "") ? ", exported on " + esc(dateLabel(obj.exported)) + "," : "";
+          showConfirm("<b>Import this progress?</b><br>The file" + when + " has " + esc(summary(fc, fk)) + ". " + (APP ? "This iPhone" : "This browser") + " has " + esc(summary(store.course(), store.cards())) + "." +
+            "<br><b>Combine</b> keeps everything from both: the best result of each lesson, the latest answer of each card, all the XP. <b>Replace</b> keeps only the file." +
+            (chk.fixable.length ? "<br>" + esc(plural(chk.fixable.length, "entry", "entries")) + " in the file couldn't be read and will be skipped." : "") +
+            '<div class="btns"><button type="button" class="btn primary" data-act="combine">Combine</button><button type="button" class="btn" data-act="import">Replace my progress</button><button type="button" class="btn" data-act="cancel">Cancel</button></div>');
         };
         reader.onerror = function () { showConfirm("The file couldn't be read.", true); };
         reader.readAsText(file);
@@ -1490,11 +1497,11 @@
         if (!b) return;
         e.preventDefault();
         if (b.dataset.act === "cancel") hideConfirm();
-        if (b.dataset.act === "import" && pending) {
-          var r = store.importData(pending);
+        if ((b.dataset.act === "import" || b.dataset.act === "combine") && pending) {
+          var r = store.importData(pending, { combine: b.dataset.act === "combine" });
           hideConfirm();
           S.mode = "overview"; S.sess = null; S.item = null;
-          $("p-status").textContent = r.ok ? "Progress imported: " + summary(store.course(), store.cards()) + "." : "Import failed.";
+          $("p-status").textContent = r.ok ? "Progress imported: " + summary(store.course(), store.cards()) + "." : "Import failed. " + (r.errors[0] || "");
           renderNotices(); renderSettings();
         }
       });

@@ -807,7 +807,7 @@
   });
   SPEC.progress = S.obj({ app: S.lit(C.APP), schema: S.lit(1), exported: T_ISO, course: SPEC.course, cards: SPEC.cards, settings: SPEC.settings });
 
-  function vcheck(spec, v, p, errs) {
+  function vcheck(spec, v, p, errs, strict) {
     var say = function (m) { errs.push((p || "file") + ": " + m); };
     switch (spec.t) {
       case "int": if (!Number.isInteger(v)) return say("expected a whole number");
@@ -828,28 +828,30 @@
         if (spec.min != null && v.length < spec.min) say("needs at least " + spec.min + " item(s)");
         if (spec.max != null && v.length > spec.max) say("allows at most " + spec.max + " item(s)");
         var seen = {};
-        v.forEach(function (x, i) { var k = JSON.stringify(x); if (seen[k]) say("duplicate item " + k); seen[k] = 1; vcheck(spec.item, x, p + "[" + i + "]", errs); });
+        v.forEach(function (x, i) { var k = JSON.stringify(x); if (seen[k]) say("duplicate item " + k); seen[k] = 1; vcheck(spec.item, x, p + "[" + i + "]", errs, strict); });
         return;
       case "obj":
         if (!isObj(v)) return say("expected an object");
-        Object.keys(v).forEach(function (k) { if (!has(spec.f, k)) errs.push((p ? p + "." : "") + k + ": unknown field"); });
+        if (strict) Object.keys(v).forEach(function (k) { if (!has(spec.f, k)) errs.push((p ? p + "." : "") + k + ": unknown field"); });
         Object.keys(spec.f).forEach(function (k) {
           var q = p ? p + "." + k : k;
           if (!has(v, k)) { if (!spec.f[k].opt) say("missing field “" + k + "”"); return; }
-          vcheck(spec.f[k], v[k], q, errs);
+          vcheck(spec.f[k], v[k], q, errs, strict);
         });
         return;
       case "map":
         if (!isObj(v)) return say("expected an object");
         Object.keys(v).forEach(function (k) {
           if (!spec.re.test(k)) errs.push(p + "." + k + ": key is not " + spec.what);
-          vcheck(spec.v, v[k], p + "." + k, errs);
+          vcheck(spec.v, v[k], p + "." + k, errs, strict);
         });
         return;
     }
   }
-  function valid(spec, v) { var e = []; vcheck(spec, v, "", e); return !e.length; }
+  function valid(spec, v, strict) { var e = []; vcheck(spec, v, "", e, strict); return !e.length; }
   // Keeps what is valid in a stored object: bad map entries are dropped, bad fields fall back to the default.
+  // Fields it doesn't know are kept as they are (COMPAT-1): a newer version of the course (the website after an
+  // update, or a newer app) may have written them, and an older reader must neither refuse nor drop them.
   function repair(spec, v, d) {
     if (valid(spec, v)) return v;
     if (spec.t === "obj" && isObj(v)) {
@@ -859,6 +861,7 @@
         var r = has(v, k) ? repair(spec.f[k], v[k], dk) : clone(dk);
         if (r !== undefined) o[k] = r;
       });
+      Object.keys(v).forEach(function (k) { if (!has(spec.f, k)) o[k] = v[k]; });
       return o;
     }
     if (spec.t === "map" && isObj(v)) {
@@ -868,11 +871,94 @@
     }
     return clone(d);
   }
-  // Errors in an exported progress file, as messages (empty when it can be imported). A Daily Turkish file gets
-  // one clear message instead of a list of differences (TM-PROJECT.md 5.9).
-  function validateProgress(obj) {
-    if (isObj(obj) && obj.app === C.APP_TURKISH) return [t("core.turkishFile")];
-    var e = []; vcheck(SPEC.progress, obj, "", e); return e;
+  // Progress files and online copies (TM-PROJECT.md 5.9, COMPAT-1). check(obj) sorts what's wrong with one:
+  //   fatal    the file can't be used at all: not a progress file, the other course's, or saved by a newer
+  //            version whose format this one doesn't know (schema above 1);
+  //   fixable  entries that don't match the format: an import or a sync skips them (repair) and keeps the rest.
+  // Unknown fields are neither: they are kept, so files and online copies from newer versions still load.
+  var NEWER = t("core.newerFile");
+  function progressCheck(obj) {
+    if (!isObj(obj)) return { fatal: [t("core.notProgress")], fixable: [] };
+    if (obj.app === C.APP_TURKISH) return { fatal: [t("core.turkishFile")], fixable: [] };   // one clear message (TM-PROJECT.md 5.9)
+    var parts = ["course", "cards", "settings"], fatal = [];
+    var newer = [obj.schema].concat(parts.map(function (n) { return isObj(obj[n]) ? obj[n].schema : null; }))
+      .some(function (n) { return typeof n === "number" && n > 1; });
+    if (newer) return { fatal: [NEWER], fixable: [] };
+    if (obj.app !== C.APP) fatal.push("app: this isn't a Daily Turkmen progress file (must be " + JSON.stringify(C.APP) + ")");
+    if (obj.schema !== 1) fatal.push("schema: must be 1");
+    parts.forEach(function (n) {
+      if (!isObj(obj[n])) fatal.push(n + ": missing");
+      else if (obj[n].schema !== 1) fatal.push(n + ".schema: must be 1");
+    });
+    var fixable = [], said = {};
+    vcheck(SPEC.progress, obj, "", fixable, false);
+    if (fatal.length) {                                   // the rest of the report, without saying the same thing twice
+      fatal.forEach(function (m) { said[m.split(":")[0]] = 1; });
+      return { fatal: fatal.concat(fixable.filter(function (m) { var k = m.split(":")[0]; return !said[k] && !said[k.split(".")[0]]; })), fixable: [] };
+    }
+    return { fatal: [], fixable: fixable };
+  }
+  // Errors in an exported progress file, as messages (empty when it matches the format exactly).
+  // opts.strict also reports unknown fields: our own exports must have none.
+  function validateProgress(obj, opts) {
+    var c = progressCheck(obj), e = c.fatal.concat(c.fixable);
+    if (opts && opts.strict && !c.fatal.length) { e = []; vcheck(SPEC.progress, obj, "", e, true); }
+    return e;
+  }
+  // Two copies of the progress made into one (sync, and "Combine" when importing a file). Nothing done on
+  // either side is lost: lessons and units keep the best of both, cards and mistakes the latest answer, and
+  // XP and the day logs what was earned on each. Fields this version doesn't know are carried along.
+  function laterIso(a, b) { return !a ? b : !b ? a : (a > b ? a : b); }
+  function maxDays(a, b) {
+    var out = {};
+    [a || {}, b || {}].forEach(function (d) { Object.keys(d).forEach(function (k) { out[k] = Math.max(out[k] || 0, d[k] || 0); }); });
+    return out;
+  }
+  function carry(out, b) { Object.keys(b || {}).forEach(function (k) { if (!has(out, k)) out[k] = clone(b[k]); }); }
+  function mergeCourse(a, b, now) {
+    var out = clone(a);
+    carry(out, b);
+    Object.keys(b.lessons || {}).forEach(function (id) {
+      var x = out.lessons[id], y = b.lessons[id];
+      if (!x) { out.lessons[id] = clone(y); return; }
+      var m = Object.assign({}, y, x, { first: x.first < y.first ? x.first : y.first, last: laterIso(x.last, y.last), runs: Math.max(x.runs, y.runs), best: Math.max(x.best, y.best), xp: Math.max(x.xp, y.xp) });
+      delete m.via;
+      if (x.via === "test" && y.via === "test") m.via = "test";           // done for real on either side beats "tested out"
+      out.lessons[id] = m;
+    });
+    Object.keys(b.units || {}).forEach(function (id) {
+      var x = out.units[id] || {}, y = b.units[id], m = Object.assign({}, y, x);
+      ["reviewed", "tested", "guide", "culture"].forEach(function (k) { var v = laterIso(x[k], y[k]); if (v) m[k] = v; else delete m[k]; });
+      if (x.reviewBest != null || y.reviewBest != null) m.reviewBest = Math.max(x.reviewBest || 0, y.reviewBest || 0);
+      out.units[id] = m;
+    });
+    Object.keys(b.mistakes || {}).forEach(function (id) {
+      var x = out.mistakes[id], y = b.mistakes[id];
+      if (!x || y.last > x.last) out.mistakes[id] = clone(y);
+    });
+    // XP: start from the copy with more, and add what the other earned on days the first doesn't know about.
+    var big = a.xp.total >= b.xp.total ? a.xp : b.xp, small = big === a.xp ? b.xp : a.xp, extra = 0;
+    Object.keys(small.days || {}).forEach(function (d) { extra += Math.max(0, (small.days[d] || 0) - ((big.days || {})[d] || 0)); });
+    out.xp = Object.assign({}, clone(b.xp), clone(a.xp), { total: big.total + extra, days: maxDays(a.xp.days, b.xp.days) });
+    var sa = a.streak, sb = b.streak, newer = (sb.last || "") > (sa.last || "") ? sb : sa;
+    out.streak = Object.assign({}, clone(sb), clone(sa), { current: newer.current, best: Math.max(sa.best, sb.best, newer.current), last: newer.last });
+    out.updated = iso(now);
+    return out;
+  }
+  function mergeCards(a, b, now) {
+    var out = clone(a);
+    carry(out, b);
+    Object.keys(b.cards || {}).forEach(function (k) {
+      var x = out.cards[k], y = b.cards[k];
+      if (!x || (y.last || 0) > (x.last || 0)) out.cards[k] = clone(y);
+    });
+    Object.keys(b.days || {}).forEach(function (d) {
+      var x = out.days[d] || {}, y = b.days[d], m = {};
+      Object.keys(x).concat(Object.keys(y)).forEach(function (f) { m[f] = Math.max(x[f] || 0, y[f] || 0); });
+      out.days[d] = m;
+    });
+    out.updated = iso(now);
+    return out;
   }
 
   function xpOn(course, day) { return (course.xp.days && course.xp.days[day]) || 0; }
@@ -1124,21 +1210,34 @@
     store.exportData = function (now) {
       return { app: C.APP, schema: 1, exported: iso(now), course: clone(get("course")), cards: clone(get("cards")), settings: clone(get("settings")) };
     };
-    // Replaces all progress with an exported file. Returns { ok, errors }.
-    store.importData = function (obj) {
-      var errors = validateProgress(obj);
-      if (errors.length) return { ok: false, errors: errors };
+    // Replaces all progress with an exported file (or an online copy, when syncing). Returns { ok, errors, skipped }.
+    // Entries that don't match the format are skipped (skipped: how many problems were found), unknown fields
+    // are kept (COMPAT-1). opts.combine: merges the file into this device's progress instead of replacing it,
+    // and keeps this device's settings.
+    store.importData = function (obj, opts) {
+      var chk = progressCheck(obj);
+      if (chk.fatal.length) return { ok: false, errors: chk.fatal, skipped: 0 };
+      var now = Date.now(), parts = {
+        settings: repair(SPEC.settings, clone(obj.settings), get("settings")),
+        course: repair(SPEC.course, clone(obj.course), defaults("course", now)),
+        cards: repair(SPEC.cards, clone(obj.cards), defaults("cards", now))
+      };
+      if (opts && opts.combine) {
+        parts.course = mergeCourse(get("course"), parts.course, now);
+        parts.cards = mergeCards(get("cards"), parts.cards, now);
+        parts.settings = clone(get("settings"));
+      }
       cache = {};
-      put("settings", clone(obj.settings));
+      put("settings", parts.settings);
       ["course", "cards"].forEach(function (n) {           // keep the file's own "updated" times
-        var v = clone(obj[n]), text = JSON.stringify(v), k = C.KEYS[n];
+        var v = parts[n], text = JSON.stringify(v), k = C.KEYS[n];
         cache[n] = v; mem[k] = text;
         if (store.persistent) { try { storage.setItem(k, text); } catch (e) { store.problem = "quota"; } }
         emit(n);
       });
       store.corrupt = {};
       if (store.problem === "corrupt") store.problem = null;
-      return { ok: true, errors: [] };
+      return { ok: true, errors: [], skipped: chk.fixable.length };
     };
     store.reset = function () {
       NAMES.forEach(function (n) { put(n, defaults(n)); });
@@ -1612,7 +1711,8 @@
     // 5.9, 6.3 progress (pure functions on the stored objects)
     progress: { defaults: defaults, finishLesson: finishLesson, finishReview: finishReview, finishTest: finishTest,
                 finishPractice: finishPractice, answered: answered, mistakesDue: mistakesDue, markRead: markRead,
-                addXp: addXp, creditDay: creditDay, streak: streakView, goal: goalView, validate: validateProgress, repair: repair, SPEC: SPEC,
+                addXp: addXp, creditDay: creditDay, streak: streakView, goal: goalView, validate: validateProgress, check: progressCheck, repair: repair, SPEC: SPEC, NEWER: NEWER,
+                mergeCourse: mergeCourse, mergeCards: mergeCards,
                 achievements: achievements },
     createStore: createStore,
     // 6.6 scheduler

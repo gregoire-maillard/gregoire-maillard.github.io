@@ -890,8 +890,10 @@ test("progress files: the PROJECT.md example passes; mistakes in it are reported
   const bad = JSON.parse(JSON.stringify(ex));
   bad.app = "elsewhere"; bad.course.lessons["a1-u01-l01"].best = 2; bad.cards.cards["fc-0001:fr-en"] = bad.cards.cards["fc-0001:tr-en"];
   bad.settings.extra = true; bad.cards.cards["fc-0002:tr-en"].ease = 1.0;
-  const errs = TRK.progress.validate(bad).join("\n");
-  for (const w of ["app", "best", "fc-0001:fr-en", "extra: unknown field", "ease"]) assert.ok(errs.includes(w), `no error mentions ${w}:\n${errs}`);
+  bad.app = TRK.C.APP;   // the format checks below need the right app (a wrong one is reported on its own)
+  const errs = TRK.progress.validate(bad, { strict: true }).join("\n");
+  assert.ok(TRK.progress.validate({ ...bad, app: "elsewhere" }).join("\n").includes("app"));
+  for (const w of ["best", "fc-0001:fr-en", "extra: unknown field", "ease"]) assert.ok(errs.includes(w), `no error mentions ${w}:\n${errs}`);
 });
 test("export → validate.mjs --progress passes; import replaces everything; a bad file is refused", () => {
   const a = TRK.createStore(fakeStorage());
@@ -914,6 +916,85 @@ test("export → validate.mjs --progress passes; import replaces everything; a b
   assert.equal(b.course().updated, file.course.updated, "the file's own times are kept");
   assert.equal(a.course().streak.current, 1, "ten cards and a lesson on the same day: one streak day");
 });
+// ─────────────────────────── COMPAT-1: website ↔ app, old ↔ new ───────────────────────────
+// Every progress file a released version wrote is kept in scripts/turkish/fixtures/ and must import here.
+const FIX = path.join(ROOT, "scripts/turkish/fixtures");
+const fixtures = () => fs.readdirSync(FIX).filter(f => /^progress-.*\.json$/.test(f)).map(f => [f, JSON.parse(fs.readFileSync(path.join(FIX, f), "utf8"))]);
+test("COMPAT-1: the files of every released version (app 1.0.1, website) import, and export cleanly again", () => {
+  const list = fixtures();
+  assert.ok(list.length >= 2, "fixtures missing");
+  for (const [name, file] of list) {
+    const chk = TRK.progress.check(file);
+    assert.deepEqual([chk.fatal, chk.fixable], [[], []], name);
+    const s = TRK.createStore(fakeStorage());
+    const r = s.importData(file);
+    assert.deepEqual([r.ok, r.skipped], [true, 0], name);
+    assert.deepEqual([Object.keys(s.course().lessons).length, s.course().xp.total, Object.keys(s.cards().cards).length],
+      [Object.keys(file.course.lessons).length, file.course.xp.total, Object.keys(file.cards.cards).length], name);
+    assert.deepEqual(TRK.progress.validate(s.exportData(NOW), { strict: true }), [], name + ": export after import");
+  }
+});
+test("COMPAT-1: fields from a newer version are kept, not refused (import, storage, export, merge)", () => {
+  const a = TRK.createStore(fakeStorage());
+  a.finishLesson("a1-u01-l01", { correct: 12, counted: 12 }, NOW);
+  const file = JSON.parse(JSON.stringify(a.exportData(NOW)));
+  file.future = 1; file.course.future = { x: 1 }; file.course.lessons["a1-u01-l01"].hearts = 3;
+  file.cards.days["2026-11-14"] = { "new": 2, reviews: 3, again: 0, combo: 7 }; file.settings.theme = "dark";
+  assert.deepEqual(TRK.progress.check(file), { fatal: [], fixable: [] });
+  const st = fakeStorage(), b = TRK.createStore(st);
+  assert.deepEqual(b.importData(file), { ok: true, errors: [], skipped: 0 });
+  const c = TRK.createStore(st);                                     // read back from storage, as on the next visit
+  assert.deepEqual([c.course().future, c.course().lessons["a1-u01-l01"].hearts, c.cards().days["2026-11-14"].combo, c.settings().theme], [{ x: 1 }, 3, 7, "dark"]);
+  c.finishLesson("a1-u01-l02", { correct: 10, counted: 12 }, NOW + 1000);
+  const out = c.exportData(NOW + 2000);
+  assert.deepEqual([out.course.lessons["a1-u01-l01"].hearts, out.cards.days["2026-11-14"].combo], [3, 7], "kept through a save and an export");
+  const m = TRK.progress.mergeCourse(TRK.progress.defaults("course", NOW), file.course, NOW);
+  assert.deepEqual([m.future, m.lessons["a1-u01-l01"].hearts], [{ x: 1 }, 3]);
+  const mm = TRK.progress.mergeCourse(file.course, a.course(), NOW);
+  assert.equal(mm.lessons["a1-u01-l01"].hearts, 3, "an entry on both sides keeps the newer side's fields");
+});
+test("COMPAT-1: a newer format is refused with a clear message; bad entries are skipped, the rest imported", () => {
+  const [, file] = fixtures().find(([n]) => /web/.test(n));
+  for (const f of [{ ...file, schema: 2 }, { ...file, cards: { ...file.cards, schema: 3 } }]) {
+    assert.deepEqual(TRK.progress.check(f).fatal, [TRK.progress.NEWER]);
+    assert.deepEqual(TRK.createStore(fakeStorage()).importData(f), { ok: false, errors: [TRK.progress.NEWER], skipped: 0 });
+  }
+  assert.ok(TRK.progress.check({ app: "daily-turkmen", schema: 1 }).fatal[0].includes("Turkmen"));
+  assert.deepEqual(TRK.progress.check([]).fatal, ["This isn't a progress file."]);
+  assert.ok(TRK.progress.check({ ...file, course: undefined }).fatal.includes("course: missing"));
+  const bad = JSON.parse(JSON.stringify(file)), keys = Object.keys(bad.cards.cards);
+  bad.cards.cards[keys[0]].ease = 0.2; bad.course.lessons["a1-u01-l01"].best = 7; bad.settings.dailyGoal = 33; bad.exported = "yesterday";
+  const chk = TRK.progress.check(bad);
+  assert.deepEqual([chk.fatal.length, chk.fixable.length], [0, 4]);
+  const s = TRK.createStore(fakeStorage()), r = s.importData(bad);
+  assert.deepEqual([r.ok, r.skipped], [true, 4]);
+  assert.equal(Object.keys(s.cards().cards).length, keys.length - 1, "only the bad card is left out");
+  assert.equal(Object.keys(s.course().lessons).length, Object.keys(file.course.lessons).length - 1);
+  assert.equal(s.settings().dailyGoal, TRK.C.SETTINGS.dailyGoal, "a bad setting falls back");
+  assert.deepEqual(TRK.progress.validate(s.exportData(NOW), { strict: true }), []);
+});
+test("COMPAT-1: Combine keeps both devices' progress and this device's settings", () => {
+  const [, file] = fixtures().find(([n]) => /web/.test(n));
+  const s = TRK.createStore(fakeStorage());
+  s.setSettings({ dailyGoal: 50 });
+  s.finishLesson("a1-u02-l01", { correct: 12, counted: 12 }, NOW);
+  s.finishLesson("a1-u01-l01", { correct: 12, counted: 12 }, NOW);        // also in the file, with a lower score
+  const mine = s.course().xp.total;
+  const r = s.importData(file, { combine: true });
+  assert.deepEqual([r.ok, r.skipped], [true, 0]);
+  const c = s.course();
+  assert.ok(c.lessons["a1-u02-l01"] && c.lessons["a1-u01-l04"], "lessons from both sides");
+  assert.equal(c.lessons["a1-u01-l01"].best, 1, "the better score");
+  assert.equal(c.xp.total, mine + file.course.xp.total, "XP earned on different days adds up");
+  assert.equal(Object.keys(s.cards().cards).length, Object.keys(file.cards.cards).length);
+  assert.equal(s.settings().dailyGoal, 50);
+  assert.deepEqual(TRK.progress.validate(s.exportData(NOW), { strict: true }), []);
+  const t = TRK.createStore(fakeStorage());
+  t.finishLesson("a1-u02-l01", { correct: 12, counted: 12 }, NOW);
+  t.importData(file);
+  assert.equal(t.course().lessons["a1-u02-l01"], undefined, "Replace keeps only the file");
+});
+
 test("store.reset: back to defaults", () => {
   const s = TRK.createStore(fakeStorage());
   s.finishPractice({ correct: 4 }, NOW);

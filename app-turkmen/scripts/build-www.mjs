@@ -167,6 +167,7 @@ for (const page of PAGES) {
     html = html.replace(NAV, '<li class="pf-nav-sep pf-acct-nav" aria-hidden="true"></li>$1<li class="pf-acct-nav"><button type="button" data-go="pf-side">');
   }
   if (COURSE_PAGES.includes(page)) html = html.split("in this browser").join("on this iPhone");   // not the privacy policy, which speaks of both
+  if (COURSE_PAGES.includes(page)) html = html.split("This browser has").join("This iPhone has");   // the import box (COMPAT-1)
   if (COURSE_PAGES.includes(page)) {
     if (!ACCOUNT.test(html)) fail(page + ": turkmen-account.js script tag not found, update ACCOUNT in build-www.mjs");
     html = html.replace(ACCOUNT, "$1\n    " + tags);

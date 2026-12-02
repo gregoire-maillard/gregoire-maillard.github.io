@@ -170,7 +170,12 @@ const banned = [];
     const p = join(d, e.name);
     if (e.isDirectory()) { scan(p); continue; }
     if (!/\.(html|js|json|css)$/.test(e.name)) continue;
-    const s = readFileSync(p, "utf8"), rel = p.slice(OUT.length + 1);
+    let s = readFileSync(p, "utf8"), rel = p.slice(OUT.length + 1);
+    // The sign-in hand-off between the two courses (HANDOFF-1) names Daily Turkmen's host, not a link: it only acts on a
+    // click on the website's header link to the other course, which the app doesn't have (SISTER above). Its two lines
+    // are set aside, word for word, so that any other mention of Daily Turkmen in that file still stops the build.
+    if (rel === "assets/js/turkish-account.js") s = s.replace("  // dailyturkish.app and dailyturkmen.app use the same accounts,", "")
+      .replace('  var SISTER_HOSTS = ["dailyturkish.app", "dailyturkmen.app", "gregoiremaillard.com", "www.gregoiremaillard.com"];', "");
     if (/turkishculture/.test(s.replace(/culture: "\/turkishculture\.html"/, ""))) banned.push(rel + ": turkishculture");
     if (/PAGES\.culture|PAGES\[["']culture["']\]/.test(s)) banned.push(rel + ": PAGES.culture");
     // The privacy policy may name Daily Turkmen (the shared profile; it opens in Safari): only the course stays clear of it.
