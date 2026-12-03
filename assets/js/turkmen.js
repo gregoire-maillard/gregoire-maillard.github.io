@@ -314,7 +314,9 @@
       out = next;
       if (out.length > C.EXPAND_MAX) return { error: "more than " + C.EXPAND_MAX + " expansions" };
     }
-    return { list: out.map(function (s) { return s.replace(/\s+/g, " ").replace(/\s+([.,!?;:…])/g, "$1").trim(); }) };
+    // a run of spaces keeps French typography's narrow no-break or no-break space (« téléphone (sur toi) ? » → « téléphone ? »),
+    // so an expansion shown to a learner keeps it (FR-QA-1)
+    return { list: out.map(function (s) { return s.replace(/\s+/g, function (m) { return m.indexOf("\u202f") >= 0 ? "\u202f" : m.indexOf("\u00a0") >= 0 ? "\u00a0" : " "; }).replace(/ +([.,!?;:…])/g, "$1").trim(); }) };
   }
 
   var CONTRACTION_LIST = [
@@ -376,8 +378,12 @@
   // hyphen is put back (es-tu → tu es, a-t-il → il a, allez-vous → vous allez), so the three ways of asking are one answer.
   var FR_SUBJECTS = "je|tu|il|elle|on|nous|vous|ils|elles";
   var FR_INVERTED = new RegExp("(^|[\\s(¿¡])([a-zà-öø-ÿœæ']+)-(?:t-)?(" + FR_SUBJECTS + ")(?=$|[\\s.,;:!?…)])", "g");
+  // est-ce que after a question word goes too (FR-QA-1): où est-ce que tu vas → où tu vas, d'où est-ce que vous venez →
+  // d'où vous venez, quel temps est-ce qu'il fait → quel temps il fait, qu'est-ce que tu manges → que tu manges (= que manges-tu)
+  var FR_WH_ESTCE = /(^|[\s(¿¡,;:—–])((?:d'|jusqu')?(?:où|quand|comment|pourquoi|combien|qui|quoi|que|qu'|quel|quelle|quels|quelles|lequel|laquelle|lesquels|lesquelles)(?:\s+[^\s.,;:!?…]*[^\s.,;:!?…']){0,2}?)(?:\s+|(?<='))est[- ]ce qu(?:e(?=\s)|')\s*/g;
   function frQuestion(s) {
     s = s.replace(/^[\s(¿¡]*est[- ]ce qu(?:e(?=\s)|')\s*/, "");
+    s = s.replace(FR_WH_ESTCE, "$1$2 ");
     return s.replace(FR_INVERTED, "$1$3 $2");
   }
   // Ligatures, î and û (the 1990 spellings: connaitre, aout), the Turkmen letters French doesn't write (Aýna = Ayna; ç
@@ -387,6 +393,7 @@
   function frWords(s) {
     s = s.replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/î/g, "i").replace(/û/g, "u");
     s = s.replace(/ä/g, "a").replace(/ž/g, "z").replace(/ň/g, "n").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/ý/g, "y");
+    s = s.replace(/(^|\s)t'?\s*(es|as|étais|avais)(?=\s|$)/g, "$1tu $2");   // spoken t'es, t'as for tu es, tu as (FR-QA-1)
     s = s.replace(/(^|\s)(jusqu|lorsqu|puisqu|qu|[ldjmnstc])'\s*/g, function (m, a, w) { return a + FR_ELIDED[w] + " "; });
     s = s.replace(/(^|\s)(qu|[ldjmnstc])(?=\s|$)/g, function (m, a, w) { return a + FR_ELIDED[w]; });
     s = s.replace(/(^|\s)se (ils?)(?=\s|$)/g, "$1si $2");

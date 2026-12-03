@@ -140,7 +140,7 @@ the record, or reuse it for 1.1.
 The first version of Daily Turkish: 226 lessons from A1 to C2, a grammar guide and a culture interlude for every unit, 1,000 flashcards with spaced repetition, conversations to practice, a daily reminder and an optional synced profile.
 ```
 
-**What's New in 1.1** (COMPAT-1, 509/4,000): the first update, with CHARS-1, XP-CARDS and COMPAT-1.
+**What's New in 1.2** (COMPAT-1, 509/4,000): the update after 1.1, with CHARS-1, XP-CARDS and COMPAT-1.
 
 ```text
 New characters: Martı, the Bosphorus seagull, is the A1 character, and two can now be earned: Simitçi for a 30-day streak and Şahmeran for knowing 500 words well (new achievement: Elephant memory).

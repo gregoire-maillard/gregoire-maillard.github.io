@@ -1225,6 +1225,23 @@ test("French checker: a rejected answer is wrong with its feedback, also without
   assert.equal(frCheck("Il bot", ["Il boit."], rej).verdict, "wrong", "a typo in a word under five letters");
   assert.equal(frCheck("Il mang", ["Il mange."], rej).note, "typo", "a typo in a word of five");
 });
+test("French checker: est-ce que after a question word, spoken t’es and t’as, a reject for a pronoun the article rule would drop (FR-QA-1)", () => {
+  const cases = [
+    ["Où est-ce que tu es ?", "Où es-tu ?", "correct"], ["D’où est-ce que vous venez ?", "D’où venez-vous ?", "correct"],
+    ["Quel temps est-ce qu’il fait ?", "Quel temps fait-il ?", "correct"], ["Qu’est-ce que tu manges ?", "Que manges-tu ?", "correct"],
+    ["Chez qui est-ce qu’on va ?", "Chez qui on va ?", "correct"], ["Pourquoi est ce que tu pleures", "Pourquoi pleures-tu ?", "correct"],
+    ["T’es où ?", "Tu es où ?", "correct"], ["t as un stylo", "Tu as un stylo ?", "correct"],
+    ["Qu’est-ce que tu bois ?", "Qu’est-ce que vous buvez ?", "wrong"], ["Je t’aime", "Je t’aime.", "correct"],
+  ];
+  for (const [typed, acc, verdict] of cases) assert.equal(frCheck(typed, [acc]).verdict, verdict, `“${typed}” for “${acc}”`);
+  assert.equal(TKM.norm("Il m’a dit que c’est ce qu’il veut.", "fr"), "il me a dit que ce est ce que il veut", "c’est ce que is not a question");
+  assert.equal(TKM.norm("Qu’est-ce qui s’est passé ?", "fr"), TKM.norm("Qu’est-ce qui s’est passé ?", "fr"), "est-ce qui stays");
+  const rej = [{ answer: "Aýna invite.", why: "Il manque les." }];
+  eqJ([frCheck("Ayna invite", ["Aýna les invite."], rej).verdict, frCheck("Ayna invite", ["Aýna les invite."], rej).why], ["wrong", rej[0].why]);
+  assert.equal(frCheck("Aýna invite.", ["Aýna les invite."]).verdict, "correct", "without the reject, the article rule takes it");
+  eqJ(TKM.expand("Tu as un téléphone (sur toi)\u202f?").list, ["Tu as un téléphone\u202f?", "Tu as un téléphone sur toi\u202f?"], "an expansion keeps the narrow no-break space");
+  eqJ(TKM.expand("Did you (really) go?").list, ["Did you go?", "Did you really go?"]);
+});
 test("answerSpec: the learner's language is the edition's (en, or fr on a French page), Turkmen answers are Turkmen", () => {
   const ex = { id: "a1-u01-l01-e01", type: "translate", from: "tk", prompt: "Salam!", accept: ["Bonjour !"] };
   assert.equal(TKM.answerSpec(ex).lang, "en");
@@ -1235,7 +1252,7 @@ test("answerSpec: the learner's language is the edition's (en, or fr on a French
 });
 test("parity with validate.mjs: the French normalization, folds and article rule", () => {
   const V = validatorText();
-  const strings = new Set(["Est-ce qu’il est là ?", "A-t-il un livre ?", "L'école, l école, jusqu’à", "cœur, sœur, Œil", "Aýna, Ňurly, çay",
+  const strings = new Set(["Est-ce qu’il est là ?", "Où est-ce que tu vas ?", "Qu’est-ce que c’est ?", "Il dit que c’est ce qu’il veut.", "T’es où ? T’as faim ?", "A-t-il un livre ?", "L'école, l école, jusqu’à", "cœur, sœur, Œil", "Aýna, Ňurly, çay",
     "au marché, aux enfants", "S’il vient, s'ils viennent", "Prends-le !", "Je ne la vois pas", "« Bonjour » — dit‑il…", "Vingt-et-un"]);
   const walk = v => { if (typeof v === "string") strings.add(v); else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === "object") Object.values(v).forEach(walk); };
   [LESSONS.slice(0, 20), FR_LESSONS, Object.values(FR_STRINGS)].forEach(walk);

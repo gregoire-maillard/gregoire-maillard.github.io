@@ -253,7 +253,8 @@ function expand(entry) {
     out = next;
     if (out.length > 200) return { error: "more than 200 expansions" };
   }
-  return { list: out.map(s => s.replace(/\s+/g, " ").replace(/\s+([.,!?;:…])/g, "$1").trim()) };
+  // a run of spaces keeps French typography's narrow no-break or no-break space (FR-QA-1)
+  return { list: out.map(s => s.replace(/\s+/g, m => m.indexOf("\u202f") >= 0 ? "\u202f" : m.indexOf("\u00a0") >= 0 ? "\u00a0" : " ").replace(/ +([.,!?;:…])/g, "$1").trim()) };
 }
 
 const CONTRACTION_LIST = [
@@ -312,8 +313,12 @@ const TYPO_MIN = 5;   // C.TYPO_MIN of turkmen.js: a typo is forgiven in a word 
 // hyphen is put back (es-tu → tu es, a-t-il → il a, allez-vous → vous allez), so the three ways of asking are one answer.
 var FR_SUBJECTS = "je|tu|il|elle|on|nous|vous|ils|elles";
 var FR_INVERTED = new RegExp("(^|[\\s(¿¡])([a-zà-öø-ÿœæ']+)-(?:t-)?(" + FR_SUBJECTS + ")(?=$|[\\s.,;:!?…)])", "g");
+// est-ce que after a question word goes too (FR-QA-1): où est-ce que tu vas → où tu vas, d'où est-ce que vous venez →
+// d'où vous venez, quel temps est-ce qu'il fait → quel temps il fait, qu'est-ce que tu manges → que tu manges (= que manges-tu)
+var FR_WH_ESTCE = /(^|[\s(¿¡,;:—–])((?:d'|jusqu')?(?:où|quand|comment|pourquoi|combien|qui|quoi|que|qu'|quel|quelle|quels|quelles|lequel|laquelle|lesquels|lesquelles)(?:\s+[^\s.,;:!?…]*[^\s.,;:!?…']){0,2}?)(?:\s+|(?<='))est[- ]ce qu(?:e(?=\s)|')\s*/g;
 function frQuestion(s) {
   s = s.replace(/^[\s(¿¡]*est[- ]ce qu(?:e(?=\s)|')\s*/, "");
+  s = s.replace(FR_WH_ESTCE, "$1$2 ");
   return s.replace(FR_INVERTED, "$1$3 $2");
 }
 // Ligatures, î and û (the 1990 spellings: connaitre, aout), the Turkmen letters French doesn't write (Aýna = Ayna; ç
@@ -323,6 +328,7 @@ var FR_ELIDED = { l: "le", d: "de", j: "je", m: "me", n: "ne", s: "se", t: "te",
 function frWords(s) {
   s = s.replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/î/g, "i").replace(/û/g, "u");
   s = s.replace(/ä/g, "a").replace(/ž/g, "z").replace(/ň/g, "n").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/ý/g, "y");
+  s = s.replace(/(^|\s)t'?\s*(es|as|étais|avais)(?=\s|$)/g, "$1tu $2");   // spoken t'es, t'as for tu es, tu as (FR-QA-1)
   s = s.replace(/(^|\s)(jusqu|lorsqu|puisqu|qu|[ldjmnstc])'\s*/g, function (m, a, w) { return a + FR_ELIDED[w] + " "; });
   s = s.replace(/(^|\s)(qu|[ldjmnstc])(?=\s|$)/g, function (m, a, w) { return a + FR_ELIDED[w]; });
   s = s.replace(/(^|\s)se (ils?)(?=\s|$)/g, "$1si $2");
@@ -1319,6 +1325,8 @@ function frMasked(s, f) {
 const OE_END = "(?:ur|il|uvre|ud|uf|ux|u)s?(?![\\p{L}])";
 const OE_WORDS = new RegExp(`(?<![\\p{L}])((?:c|s|n|b|v|m|ch|man)?oe${OE_END})`, "iu");
 const OE_FIX = new RegExp(`(?<![\\p{L}])((?:[CcSsNnBbVvMm]|[Cc]h|[Mm]an)?)[Oo]e(?=${OE_END})`, "gu");
+// a number and its unit, or the noun of a count French keeps on one line (8 h 30, 20 manats, 84 jours, 25 km), FR-QA-1
+const FR_UNIT_SP = /(?<=\d) (?=(?:h|km²?|m²|kg|°C|manats?|teňňe|ans|jours|heures|minutes|mois|semaines|mètres|kilomètres|siècles)(?![\p{L}\d]))/gu;
 function frFix(s) {
   return frMasked(s, t => t.replace(/'/g, "’").replace(/\.\.\./g, "…")
     .replace(/(?<=\S)[ \u00a0\u202f]?([;!?])/g, NNBSP + "$1")
@@ -1327,6 +1335,7 @@ function frFix(s) {
     .replace(/«[ \u00a0\u202f]*/g, "«" + NNBSP).replace(/[ \u00a0\u202f]*»/g, NNBSP + "»")
     .replace(/[ \u00a0]%/g, NNBSP + "%")
     .replace(/(?<=\d)[ \u00a0](?=\d{3}(?!\d))/g, NNBSP)
+    .replace(FR_UNIT_SP, NBSP).replace(/(?<=\d\u00a0h) (?=\d\d(?!\d))/g, NBSP)
     .replace(OE_FIX, (m, a) => (a || "") + (m.endsWith("Oe") ? "Œ" : "œ")));
 }
 function frTypo(s, where) {
@@ -1341,11 +1350,14 @@ function frTypo(s, where) {
   else if (/[ \u202f]:(?=\s|$)/.test(plain)) warn(where, "an ordinary space before a colon: use a no-break space (U+00A0)");
   if (/«(?!\u202f)|(?<!\u202f)»/.test(plain)) warn(where, "« » take a narrow no-break space (U+202F) inside");
   if (/\d[ ,\u00a0]\d{3}(?!\d)/.test(plain)) warn(where, "thousands: French writes 1 000 with a narrow no-break space (U+202F)");
+  if (new RegExp(FR_UNIT_SP.source, "u").test(plain)) warn(where, "a number and its unit: French keeps them together with a no-break space (8 h 30, 20 manats, 25 km); --fix puts it");
   const m = plain.match(OE_WORDS);
   if (m) warn(where, `“${m[1]}”: French writes œ (cœur, sœur, œil, œuvre, nœud, bœuf)`);
 }
+// « Turquie », the country, is named as the English names Türkiye; « (en turc) » at the end of a source note says what
+// language the source is in (12.3): neither compares the languages (FR-QA-1)
 function noTurc(t, where) {
-  if (/(?<![\p{L}])(?:turcs?|turques?|Turquie)(?![\p{L}])/iu.test(t)) warn(where, "mentions « turc »: the course never compares Turkmen with Turkish (TM-PROJECT.md 1); check that it is needed");
+  if (/(?<![\p{L}])(?:turcs?|turques?)(?![\p{L}])/iu.test(String(t).replace(/\(en turc\)\s*$/, ""))) warn(where, "mentions « turc »: the course never compares Turkmen with Turkish (TM-PROJECT.md 1); check that it is needed");
 }
 function checkFrText(s, where) { sentenceCase(s, where); bareId(s, where); noTurc(s, where); }
 // 10.3: a French field equal to its English counterpart, or with English words outside *…* and code
@@ -1496,8 +1508,10 @@ function checkAcceptFr(list, where, rejects) {
   });
   (rejects || []).forEach((r, k) => {
     const w = `${where}.reject[${k}]`, n = norm(r.answer, "fr"), hit = all.find(x => frSame(x.n, n));
-    if (hit) err(w, `rejected answer “${r.answer}” is also accepted (accept[${hit.k}])`);
-    else if (all.some(x => frSame(frAccents(x.n), frAccents(n)) || frSame(frNoNe(x.n), frNoNe(n))))
+    // a reject read before the article rule (step 3) may catch what that rule would forgive, a pronoun left out (« Aýna invite. »
+    // for « Aýna les invite. », FR-QA-1); only one equal to an accepted answer as it is would never fire
+    if (hit && hit.n === n) err(w, `rejected answer “${r.answer}” is also accepted (accept[${hit.k}])`);
+    else if (!hit && all.some(x => frSame(frAccents(x.n), frAccents(n)) || frSame(frNoNe(x.n), frNoNe(n))))
       warn(w, `rejected answer “${r.answer}” differs from an accepted one only by accents or a missing ne, which the checker calls almost before it reads the rejects`);
   });
 }
@@ -1552,7 +1566,7 @@ function parityExercise(e, f, p, W) {
       if (norm(f.text, "fr") !== norm(f.answer.join(" "), "fr")) err(`${w}.answer`, `tiles “${f.answer.join(" ")}” do not spell the text “${f.text}”`);
       const answerTiles = new Set(f.answer.map(t => norm(t, "fr")));
       for (const d of f.distractors) if (answerTiles.has(norm(d, "fr"))) err(`${w}.distractors`, `distractor “${d}” is also an answer tile`);
-      const pool = [...f.answer, ...f.distractors].map(t => norm(t, "fr"));
+      const pool = [...f.answer, ...f.distractors].flatMap(t => norm(t, "fr").split(" "));   // « au » is à + le (FR-QA-1)
       (f.accept || []).forEach((a, i) => {
         const left = [...pool];
         for (const tok of norm(a, "fr").split(" ")) { const j = left.indexOf(tok); if (j < 0) { err(`${w}.accept[${i}]`, `“${a}” uses “${tok}”, which is not a tile`); break; } left.splice(j, 1); }
