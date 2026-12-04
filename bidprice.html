@@ -13,7 +13,7 @@
 </script>
     <meta charset="utf-8">
     <title>Network bid prices</title>
-    <meta name="description" content="A network revenue management demo: leg bid prices from a linear program, and a booking simulation comparing leg-based EMSR-b control with origin-destination bid-price control.">
+    <meta name="description" content="A network revenue management demo on a small Paris hub: leg bid prices from a linear program, what one more local or connecting passenger is worth to the network, and a booking simulation comparing leg-based EMSR-b control with origin-destination bid-price control.">
 
     <link rel="stylesheet" href="stylesheets/styles.css">
     <meta name="viewport" content="width=device-width">
@@ -23,7 +23,7 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Grégoire Maillard">
     <meta property="og:title" content="Network bid prices · Airline Economics">
-    <meta property="og:description" content="A network revenue management demo: leg bid prices from a linear program, and a booking simulation comparing leg-based EMSR-b control with origin-destination bid-price control.">
+    <meta property="og:description" content="A network revenue management demo on a small Paris hub: leg bid prices from a linear program, what one more local or connecting passenger is worth to the network, and a booking simulation comparing leg-based EMSR-b control with origin-destination bid-price control.">
     <meta property="og:url" content="https://gregoiremaillard.com/bidprice.html">
     <meta property="og:image" content="https://gregoiremaillard.com/assets/img/og/bidprice.jpg">
     <meta property="og:image:width" content="1200">
@@ -219,6 +219,24 @@
       .method p, .method li { margin: 0 0 8px; }
       .method ul { padding-left: 18px; margin: 0 0 8px; }
 
+      /* ── Marginal passenger (section 2) ── */
+      .mp-ctl { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 0 0 2px; }
+      .mp-ctl .views button { padding: 5px 13px; font-size: 13px; }
+      .dec h5 .tag { font-weight: 400; }
+      .dec .sub { margin: 9px 0 3px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+      .dec .ln.note { color: var(--muted); font-size: 11.5px; line-height: 1.4; margin-top: 6px; }
+      .dec b.neg { color: #b4441a; }
+      .dec b.pos { color: #2e7a4d; }
+      .work p { margin: 0 0 6px; }
+      .work p:last-child { margin-bottom: 0; }
+      .tag.solo { margin-left: 0; }
+      .tag.win-l { background: #4a4a4a; color: #fff; }
+      .tag.win-c { background: #deded8; color: #222; }
+      .tag.win-t { background: #fff; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+      table#mp-table tbody tr { cursor: pointer; }
+      table#mp-table tbody tr.cur td { background: #f4f9f6; }
+      table#mp-table tbody tr.grp-start td { border-top: 1px solid var(--line); }
+
       @media (max-width: 980px) {
         .two, .step-grid { grid-template-columns: minmax(0, 1fr); }
       }
@@ -293,7 +311,7 @@
         <div class="crumbs"><a href="/airlinetools.html">Airline Economics</a> · Revenue management</div>
         <h1>Network bid prices</h1>
         <p class="lede">Why airlines stopped controlling seats one flight at a time, and started pricing a seat by the whole journey it is part of.</p>
-        <p>At a hub, a long-haul seat can go to a local passenger or a connecting one, and leg-based control can't tell them apart. Origin-destination control gives each flight a <b>bid price</b> and takes a booking only if its fare covers them all. A small Montréal hub shows three kinds of control at work. Companion to <a href="/rm101.html#ch06">RM 101, chapter 06</a>.</p>
+        <p>At a hub, a long-haul seat can go to a local passenger or a connecting one, and leg-based control can't tell them apart. Origin-destination control gives each flight a <b>bid price</b> and takes a booking only if its fare covers them all. A small Paris hub, with one feeder flight from Nice and two long-haul flights to Tokyo and Singapore, shows what one more passenger costs the network, and three kinds of control at work. Companion to <a href="/rm101.html#ch06">RM 101, chapter 06</a>.</p>
       </div>
 
       <div class="switch">
@@ -308,7 +326,7 @@
         <!-- ═══════════════════════════ THE LP ═══════════════════════════ -->
         <section class="sec" aria-labelledby="h-lp">
           <h3 id="h-lp">1. The network and its bid prices</h3>
-          <p class="lead">The airline sells eight itineraries on four flights, each in three fare classes. The linear program decides how many passengers of each kind it would take if demand turned up exactly as forecast, and its shadow prices on the four seat limits are the bid prices. Edit any white cell and everything below updates.</p>
+          <p class="lead">The airline sells five itineraries on three flights, each in three fare classes. The linear program decides how many passengers of each kind it would take if demand turned up exactly as forecast, and its shadow prices on the three seat limits are the bid prices. Edit any white cell and everything below updates.</p>
 
           <div class="two">
             <div class="block">
@@ -323,7 +341,7 @@
           </div>
 
           <div class="block">
-            <div class="block-head"><h4>LP inputs: fares and demand forecast</h4><span>Fare in CA$, one way · demand in passengers per departure</span></div>
+            <div class="block-head"><h4>LP inputs: fares and demand forecast</h4><span>Fare in €, one way · demand in passengers per departure</span></div>
             <div class="tbl-wrap"><table class="res inp" id="inp-table"></table></div>
             <p class="warn" id="inp-warn"></p>
           </div>
@@ -340,9 +358,27 @@
           </div>
         </section>
 
+        <!-- ═══════════════════════════ MARGINAL PASSENGER ═══════════════════════════ -->
+        <section class="sec" aria-labelledby="h-mp">
+          <h3 id="h-mp">2. One more passenger: local or connecting?</h3>
+          <p class="lead">A bid price is what one more passenger on a flight costs the rest of the network: the revenue of whoever would otherwise have had the seat. A local passenger takes one seat and pays for one bid price. A connecting passenger pays one fare but takes a seat on two flights, so it has to cover two. Pick a destination and a class: each card adds one passenger, on top of the forecast, to one of the three itineraries that compete for those seats. It is priced with the bid prices, then checked by re-solving the LP with one seat fewer on every flight it uses, which shows who loses their seat.</p>
+          <div class="mp-ctl">
+            <div class="views" id="mp-dest" role="group" aria-label="Destination"></div>
+            <div class="views" id="mp-cls" role="group" aria-label="Fare class"></div>
+          </div>
+          <div class="decisions" id="mp-cards"></div>
+          <div class="work" id="mp-work"></div>
+
+          <div class="block" style="margin-top:24px">
+            <div class="block-head"><h4>Every connecting product, seat by seat</h4><span>Which passenger the network would rather carry</span></div>
+            <p class="lead">What a connecting passenger brings for one seat once the bid price of its other flight is paid, against the fare of a local passenger in the same class on that flight. Click a row to open it in the cards above.</p>
+            <div class="tbl-wrap"><table class="res" id="mp-table"></table></div>
+          </div>
+        </section>
+
         <!-- ═══════════════════════════ SIMULATION ═══════════════════════════ -->
         <section class="sec" aria-labelledby="h-sim">
-          <h3 id="h-sim">2. One booking stream, three controls</h3>
+          <h3 id="h-sim">3. One booking stream, three controls</h3>
           <p class="lead">Requests arrive one at a time, mostly discount fares early and flexible fares late, with some randomness. The same stream goes through <span class="sw" style="background:var(--p-none)"></span><b>no control</b> (sell while seats remain), <span class="sw" style="background:var(--p-leg)"></span><b>leg-based control</b> (EMSR-b booking limits on each flight, a connecting booking needs its class open on both) and <span class="sw" style="background:var(--p-od)"></span><b>O&amp;D bid-price control</b> (accept if the fare covers the sum of bid prices). Both controls re-optimise on the seats left and the demand still to come.</p>
 
           <div class="ctl-row">
@@ -388,7 +424,7 @@
           </div>
 
           <div class="block">
-            <div class="block-head"><h4>Bid prices as seats sell</h4><span>O&amp;D control, CA$ per seat</span></div>
+            <div class="block-head"><h4>Bid prices as seats sell</h4><span>O&amp;D control, € per seat</span></div>
             <div class="chart" id="ch-bp"></div>
           </div>
 
@@ -411,7 +447,7 @@
 
         <!-- ═══════════════════════════ MONTE CARLO ═══════════════════════════ -->
         <section class="sec" aria-labelledby="h-mc">
-          <h3 id="h-mc">3. Is it luck? 100 booking streams</h3>
+          <h3 id="h-mc">4. Is it luck? 100 booking streams</h3>
           <p class="lead">One stream can flatter either control. The same comparison on 100 streams drawn from the same forecast shows how often, and by how much, O&amp;D control beats leg-based control.</p>
           <div class="two">
             <div class="block">
@@ -430,13 +466,18 @@
       <div class="method">
         <h3>How it works</h3>
         <h4>Background</h4>
-        <p>At a hub, one seat on a long-haul flight can go to a local passenger or to a passenger connecting from a smaller city, who also needs a seat on the feeder flight. Leg-based revenue management decides flight by flight and fare class by fare class, so it can't tell the two apart. Origin-destination (O&amp;D) control gives every flight a <b>bid price</b>, the value of its last seat across the whole network, and accepts a booking only if the fare covers the bid prices of every flight it uses. On this page, a linear program works out those bid prices for a small hub at Montréal, then one stream of booking requests is run through three kinds of control.</p>
+        <p>At a hub, one seat on a long-haul flight can go to a local passenger or to a passenger connecting from a smaller city, who also needs a seat on the feeder flight. Leg-based revenue management decides flight by flight and fare class by fare class, so it can't tell the two apart. Origin-destination (O&amp;D) control gives every flight a <b>bid price</b>, the value of its last seat across the whole network, and accepts a booking only if the fare covers the bid prices of every flight it uses. On this page, a linear program works out those bid prices for a small hub at Paris, they price one more local or connecting passenger, and then one stream of booking requests is run through three kinds of control.</p>
 
         <h4>The network</h4>
-        <p>An invented airline with a hub at Montréal (YUL): two feeder flights in from Québec City (YQB) and Ottawa (YOW), two long-haul flights out to Paris (CDG) and London (LHR), one direction and one departure day, economy cabin only. That gives eight itineraries: four local (one flight) and four connecting (a feeder plus a long-haul flight), each sold in three fare classes, Y (flexible), M (standard) and Q (discount). Fares, forecasts and capacities come from <a href="assets/data/bidprice.json">bidprice.json</a> and are illustrative assumptions.</p>
+        <p>An invented airline with a hub at Paris Charles de Gaulle (CDG): one feeder flight in from Nice (NCE), two long-haul flights out to Tokyo Narita (NRT) and Singapore (SIN), one direction and one departure day, economy cabin only. That gives five itineraries: three local (one flight) and two connecting (the feeder plus a long-haul flight), each sold in three fare classes, Y (flexible), M (standard) and Q (discount). Fares are one way, in euros. Fares, forecasts and capacities come from <a href="assets/data/bidprice.json">bidprice.json</a> and are illustrative assumptions.</p>
 
         <h4>The linear program and the bid prices</h4>
         <p>Let <var>j</var> be a product (an itinerary in a class) with fare <var>f</var><sub>j</sub> and expected demand <var>d</var><sub>j</sub>, and <var>c</var><sub>l</sub> the seats on flight <var>l</var>. The deterministic LP (Williamson, 1992) is: maximise Σ<sub>j</sub> <var>f</var><sub>j</sub> <var>x</var><sub>j</sub> subject to Σ<sub>j uses l</sub> <var>x</var><sub>j</sub> ≤ <var>c</var><sub>l</sub> for every flight and 0 ≤ <var>x</var><sub>j</sub> ≤ <var>d</var><sub>j</sub>. The bid price <var>π</var><sub>l</sub> of flight <var>l</var> is the dual value of its seat constraint: how much the optimal revenue would rise with one more seat on it. A request for product <var>j</var> is accepted if <var>f</var><sub>j</sub> ≥ Σ<sub>l in j</sub> <var>π</var><sub>l</sub> and a seat is left on every flight it uses. The sum of the bid prices is the <b>displacement cost</b> of the booking, the revenue it is expected to push out of the network. The LP is solved in your browser by <a href="https://www.gnu.org/software/glpk/" target="_blank" rel="noopener">GLPK</a>, compiled to WebAssembly by <a href="https://github.com/jvail/glpk.js" target="_blank" rel="noopener">glpk.js</a> 5.0.0, which returns the duals of the simplex solution directly.</p>
+
+        <h4>Local or connecting: the marginal passenger</h4>
+        <p>The bid prices of the flights a booking uses add up to its <b>displacement cost</b>, the revenue of the passengers it would push out. A local Paris–Tokyo passenger paying <var>f</var><sub>L</sub> displaces <var>π</var><sub>CDG–NRT</sub>. A Nice–Tokyo passenger paying <var>f</var><sub>C</sub> displaces <var>π</var><sub>NCE–CDG</sub> + <var>π</var><sub>CDG–NRT</sub>. For the Tokyo seat they both want, the connecting passenger is worth more when <var>f</var><sub>C</sub> − <var>π</var><sub>NCE–CDG</sub> − <var>π</var><sub>CDG–NRT</sub> &gt; <var>f</var><sub>L</sub> − <var>π</var><sub>CDG–NRT</sub>, that is when <var>f</var><sub>C</sub> − <var>f</var><sub>L</sub> &gt; <var>π</var><sub>NCE–CDG</sub>: the extra fare has to pay for the feeder seat. Against a local Nice–Paris passenger paying <var>f</var><sub>F</sub>, the condition is <var>f</var><sub>C</sub> − <var>f</var><sub>F</sub> &gt; <var>π</var><sub>CDG–NRT</sub>.</p>
+        <p>So which passenger the airline prefers depends on which flight is scarce, not on which fare is bigger. With empty seats on the feeder, a connecting passenger wins the long-haul seat as soon as it out-pays the local long-haul passenger. With empty seats on the long-haul flight, it only has to out-pay a local Nice–Paris passenger, which a long-haul fare nearly always does. When both flights are full, the same connecting passenger can lose a long-haul seat to a local passenger and still be worth more than a local passenger on the feeder: in the busy hub, a Nice–Tokyo M passenger at €700 brings €600 for a Tokyo seat once its feeder seat is paid for, less than the €920 of a local one, and €300 for a Nice–Paris seat once its Tokyo seat is paid for, more than the €180 of a local one.</p>
+        <p>Section 2 checks the bid-price answer by re-solving the LP with one seat fewer on every flight the extra passenger uses. The drop in LP revenue is the exact displacement, and the change in the LP solution shows who is displaced, knock-on moves included. In the busy hub, one more local Paris–Tokyo passenger displaces a discount Nice–Tokyo passenger (€500), whose Nice–Paris seat then goes to a local discount passenger (€100): a net displacement of €400, the CDG–NRT bid price. Bid prices hold for one passenger at a time and move as seats sell, which is why both controls re-optimise during the booking window (section 3).</p>
 
         <h4>The booking stream</h4>
         <p>Each product's demand for one departure is a Poisson draw whose mean is itself random (a gamma factor with a 25% coefficient of variation), so the variance is <var>d</var> + (0.25 <var>d</var>)<sup>2</sup>. Each request then gets a booking time between 0 (sales open) and 1 (departure) from a beta distribution that depends on the class: Beta(2, 5) for Q, Beta(3, 3) for M and Beta(5, 2) for Y, so discount requests come mostly early and flexible ones mostly late, with overlap. Requests are processed in time order. The generator is seeded, so the page opens on the same stream every time; "New booking stream" changes the seed.</p>
@@ -444,7 +485,7 @@
         <h4>The three controls</h4>
         <ul>
           <li><b>No control:</b> accept while there is a seat on every flight the itinerary uses.</li>
-          <li><b>Leg-based EMSR-b:</b> each flight runs its own three-class EMSR-b, as on the <a href="/bookinglimits.html#emsr">booking limits</a> page. A flight's class demand is the demand of every local and connecting product in that class using the flight. A connecting fare is split between its two flights in proportion to the local fares of the same class (so YQB–CDG in M credits 210 / (210 + 820) of its fare to YQB–YUL), and the class fare on a flight is the demand-weighted average of the fares it is credited. Protection levels are nested: class <var>k</var> is open while the seats left exceed the seats protected for the classes above it. A connecting booking needs its class open on both flights.</li>
+          <li><b>Leg-based EMSR-b:</b> each flight runs its own three-class EMSR-b, as on the <a href="/bookinglimits.html#emsr">booking limits</a> page. A flight's class demand is the demand of every local and connecting product in that class using the flight. A connecting fare is split between its two flights in proportion to the local fares of the same class (so NCE–NRT in M credits 180 / (180 + 920) of its fare to NCE–CDG), and the class fare on a flight is the demand-weighted average of the fares it is credited. Protection levels are nested: class <var>k</var> is open while the seats left exceed the seats protected for the classes above it. A connecting booking needs its class open on both flights.</li>
           <li><b>O&amp;D bid price:</b> the LP above, re-solved with the seats left and the expected demand still to come.</li>
         </ul>
         <p>Both controls re-optimise at the same points: at the first request and then every <var>N</var> requests. The expected demand still to come for product <var>j</var> at time <var>t</var> is <var>d</var><sub>j</sub> · (1 − <var>F</var><sub>k</sub>(<var>t</var>)), where <var>F</var><sub>k</sub> is the beta distribution of its class. <b>Perfect hindsight</b> is the same LP solved once on the demand that actually turned up, the most any control could have earned from that stream. Its solution is always in whole passengers because every itinerary uses at most one feeder and one long-haul flight, which makes the constraint matrix totally unimodular.</p>
@@ -461,7 +502,7 @@
         <h4>Limitations</h4>
         <ul>
           <li>The LP uses expected demand only, so its bid prices ignore uncertainty. They tend to come out as round steps equal to some product's fare, and they drop to zero on any flight the forecast doesn't fill. Real systems use stochastic or dynamic-programming bid prices, and turn bid prices into availability with virtual nesting or DAVN (<a href="/rm101.html#ch06">RM 101, chapter 06</a>).</li>
-          <li>When a flight is exactly full in the LP solution the dual can be any value in a range; the solver returns one of them. The "+1 seat" check in the flight table shows the revenue from an extra seat, which can differ from the dual in that case.</li>
+          <li>When a flight is exactly full in the LP solution the dual can be any value in a range; the solver returns one of them. The "+1 seat" check in the flight table and the one-more-passenger check in section 2 re-solve the LP instead, so they can differ from the bid prices in that case.</li>
           <li>Demand in each product is independent of what is open: passengers never buy down to a cheaper class or switch itinerary (<a href="/rm101.html#ch05">RM 101, chapter 05</a>). No cancellations, no-shows, overbooking or groups.</li>
           <li>Leg-based control here is a fair but simple version: real airlines add rules such as closing connecting fares on busy long-haul flights by hand, which this page doesn't model. Proration by local fares is one of several conventions; mileage-based proration credits even less to the feeder.</li>
           <li>One direction, one day, one cabin. A real hub has hundreds of flights, return trips and several banks of connections, and the gain from O&amp;D control is usually a few percent of revenue rather than the larger gaps in the extreme scenarios.</li>
@@ -733,10 +774,10 @@ var BPE = (function () {
       var MC_N = 100;
 
       var $ = function (id) { return document.getElementById(id); };
-      var nf0 = new Intl.NumberFormat("en-CA", { maximumFractionDigits: 0 });
-      var nf1 = new Intl.NumberFormat("en-CA", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-      function money(v) { return (v < 0 ? "−$" : "$") + nf0.format(Math.abs(Math.round(v))); }
-      function signedMoney(v) { var r = Math.round(v); return (r > 0 ? "+$" : r < 0 ? "−$" : "$") + nf0.format(Math.abs(r)); }
+      var nf0 = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
+      var nf1 = new Intl.NumberFormat("en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      function money(v) { var r = Math.round(v); return (r < 0 ? "−€" : "€") + nf0.format(Math.abs(r)); }
+      function signedMoney(v) { var r = Math.round(v); return (r > 0 ? "+€" : r < 0 ? "−€" : "€") + nf0.format(Math.abs(r)); }
       function pct(v) { return nf1.format(v * 100) + "%"; }
       function signedPct(v) { var s = nf1.format(Math.abs(v * 100)); return (v >= 0.0005 ? "+" : v <= -0.0005 ? "−" : "") + s + "%"; }
       function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -756,8 +797,10 @@ var BPE = (function () {
         return glpk.solve(lp, { msglev: glpk.GLP_MSG_OFF, presol: false }).then(function (r) { return r.result; });
       };
 
+      var HUB = data.hub;
+
       // ---------- state ----------
-      var S = { preset: data.presets[0].key, net: null, every: 10, seed: 1, lp: null, marg: null, sim: null, step: 0, token: 0, playing: null, mc: null };
+      var S = { preset: data.presets[0].key, net: null, every: 10, seed: 1, lp: null, marg: null, sim: null, step: 0, token: 0, playing: null, mc: null, mp: { h: null, k: 1 }, mpAll: null };
 
       function buildNet(p) {
         return {
@@ -769,7 +812,7 @@ var BPE = (function () {
         };
       }
       function presetObj() { return data.presets.find(function (p) { return p.key === S.preset; }); }
-      function itinLabel(it) { return it.legs.length > 1 ? it.from + "–" + it.to + " via YUL" : dash(it.id); }
+      function itinLabel(it) { return it.legs.length > 1 ? it.from + "–" + it.to + " via " + HUB : dash(it.id); }
       function legNames(it) { return it.legs.map(function (l) { return dash(S.net.legs[l].id); }).join(" + "); }
 
       // ---------- presets ----------
@@ -876,27 +919,167 @@ var BPE = (function () {
         $("sol-table").innerHTML = h + '</tbody>';
         $("lp-sub").textContent = "LP revenue " + money(lp.z);
 
-        // worked example: first connecting itinerary, class M (the classic case)
-        var i = 4, k = 1, it = net.itins[i], bps = it.legs.map(function (l) { return lp.bp[l]; }), sum = bps[0] + bps[1];
-        var f = net.fare[i][k], local = net.itins.map(function (x, j) { return j; }).filter(function (j) { return net.itins[j].legs.length === 1 && net.itins[j].legs[0] === it.legs[1]; })[0];
-        var fl = net.fare[local][k], blBp = lp.bp[it.legs[1]];
+        // the model with these numbers; the booking decisions themselves are in section 2
+        var nProd = net.itins.length * net.classes.length, F = feederLeg();
+        var onF = net.itins.filter(function (it) { return it.legs.indexOf(F) >= 0; }).map(function (it) { return dash(it.id); });
         var w = '<div class="lbl">The LP</div>' +
-          'maximise Σ <var>f</var><sub>j</sub> <var>x</var><sub>j</sub> over the 24 products, subject to, for each flight, the passengers using it ≤ its seats (e.g. every product on ' + dash(net.legs[2].id) + ' together ≤ <b>' + net.legs[2].cap + '</b>), and 0 ≤ <var>x</var><sub>j</sub> ≤ forecast demand.<br>' +
-          '<div class="lbl" style="margin-top:10px">One booking decision</div>' +
-          '<b>' + itinLabel(it) + '</b>, class ' + net.classes[k] + ', fare <b>' + money(f) + '</b>. It uses ' + legNames(it) + ', whose bid prices add up to ' + money(bps[0]) + ' + ' + money(bps[1]) + ' = <b>' + money(sum) + '</b>. ' +
-          'Net contribution ' + money(f) + ' − ' + money(sum) + ' = <b>' + signedMoney(f - sum) + '</b> → <b>' + (f >= sum - 1e-6 ? "open" : "closed") + '</b>.<br>' +
-          'A local ' + dash(net.itins[local].id) + ' passenger in the same class pays <b>' + money(fl) + '</b> against a bid price of ' + money(blBp) + ' → <b>' + signedMoney(fl - blBp) + '</b>, ' + (fl >= blBp - 1e-6 ? "open" : "closed") + '. ' +
-          'Leg-based control sees the same class ' + net.classes[k] + ' on ' + dash(net.legs[it.legs[1]].id) + ' for both passengers, so it opens or closes them together.';
+          'maximise Σ <var>f</var><sub>j</sub> <var>x</var><sub>j</sub> over the ' + nProd + ' products, subject to, for each flight, the passengers using it ≤ its seats (e.g. every ' + onF.join(", ").replace(/, ([^,]*)$/, " and $1") + ' passenger together ≤ <b>' + net.legs[F].cap + '</b> on ' + dash(net.legs[F].id) + '), and 0 ≤ <var>x</var><sub>j</sub> ≤ forecast demand.' +
+          '<div class="lbl" style="margin-top:10px">The bid prices</div>' +
+          net.legs.map(function (L, l) { return '<var>π</var><sub>' + dash(L.id) + '</sub> = <b>' + money(lp.bp[l]) + '</b>'; }).join(", ") +
+          ': what one more seat on each flight would add to the LP revenue of ' + money(lp.z) + '. A booking is worth taking if its fare covers the bid prices of every flight it uses. Section 2 prices one more passenger on each itinerary with them.';
         $("lp-work").innerHTML = w;
       }
+
+      // ---------- section 2: one more passenger, local or connecting ----------
+      function feederLeg() { for (var l = 0; l < S.net.legs.length; l++) if (S.net.legs[l].kind === "feeder") return l; return 0; }
+      function longLegs() { return S.net.legs.map(function (L, l) { return l; }).filter(function (l) { return S.net.legs[l].kind !== "feeder"; }); }
+      function localOf(l) { for (var i = 0; i < S.net.itins.length; i++) { var it = S.net.itins[i]; if (it.legs.length === 1 && it.legs[0] === l) return i; } return -1; }
+      function connOf(f, h) { for (var i = 0; i < S.net.itins.length; i++) { var it = S.net.itins[i]; if (it.legs.length === 2 && it.legs.indexOf(f) >= 0 && it.legs.indexOf(h) >= 0) return i; } return -1; }
+      function cityPair(i) { var it = S.net.itins[i]; return data.airports[it.from] + "–" + data.airports[it.to]; }
+      function qty(n) { var a = Math.abs(n); return Math.abs(a - Math.round(a)) < 1e-6 ? nf0.format(Math.round(a)) : nf1.format(a); }
+      function paxOf(n, i, k) { return qty(n) + " " + dash(S.net.itins[i].id) + " " + S.net.classes[k] + (Math.abs(Math.abs(n) - 1) < 1e-6 ? " passenger" : " passengers"); }
+      function sgn(v) { var r = Math.round(v); return r > 0 ? "pos" : r < 0 ? "neg" : ""; }
+      function prefer(conn, local) { var a = Math.round(conn), b = Math.round(local); return a > b ? "c" : a < b ? "l" : "t"; }
+      function prefTag(p) { return p === "c" ? '<span class="tag solo win-c">connecting</span>' : p === "l" ? '<span class="tag solo win-l">local</span>' : '<span class="tag solo win-t">either</span>'; }
+
+      // one more passenger of each product, on top of the forecast: re-solve the LP with one seat fewer on every flight it uses
+      function marginalPassengers(token) {
+        var net = S.net, lp = S.lp, caps = net.legs.map(function (L) { return L.cap; }), jobs = [];
+        net.itins.forEach(function (it, i) {
+          net.classes.forEach(function (c, k) {
+            var c2 = caps.slice(), ok = true;
+            it.legs.forEach(function (l) { c2[l] -= 1; if (c2[l] < 0) ok = false; });
+            jobs.push(ok ? BPE.solveNetwork(net, c2, net.mean, solveLP).then(function (r) { return { i: i, k: k, r: r }; }) : Promise.resolve({ i: i, k: k, r: null }));
+          });
+        });
+        return Promise.all(jobs).then(function (res) {
+          if (token !== S.token) return;
+          var out = net.itins.map(function () { return []; });
+          res.forEach(function (o) {
+            if (!o.r) { out[o.i][o.k] = null; return; }
+            var diffs = [];
+            net.itins.forEach(function (jt, j) { net.classes.forEach(function (c, kk) { var d = o.r.x[j][kk] - lp.x[j][kk]; if (Math.abs(d) > 1e-6) diffs.push({ i: j, k: kk, d: d }); }); });
+            diffs.sort(function (a, b) { return a.d - b.d; });
+            out[o.i][o.k] = { disp: lp.z - o.r.z, diffs: diffs };
+          });
+          S.mpAll = out;
+        });
+      }
+
+      function mpCard(i, k, title) {
+        var net = S.net, lp = S.lp, it = net.itins[i], f = net.fare[i][k], conn = it.legs.length > 1;
+        var sum = it.legs.reduce(function (a, l) { return a + lp.bp[l]; }, 0), nc = f - sum;
+        var h = '<h5>' + esc(title) + '<span class="tag' + (conn ? " conn" : "") + '">' + (conn ? "connecting" : "local") + '</span></h5>' +
+          '<span class="ln">Fare <b>' + money(f) + '</b> · the LP takes ' + qty(lp.x[i][k]) + ' of ' + qty(net.mean[i][k]) + ' forecast</span>';
+        it.legs.forEach(function (l) { h += '<span class="ln">Seat on ' + dash(net.legs[l].id) + ': bid price <b>' + money(lp.bp[l]) + '</b></span>'; });
+        h += '<span class="ln">Net contribution ' + money(f) + ' − ' + money(sum) + ' = <b class="' + sgn(nc) + '">' + signedMoney(nc) + '</b></span>';
+        h += '<div class="sub">One more passenger, LP re-solved</div>';
+        var m = S.mpAll ? S.mpAll[i][k] : undefined;
+        if (m === undefined) return h + '<span class="ln">Re-solving…</span>';
+        if (m === null) return h + '<span class="ln bad">No seat left to sell</span>';
+        if (!m.diffs.length) h += '<span class="ln">Displaces nobody: ' + (conn ? "both flights have" : "the flight has") + ' seats to spare</span>';
+        m.diffs.forEach(function (d) {
+          var v = d.d * net.fare[d.i][d.k];
+          if (d.d < 0) h += '<span class="ln">Displaces ' + paxOf(d.d, d.i, d.k) + (d.i === i && d.k === k ? ' (the same kind: this is the marginal product)' : '') + ' <b class="neg">' + signedMoney(v) + '</b></span>';
+          else h += '<span class="ln">Freed seat goes to ' + paxOf(d.d, d.i, d.k) + ' <b class="pos">' + signedMoney(v) + '</b></span>';
+        });
+        var delta = f - m.disp, r = Math.round(delta);
+        h += '<div class="v' + (r > 0 ? "" : " no") + '"><i>' + (r > 0 ? "✓" : r < 0 ? "✕" : "=") + '</i>Network revenue ' + signedMoney(delta) + (r === 0 ? ", break-even" : "") + '</div>';
+        if (Math.abs(m.disp - sum) > 0.5) h += '<span class="ln note">The re-solved LP displaces ' + money(m.disp) + ', not the ' + money(sum) + ' of bid prices: a flight is exactly full, so its bid price is one value in a range (see Limitations).</span>';
+        return h;
+      }
+
+      function renderMP() {
+        var net = S.net, lp = S.lp, F = feederLeg(), LH = longLegs();
+        if (LH.indexOf(S.mp.h) < 0) S.mp.h = LH[0];
+        var hl = S.mp.h, k = S.mp.k, cls = net.classes[k];
+        $("mp-dest").innerHTML = LH.map(function (l) { var to = net.legs[l].to; return '<button data-h="' + l + '"' + (l === hl ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + esc(data.airports[to]) + ' (' + to + ')</button>'; }).join("");
+        $("mp-cls").innerHTML = net.classes.map(function (c, kk) { return '<button data-k="' + kk + '"' + (kk === k ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + c + ' · ' + esc(data.classNames[c]) + '</button>'; }).join("");
+        var iF = localOf(F), iH = localOf(hl), iC = connOf(F, hl);
+        if (iF < 0 || iH < 0 || iC < 0) { $("mp-cards").innerHTML = ""; $("mp-work").innerHTML = ""; return; }
+        $("mp-cards").innerHTML =
+          '<div class="dec" style="--c:var(--local)">' + mpCard(iF, k, "Local " + dash(net.itins[iF].id)) + '</div>' +
+          '<div class="dec" style="--c:var(--conn)">' + mpCard(iC, k, itinLabel(net.itins[iC])) + '</div>' +
+          '<div class="dec" style="--c:var(--local)">' + mpCard(iH, k, "Local " + dash(net.itins[iH].id)) + '</div>';
+
+        var fC = net.fare[iC][k], fF = net.fare[iF][k], fH = net.fare[iH][k], pF = lp.bp[F], pH = lp.bp[hl];
+        var nF = dash(net.legs[F].id), nH = dash(net.legs[hl].id);
+        function seat(name, pi, other, piO, fL, who) {
+          if (pi < 0.5) return '<p><b>A seat on ' + name + '</b>: the flight has seats to spare (bid price ' + money(0) + '), so the connecting passenger and the local ' + who + ' passenger don\'t compete for it.</p>';
+          var b = fC - piO, p = prefer(b, fL);
+          var s = '<p><b>A seat on ' + name + '</b>: the connecting passenger pays ' + money(fC) +
+            (piO < 0.5 ? ' and its seat on ' + other + ' costs nothing (bid price ' + money(0) + '), so all <b>' + money(b) + '</b> count for this seat.'
+                       : ' but also takes a seat on ' + other + ' worth ' + money(piO) + ', so it brings ' + money(fC) + ' − ' + money(piO) + ' = <b>' + money(b) + '</b> for this seat.') +
+            ' The local ' + who + ' passenger pays <b>' + money(fL) + '</b>. ';
+          if (p === "c") s += 'The network prefers the <b>connecting</b> passenger.';
+          else if (p === "l") s += 'The network prefers the <b>local</b> passenger: the connecting fare would have to be above ' + (piO < 0.5 ? money(fL) : money(fL) + ' + ' + money(piO) + ' = ' + money(fL + piO)) + '.';
+          else s += 'The network is indifferent between them.';
+          return s + '</p>';
+        }
+        var nC = fC - pF - pH, cmp = [];
+        if (pH >= 0.5) cmp.push("on " + nH + ", " + signedMoney(nC) + " for the connecting passenger against " + signedMoney(fH - pH) + " for the local one");
+        if (pF >= 0.5) cmp.push("on " + nF + ", " + signedMoney(nC) + " against " + signedMoney(fF - pF));
+        var w = '<div class="lbl">Who should get the seat? Class ' + cls + '</div>' +
+          seat(nH, pH, nF, pF, fH, cityPair(iH)) + seat(nF, pF, nH, pH, fF, cityPair(iF));
+        w += '<div class="lbl" style="margin-top:10px">The rule</div><p>For a seat on a full flight, a connecting passenger is worth more than a local one if the extra fare it pays covers the bid price of the other flight it uses: <var>f</var><sub>connecting</sub> − <var>f</var><sub>local</sub> &gt; <var>π</var><sub>other flight</sub>. ' +
+          (cmp.length ? 'It comes to the same as comparing their net contributions: ' + cmp.join("; ") + '. ' : '') +
+          'So the answer depends on which flight is scarce, not on which fare is bigger. On a flight with seats to spare nobody is displaced, and any booking whose fare covers its bid prices is worth taking.</p>';
+
+        var sh = BPE.prorate(net, iC, k), legsC = net.itins[iC].legs, shF = fC * sh[legsC.indexOf(F)], shH = fC * sh[legsC.indexOf(hl)];
+        var lb = '<div class="lbl" style="margin-top:10px">What leg-based control sees</div><p>It can\'t make this choice. On each flight, class ' + cls + ' is one bucket for local and connecting passengers, opened or closed for both together, and the connecting passenger counts for its prorated share of the ' + money(fC) + ' fare: <b>' + money(shF) + '</b> on ' + nF + ' and <b>' + money(shH) + '</b> on ' + nH + '.';
+        var contra = [];
+        [[pF, pH, shF, fF, nF], [pH, pF, shH, fH, nH]].forEach(function (x) {
+          if (x[0] < 0.5) return;
+          var netP = prefer(fC - x[1], x[3]), legP = prefer(x[2], x[3]);
+          if (netP === "c" && legP === "l") contra.push("On " + x[4] + " that share is below the local fare of " + money(x[3]) + ", so the connecting passenger looks worth less than a local one, when it is worth more to the network.");
+          if (netP === "l" && legP === "c") contra.push("On " + x[4] + " that share is above the local fare of " + money(x[3]) + ", so the connecting passenger looks worth more than a local one, when it is worth less to the network.");
+        });
+        lb += contra.length ? " " + contra.join(" ") : " Here the shares happen to rank the two passengers the way the network does, but leg-based control still can't act on it: it can't keep class " + cls + " open for one and closed for the other.";
+        $("mp-work").innerHTML = w + lb + '</p>';
+        renderMPTable();
+      }
+
+      function renderMPTable() {
+        var net = S.net, lp = S.lp, F = feederLeg(), iF = localOf(F);
+        var h = '<thead><tr><th rowspan="2">Connecting product</th><th rowspan="2">Fare</th><th rowspan="2">Net contribution</th><th colspan="3" class="grp">For a long-haul seat</th><th colspan="3" class="grp">For a feeder seat</th></tr>' +
+          '<tr><th>Connecting brings</th><th>Local pays</th><th class="l">Prefer</th><th>Connecting brings</th><th>Local pays</th><th class="l">Prefer</th></tr></thead><tbody>';
+        function cells(seat, other, fC, fL) {
+          var b = fC - lp.bp[other];
+          if (lp.bp[seat] < 0.5) return '<td class="closed">' + money(b) + '</td><td class="closed">' + money(fL) + '</td><td class="l"><span class="tag solo win-t">seats to spare</span></td>';
+          return '<td>' + money(b) + '</td><td>' + money(fL) + '</td><td class="l">' + prefTag(prefer(b, fL)) + '</td>';
+        }
+        longLegs().forEach(function (hl, g) {
+          var iC = connOf(F, hl), iH = localOf(hl);
+          if (iC < 0 || iH < 0 || iF < 0) return;
+          net.classes.forEach(function (c, k) {
+            var fC = net.fare[iC][k], nc = fC - lp.bp[F] - lp.bp[hl];
+            var cl = [S.mp.h === hl && S.mp.k === k ? "cur" : "", k === 0 && g > 0 ? "grp-start" : ""].join(" ").trim();
+            h += '<tr data-h="' + hl + '" data-k="' + k + '"' + (cl ? ' class="' + cl + '"' : '') + '><td class="hl">' + itinLabel(net.itins[iC]) + ' · ' + c + '</td><td>' + money(fC) + '</td><td><span class="' + sgn(nc) + '">' + signedMoney(nc) + '</span></td>' +
+              cells(hl, F, fC, net.fare[iH][k]) + cells(F, hl, fC, net.fare[iF][k]) + '</tr>';
+          });
+        });
+        $("mp-table").innerHTML = h + '</tbody>';
+      }
+      $("mp-dest").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b || !S.lp) return; S.mp.h = +b.dataset.h; renderMP(); });
+      $("mp-cls").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b || !S.lp) return; S.mp.k = +b.dataset.k; renderMP(); });
+      $("mp-table").addEventListener("click", function (e) {
+        var tr = e.target.closest("tr[data-h]"); if (!tr || !S.lp) return;
+        S.mp.h = +tr.dataset.h; S.mp.k = +tr.dataset.k; renderMP();
+        var r = $("mp-cards").getBoundingClientRect();
+        if (r.top < 70 || r.top > window.innerHeight) $("h-mp").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
 
       // ---------- network diagram ----------
       // opts: { bp:[], rem:[], cap:[], highlight:{legs:[], ok:bool} }
       function drawNet(el, opts) {
         var W = Math.max(300, Math.min(640, el.clientWidth || 560)), H = W < 420 ? 280 : 290;
         var px = W < 420 ? 34 : 60, cx = W / 2;
-        var pos = { YQB: [px, 58], YOW: [px, H - 58], YUL: [cx, H / 2], CDG: [W - px, 58], LHR: [W - px, H - 58] };
-        var net = S.net, hi = opts.highlight;
+        var net = S.net, hi = opts.highlight, pos = {}, orig = [], dest = [];
+        net.legs.forEach(function (L) { if (L.to === HUB && orig.indexOf(L.from) < 0) orig.push(L.from); if (L.from === HUB && dest.indexOf(L.to) < 0) dest.push(L.to); });
+        function spread(n, j) { return n === 1 ? H / 2 : 58 + (H - 116) * j / (n - 1); }
+        orig.forEach(function (c, j) { pos[c] = [px, spread(orig.length, j)]; });
+        dest.forEach(function (c, j) { pos[c] = [W - px, spread(dest.length, j)]; });
+        pos[HUB] = [cx, H / 2];
         var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Hub network diagram">';
         s += '<defs><marker id="ah-' + el.id + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9" fill="none" stroke="#9a9a9a" stroke-width="1.6"/></marker>' +
           '<marker id="ahh-' + el.id + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9" fill="none" stroke="#222" stroke-width="1.6"/></marker></defs>';
@@ -906,7 +1089,7 @@ var BPE = (function () {
           var on = hi && hi.legs.indexOf(l) >= 0;
           var fill = opts.cap ? 1 - opts.rem[l] / opts.cap[l] : 0;
           s += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + (on ? "#222" : "#b9b9b9") + '" stroke-width="' + (on ? 3 : 1.5) + '"' + (on && !hi.ok ? ' stroke-dasharray="6 4"' : '') + ' marker-end="url(#' + (on ? "ahh-" : "ah-") + el.id + ')"/>';
-          var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, up = (l === 0 || l === 2);
+          var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, up = my <= H / 2 + 0.5;
           var ty = up ? my - (W < 420 ? 40 : 32) : my + (W < 420 ? 46 : 38);
           var anchor = "middle";
           s += '<g font-size="12" text-anchor="' + anchor + '">' +
@@ -919,7 +1102,7 @@ var BPE = (function () {
           }
         });
         Object.keys(pos).forEach(function (code) {
-          var p = pos[code], hub = code === "YUL";
+          var p = pos[code], hub = code === HUB;
           var on = hi && hi.codes.indexOf(code) >= 0;
           s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (hub ? 17 : 15) + '" fill="' + (hub ? "#222" : "#fff") + '" stroke="' + (on || hub ? "#222" : "#9a9a9a") + '" stroke-width="' + (on ? 2.5 : 1.5) + '"/>' +
             '<text x="' + p[0] + '" y="' + (p[1] + 4) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="' + (hub ? "#fff" : "#222") + '">' + code + '</text>';
@@ -1009,7 +1192,7 @@ var BPE = (function () {
             var ok = dec[P.key];
             return '<div class="dec" style="--c:' + P.c + '"><h5>' + esc(P.name) + '</h5>' + parts[P.key] + '<div class="v' + (ok ? "" : " no") + '"><i>' + (ok ? "✓" : "✕") + '</i>' + (ok ? "Accept" : "Reject") + '</div></div>';
           }).join("");
-          var codes = [it.from, "YUL", it.to];
+          var codes = [it.from, HUB, it.to];
           drawNet($("net-step"), { bp: bpState.bp, rem: st.rem.od, cap: caps, highlight: { legs: it.legs, codes: codes, ok: dec.od } });
         }
         // seats table
@@ -1050,14 +1233,14 @@ var BPE = (function () {
         var el = $("ch-bp"), W = Math.max(300, el.clientWidth - 12), H = W < 500 ? 220 : 250;
         var m = { t: 12, r: 12, b: 30, l: 50 };
         var n = S.sim.trace.length, hist = S.sim.bpHist, net = S.net;
-        var styles = [{ c: "#222", d: "5 4" }, { c: "#8a8a8a", d: "5 4" }, { c: "#222", d: null }, { c: "#8a8a8a", d: null }];
+        var seen = {}, styles = net.legs.map(function (L) { var j = seen[L.kind] = (seen[L.kind] || 0) + 1; return { c: j % 2 ? "#222" : "#8a8a8a", d: L.kind === "feeder" ? "5 4" : null }; });
         var maxBp = d3.max(hist, function (h) { return d3.max(h.bp); }) || 1;
         var x = d3.scaleLinear().domain([0, Math.max(1, n)]).range([m.l, W - m.r]);
         var y = d3.scaleLinear().domain([0, maxBp * 1.08]).nice().range([H - m.b, m.t]);
         var svg = d3.select(el).html("").append("svg").attr("viewBox", "0 0 " + W + " " + H);
         svg.append("g").attr("class", "grid").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(""));
         svg.append("g").attr("class", "axis").attr("transform", "translate(0," + (H - m.b) + ")").call(d3.axisBottom(x).ticks(W < 500 ? 4 : 8).tickFormat(d3.format(",d")));
-        svg.append("g").attr("class", "axis").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(y).ticks(5).tickFormat(function (v) { return "$" + d3.format(",")(v); }));
+        svg.append("g").attr("class", "axis").attr("transform", "translate(" + m.l + ",0)").call(d3.axisLeft(y).ticks(5).tickFormat(function (v) { return "€" + d3.format(",")(v); }));
         svg.append("text").attr("x", W - m.r).attr("y", H - 2).attr("text-anchor", "end").attr("font-size", 11).attr("fill", "#767676").text("request number");
         net.legs.forEach(function (L, l) {
           var pts = [];
@@ -1117,7 +1300,9 @@ var BPE = (function () {
 
       function renderMixChart() {
         var el = $("ch-mix"), W = Math.max(280, el.clientWidth - 12), net = S.net, s = S.sim.summary;
-        var groups = [{ name: "Long-haul flights", legs: [2, 3] }, { name: "Feeder flights", legs: [0, 1] }];
+        var lh = [], fd = [];
+        net.legs.forEach(function (L, l) { (L.kind === "feeder" ? fd : lh).push(l); });
+        var groups = [{ name: lh.length > 1 ? "Long-haul flights" : "Long-haul flight", legs: lh }, { name: fd.length > 1 ? "Feeder flights" : "Feeder flight", legs: fd }];
         var rowH = 20, gap = 6, gh = 18, m = { l: 118, r: 44, t: 4 };
         var H = m.t + groups.length * (gh + POL.length * (rowH + gap) + 10);
         var maxV = 0;
@@ -1214,7 +1399,7 @@ var BPE = (function () {
         var net = S.net, every = S.every, mc = { rows: [] };
         S.mc = mc;
         var lfAvg = function (x) { return d3.mean(x.lf); };
-        var conn = function (x) { return x.legConn[0] + x.legConn[1]; };
+        var conn = function (x) { return net.legs.reduce(function (a, L, l) { return a + (L.kind === "feeder" ? x.legConn[l] : 0); }, 0); };
         for (var sd = 1; sd <= MC_N; sd++) {
           if (token !== S.token) return;
           var st = BPE.makeStream(net, sd), r = await BPE.simulate(net, st, every, solveLP, { light: true });
@@ -1253,17 +1438,17 @@ var BPE = (function () {
         stopPlay();
         var token = ++S.token;
         try {
-          S.marg = null;
+          S.marg = null; S.mpAll = null;
           var lp = await BPE.solveNetwork(S.net, S.net.legs.map(function (L) { return L.cap; }), S.net.mean, solveLP);
           if (token !== S.token) return;
           S.lp = lp;
           $("loading") && $("loading").remove();
           $("main").hidden = false;
-          renderLP();
+          renderLP(); renderMP();
           drawNet($("net-lp"), { bp: lp.bp, rem: S.net.legs.map(function (L) { return L.cap; }), cap: null, highlight: null });
-          await marginalChecks(token);
+          await Promise.all([marginalChecks(token), marginalPassengers(token)]);
           if (token !== S.token) return;
-          renderLP();
+          renderLP(); renderMP();
           if (!(await simulateStream(token, false))) return;
           $("mc-status").textContent = "Running…";
           await runMC(token);
