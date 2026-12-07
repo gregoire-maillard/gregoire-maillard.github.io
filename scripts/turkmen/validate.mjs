@@ -328,7 +328,7 @@ var FR_ELIDED = { l: "le", d: "de", j: "je", m: "me", n: "ne", s: "se", t: "te",
 function frWords(s) {
   s = s.replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/î/g, "i").replace(/û/g, "u");
   s = s.replace(/ä/g, "a").replace(/ž/g, "z").replace(/ň/g, "n").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/ý/g, "y");
-  s = s.replace(/(^|\s)t'?\s*(es|as|étais|avais)(?=\s|$)/g, "$1tu $2");   // spoken t'es, t'as for tu es, tu as (FR-QA-1)
+  s = s.replace(/(^|\s)(?<!(?:^|\s)tu\s)t'?\s*(es|as|[ée]tais|avais)(?=\s|$)/g, "$1tu $2");   // spoken t'es, t'as for tu es, tu as (FR-QA-1), not the te of tu t'es, tu t'étais (FR-QA-2)
   s = s.replace(/(^|\s)(jusqu|lorsqu|puisqu|qu|[ldjmnstc])'\s*/g, function (m, a, w) { return a + FR_ELIDED[w] + " "; });
   s = s.replace(/(^|\s)(qu|[ldjmnstc])(?=\s|$)/g, function (m, a, w) { return a + FR_ELIDED[w]; });
   s = s.replace(/(^|\s)se (ils?)(?=\s|$)/g, "$1si $2");
@@ -364,6 +364,16 @@ function frParse(s) {
   if (cur.length) { words.push(""); groups.push(cur.join(" ")); }
   return { words: words, groups: groups };
 }
+// One letter that changes a verb's tense is not a typo (FR-QA-2): an r before -ais, -ait, -aient (imparfait ↔ conditionnel:
+// mangeais, mangerais) or an i before -ons, -ez (présent or futur ↔ imparfait or conditionnel: irons, irions; devons, devions).
+function frTense(x, y) {
+  var s = x.length < y.length ? x : y, l = x.length < y.length ? y : x, m;
+  if (l.length !== s.length + 1) return false;
+  m = /^(.{2,})r(ais|ait|aient)$/.exec(l);
+  if (m && s === m[1] + m[2]) return true;
+  m = /^(.{2,})i(ons|ez)$/.exec(l);
+  return !!(m && s === m[1] + m[2]);
+}
 // Two normalized answers the same give or take articles left out or added in front of a word, never one article changed
 // for another (J'achète un pain is not J'achète le pain); with typo, also one typo in one word of five letters or more.
 function frSame(a, b, typo) {
@@ -373,7 +383,7 @@ function frSame(a, b, typo) {
   for (var i = 0; i < p.words.length; i++) {
     var x = p.words[i], y = q.words[i];
     if (x !== y) {
-      if (!typo || typos || y.replace(/'/g, "").length < TYPO_MIN || distance(x, y) !== 1) return false;
+      if (!typo || typos || y.replace(/'/g, "").length < TYPO_MIN || distance(x, y) !== 1 || frTense(x, y)) return false;
       typos += 1;
     }
     if (p.groups[i] && q.groups[i] && p.groups[i] !== q.groups[i]) return false;
@@ -1355,9 +1365,10 @@ function frTypo(s, where) {
   if (m) warn(where, `“${m[1]}”: French writes œ (cœur, sœur, œil, œuvre, nœud, bœuf)`);
 }
 // « Turquie », the country, is named as the English names Türkiye; « (en turc) » at the end of a source note says what
-// language the source is in (12.3): neither compares the languages (FR-QA-1)
+// language the source is in (12.3): neither compares the languages (FR-QA-1). « les Turcs », with a capital, is the
+// people, as "Turks", which the English rule doesn't name either (FR-QA-2: Ibn Battûta's « ville des Turcs », b1-u07)
 function noTurc(t, where) {
-  if (/(?<![\p{L}])(?:turcs?|turques?)(?![\p{L}])/iu.test(String(t).replace(/\(en turc\)\s*$/, ""))) warn(where, "mentions « turc »: the course never compares Turkmen with Turkish (TM-PROJECT.md 1); check that it is needed");
+  if (/(?<![\p{L}])(?:turcs?|turques?)(?![\p{L}])/u.test(String(t).replace(/\(en turc\)\s*$/, ""))) warn(where, "mentions « turc »: the course never compares Turkmen with Turkish (TM-PROJECT.md 1); check that it is needed");
 }
 function checkFrText(s, where) { sentenceCase(s, where); bareId(s, where); noTurc(s, where); }
 // 10.3: a French field equal to its English counterpart, or with English words outside *…* and code

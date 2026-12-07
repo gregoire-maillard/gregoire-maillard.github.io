@@ -1242,6 +1242,25 @@ test("French checker: est-ce que after a question word, spoken t’es and t’as
   eqJ(TKM.expand("Tu as un téléphone (sur toi)\u202f?").list, ["Tu as un téléphone\u202f?", "Tu as un téléphone sur toi\u202f?"], "an expansion keeps the narrow no-break space");
   eqJ(TKM.expand("Did you (really) go?").list, ["Did you go?", "Did you really go?"]);
 });
+test("French checker: a tense change is not a typo; tu t’étais is reflexive, not spoken (FR-QA-2)", () => {
+  const cases = [
+    ["Nous devons nous excuser.", "Nous devions nous excuser.", "wrong"], ["S’il ne pleut pas, nous irions au parc.", "S’il ne pleut pas, nous irons au parc.", "wrong"],
+    ["Si seulement j’avais de l’argent, je voyageais.", "Si seulement j’avais de l’argent, je voyagerais.", "wrong"],
+    ["Quand j’étais petit, je mangerais des bonbons.", "Quand j’étais petit, je mangeais des bonbons.", "wrong"],
+    ["Vous deviez partir.", "Vous devez partir.", "wrong"],
+    ["Si j’étais toi, je n’irai pas.", "Si j’étais toi, je n’irais pas.", "almost", "typo"],
+    ["Il mangait du pain.", "Il mangeait du pain.", "almost", "typo"],
+    ["J’ai appris que tu t’etais marie !", "J’ai appris que tu t’étais marié !", "almost", "accents"],
+    ["Tu t’étais trompé.", "Tu t’étais trompé.", "correct"], ["T’etais où ?", "Tu étais où ?", "almost", "accents"],
+    ["Tu t’es marié ?", "Tu t’es marié ?", "correct"], ["T’es où ?", "Tu es où ?", "correct"],
+  ];
+  for (const [typed, acc, verdict, note] of cases) {
+    const r = frCheck(typed, [acc]);
+    assert.equal(r.verdict, verdict, `“${typed}” for “${acc}”`);
+    if (note) assert.equal(r.note, note, `“${typed}” for “${acc}”: note`);
+  }
+  assert.equal(TKM.norm("tu t’étais marié", "fr"), "tu te étais marié", "the te of a reflexive stays");
+});
 test("answerSpec: the learner's language is the edition's (en, or fr on a French page), Turkmen answers are Turkmen", () => {
   const ex = { id: "a1-u01-l01-e01", type: "translate", from: "tk", prompt: "Salam!", accept: ["Bonjour !"] };
   assert.equal(TKM.answerSpec(ex).lang, "en");
@@ -1253,7 +1272,7 @@ test("answerSpec: the learner's language is the edition's (en, or fr on a French
 test("parity with validate.mjs: the French normalization, folds and article rule", () => {
   const V = validatorText();
   const strings = new Set(["Est-ce qu’il est là ?", "Où est-ce que tu vas ?", "Qu’est-ce que c’est ?", "Il dit que c’est ce qu’il veut.", "T’es où ? T’as faim ?", "A-t-il un livre ?", "L'école, l école, jusqu’à", "cœur, sœur, Œil", "Aýna, Ňurly, çay",
-    "au marché, aux enfants", "S’il vient, s'ils viennent", "Prends-le !", "Je ne la vois pas", "« Bonjour » — dit‑il…", "Vingt-et-un"]);
+    "au marché, aux enfants", "S’il vient, s'ils viennent", "Prends-le !", "Je ne la vois pas", "« Bonjour » — dit‑il…", "Vingt-et-un", "tu t’étais marié, t’etais où", "Nous devions partir.", "Nous devons partir.", "Je voyagerais.", "Je voyageais."]);
   const walk = v => { if (typeof v === "string") strings.add(v); else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === "object") Object.values(v).forEach(walk); };
   [LESSONS.slice(0, 20), FR_LESSONS, Object.values(FR_STRINGS)].forEach(walk);
   const norms = [];
@@ -1280,7 +1299,7 @@ test("French content: every accepted answer is correct, every rejected answer wr
 
 test("edition: a French page reads fr.json, the French tree, its own directions and its own item IDs (TM-FR.md 4.3, 5.4)", () => {
   eqJ([FRT.EDITION, FRT.C.LOCALE, FRT.C.DIRS, TKM.EDITION, TKM.C.LOCALE, TKM.C.DIRS], ["fr", "fr-FR", ["tk-fr", "fr-tk"], "en", "en-CA", ["tk-en", "en-tk"]]);
-  assert.ok(/\/assets\/data\/turkmen\/fr\/$/.test(FRT.C.DATA) && FRT.C.DATA_EN === TKM.C.DATA, FRT.C.DATA);
+  assert.ok(/\/assets\/data\/turkmen\/fr\/$/.test(FRT.C.DATA) && FRT.C.DATA === TKM.C.DATA + "fr/", FRT.C.DATA);
   eqJ(FRT.C.ALL_DIRS, ["tk-en", "en-tk", "tk-fr", "fr-tk"]);
   assert.equal(FRT.t("common.hdr.cards"), "Cartes");
   assert.equal(TKM.t("common.hdr.cards"), "Flashcards");
@@ -1292,7 +1311,6 @@ test("edition: a French page reads fr.json, the French tree, its own directions 
   eqJ([FRT.srs.format({ days: 3 }), TKM.srs.format({ days: 3 }), FRT.srs.format({ days: 45 })], ["3\u00a0jours", "3 days", "1,5\u00a0mois"]);
   eqJ([FRT.statId("a1-u01-l01-e01"), TKM.statId("a1-u01-l01-e01")], ["a1-u01-l01-e01-fr", "a1-u01-l01-e01"]);
   assert.ok(/^[a-z0-9-]{1,80}$/.test(FRT.statId("b1-u12-l04-e16")), "fits record_attempts");
-  eqJ([FRT.englishHref("cards.html"), FRT.englishHref("/turkish.html"), FRT.englishHref("https://x.org/"), TKM.englishHref("cards.html")], ["../cards.html", "/turkish.html", "https://x.org/", "cards.html"]);
   const names = FRT.progress.achievements(INDEX, FRT.progress.defaults("course", NOW), FRT.progress.defaults("cards", NOW), SETTINGS(), NOW);
   assert.equal(names.find(a => a.id === "first-lesson").en, FR_STRINGS["ach.first-lesson.name"], "achievement names from fr.json");
 });
@@ -1450,15 +1468,10 @@ test("FR-PUBLISH: turkmen/fr/privacy.html is the privacy policy in French, with 
     assert.ok(fr.includes(`href="${h}`), `the French policy links ${h} too`);
   assert.ok(!/<style>[\s\S]*<\/style>/.test(en) || fr.includes(en.match(/<style>[\s\S]*?<\/style>/)[0].slice(0, 200)), "the English policy's styles");
 });
-test("the French edition's notices: TKM.data.inEnglish tells a unit not in French yet from one not written at all", () => {
-  const ix = JSON.parse(JSON.stringify(INDEX));
-  assert.equal(FRT.data.inEnglish(null, "a1-u04"), true, "while the English index isn't known");
-  assert.equal(FRT.data.inEnglish(ix, "a1-u04-l01"), INDEX.levels[0].units[3].status === "ready", "a lesson's unit");
-  const ix2 = JSON.parse(JSON.stringify(INDEX));   // flatten() remembers an index object: change a copy
-  ix2.levels[2].units[11].status = "planned"; delete ix2.levels[2].units[11].lessons;
-  assert.equal(FRT.data.inEnglish(ix2, "b1-u12-grammar"), false, "a unit the English edition doesn't have either");
-  assert.equal(FRT.englishHref("lesson.html?id=a1-u04-l01"), "../lesson.html?id=a1-u04-l01");
-  assert.equal(TKM.englishHref("lesson.html?id=a1-u04-l01"), "lesson.html?id=a1-u04-l01", "nothing to change in English");
+test("the French edition's strings: counts, percentages, lists; no link to the English edition is left (FR-QA-2)", () => {
+  for (const k of ["englishHref"]) assert.equal(FRT[k], undefined, k);
+  for (const k of ["englishIndex", "inEnglish"]) assert.equal(FRT.data[k], undefined, "data." + k);
+  for (const k of ["common.inEnglish", "common.untranslated", "cards.edition.partial", "lesson.msg.untranslated.html"]) assert.ok(!(k in FR_STRINGS) && !(k in EN_STRINGS), k);
   assert.equal(FRT.t("common.pct", { n: 80 }), "80\u202f%"); assert.equal(TKM.t("common.pct", { n: 80 }), "80%");
   assert.equal(FRT.t("hub.ach.andMore", { list: "A, B, C", n: 1 }), "A, B, C et 1 autre");
   assert.equal(FRT.t("cards.chart.actLabel", { n: "12", days: 1, count: 1 }).includes("en 1 jour."), true);

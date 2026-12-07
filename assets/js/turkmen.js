@@ -50,7 +50,6 @@
     EDITION: EDITION,      // "en" or "fr": the learner's language
     LOCALE: FR ? "fr-FR" : "en-CA",   // numbers and dates (TM-FR.md 11.1); en-CA is what the English pages always used
     DATA: "/assets/data/turkmen/" + (FR ? "fr/" : ""),   // the edition's tree (TM-FR.md 5.1)
-    DATA_EN: "/assets/data/turkmen/",                     // the English tree, the source of truth
     APP: "daily-turkmen",
     LANG: "tk",            // the course's language code: its rows in Supabase (enrollments, activity_days…; ACCT-TK)
     APP_TURKISH: "gregoiremaillard.com/turkish",   // a Daily Turkish export: import refuses it with its own message
@@ -393,7 +392,7 @@
   function frWords(s) {
     s = s.replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/î/g, "i").replace(/û/g, "u");
     s = s.replace(/ä/g, "a").replace(/ž/g, "z").replace(/ň/g, "n").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/ý/g, "y");
-    s = s.replace(/(^|\s)t'?\s*(es|as|étais|avais)(?=\s|$)/g, "$1tu $2");   // spoken t'es, t'as for tu es, tu as (FR-QA-1)
+    s = s.replace(/(^|\s)(?<!(?:^|\s)tu\s)t'?\s*(es|as|[ée]tais|avais)(?=\s|$)/g, "$1tu $2");   // spoken t'es, t'as for tu es, tu as (FR-QA-1), not the te of tu t'es, tu t'étais (FR-QA-2)
     s = s.replace(/(^|\s)(jusqu|lorsqu|puisqu|qu|[ldjmnstc])'\s*/g, function (m, a, w) { return a + FR_ELIDED[w] + " "; });
     s = s.replace(/(^|\s)(qu|[ldjmnstc])(?=\s|$)/g, function (m, a, w) { return a + FR_ELIDED[w]; });
     s = s.replace(/(^|\s)se (ils?)(?=\s|$)/g, "$1si $2");
@@ -429,6 +428,16 @@
     if (cur.length) { words.push(""); groups.push(cur.join(" ")); }
     return { words: words, groups: groups };
   }
+    // One letter that changes a verb's tense is not a typo (FR-QA-2): an r before -ais, -ait, -aient (imparfait ↔ conditionnel:
+  // mangeais, mangerais) or an i before -ons, -ez (présent or futur ↔ imparfait or conditionnel: irons, irions; devons, devions).
+  function frTense(x, y) {
+    var s = x.length < y.length ? x : y, l = x.length < y.length ? y : x, m;
+    if (l.length !== s.length + 1) return false;
+    m = /^(.{2,})r(ais|ait|aient)$/.exec(l);
+    if (m && s === m[1] + m[2]) return true;
+    m = /^(.{2,})i(ons|ez)$/.exec(l);
+    return !!(m && s === m[1] + m[2]);
+  }
   // Two normalized answers the same give or take articles left out or added in front of a word, never one article changed
   // for another (J'achète un pain is not J'achète le pain); with typo, also one typo in one word of five letters or more.
   function frSame(a, b, typo) {
@@ -438,7 +447,7 @@
     for (var i = 0; i < p.words.length; i++) {
       var x = p.words[i], y = q.words[i];
       if (x !== y) {
-        if (!typo || typos || y.replace(/'/g, "").length < C.TYPO_MIN || distance(x, y) !== 1) return false;
+        if (!typo || typos || y.replace(/'/g, "").length < C.TYPO_MIN || distance(x, y) !== 1 || frTense(x, y)) return false;
         typos += 1;
       }
       if (p.groups[i] && q.groups[i] && p.groups[i] !== q.groups[i]) return false;
@@ -641,8 +650,8 @@
     throw new Error("Unknown content id " + id);
   }
   // The French edition reads the French tree (TM-FR.md 5.3): its index.json lists what is in French, and an ID it doesn't
-  // list as ready is refused without a request (error.code "untranslated"), so each page can say « Bientôt disponible »
-  // and link the same ID in the English edition (english(id)): no English content on a French page.
+  // list as ready is refused without a request (error.code "untranslated"): no English content on a French page. (Every
+  // unit is in French since FR-B1-4; the pages' links to the English edition for a unit that wasn't went in FR-QA-2.)
   function translated(ix, id) {
     if (/^flashcards\//.test(id)) return ((ix.flashcards && ix.flashcards.files) || []).indexOf(id) >= 0;
     if (RE.level.test(id)) return (ix.levels || []).some(function (lv) { return lv.id === id && !!lv.ready; });
@@ -666,15 +675,6 @@
     },
     // Is this ID in the edition's language yet? (always, in English)
     ready: function (ix, id) { return !FR || translated(ix, id); },
-    // The English edition's index (FR-BUILD-2): a French page reads it to tell a unit not in French yet, which links the
-    // same address in English, from one not written in either edition. Resolves to null when it can't be read.
-    englishIndex: function () { return fetchJson(C.DATA_EN + "index.json", { cache: "no-cache" }).catch(function () { return null; }); },
-    // Is this unit, or the unit of this ID, written in the English edition? True while the English index isn't known.
-    inEnglish: function (ixEn, id) {
-      if (!ixEn) return true;
-      var u = flatten(ixEn).unit[String(id).slice(0, 6)];
-      return !!u && u.status === "ready";
-    },
     // Is this card ("fc-0042") in the edition's deck? In French, only the cards of the French files listed (5.3).
     cardReady: function (ix, cardId) {
       if (!FR) return true;
@@ -1698,8 +1698,6 @@
     C: C, RE: RE, app: APP,
     // the edition and its strings (TM-FR.md 4.3, 4.4)
     EDITION: EDITION, t: t, num: num, date: date, time: time,
-    // the same page or content in the English edition: what a French page links while a file isn't in French (5.3)
-    englishHref: function (href) { return FR && !/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(href) ? "../" + href : href; },
     // the exercise ID sent to item_stats (5.4): a translation into French is another task than one into English
     statId: function (id) { return FR ? id + "-fr" : id; },
     // helpers
