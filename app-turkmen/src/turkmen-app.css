@@ -471,3 +471,9 @@ html[data-app] .tbub .btn { margin-top: auto; min-height: 42px; background: var(
 html[data-app] .tpal { position: absolute; top: 4px; display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; }
 html[data-app] .tpal .say { padding: 3px 9px; border-radius: 9px; background: #fff; border: 1px solid var(--line); box-shadow: 0 3px 10px rgb(0 0 0 / .06); font-family: var(--serif, "Lora"), Georgia, serif; font-weight: 600; font-size: 14px; color: var(--ink); white-space: nowrap; }
 html[data-app] .tpal svg { display: block; border-radius: 50%; }
+
+/* ── APP-FR ── */
+/* The French tab labels are longer ("Entraînement"): on the narrowest iPhones (320 points: an SE of the first
+   generation, or Display Zoom) they are a touch smaller and tighter, so the five tabs keep equal widths. */
+.app-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 359px) { html[lang="fr"] .app-tab .app-lbl { font-size: 10px; letter-spacing: -.3px; white-space: nowrap; } }

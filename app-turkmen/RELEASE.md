@@ -53,4 +53,12 @@ Without these, the export stops on "requires a provisioning profile with the App
 
 Push › Actions › **iOS (Daily Turkmen)** › Run workflow with a new version (`1.1`) › App Store Connect › **+ Version** › pick the
 build › What's New › submit. After a content change on the website, the build may stop on a 4+ rule that no longer matches its
-text, or on a new word the guard catches: `npm run build` in `app-turkmen/` says which; adjust `scripts/content-4plus.mjs`.
+text, or on a new word the guard catches: `npm run build` in `app-turkmen/` says which; adjust `scripts/content-4plus.mjs` (or `content-4plus-fr.mjs` for the French course).
+
+**Version 1.1 (the course in French, APP-FR).** Push › Actions › **iOS (Daily Turkmen)** › Run workflow with version `1.1`. In App
+Store Connect: **+ Version** `1.1` › the build › What's New in English; then, in the language menu at the top right, add
+**French (France)** and paste its name, subtitle, promotional text, description, keywords and What's New (all in
+`store/listing.md`, "French (France)"). Also update the English description and the App Review notes from `listing.md` (they now
+mention the French course). The Age Rating answers don't change. Before submitting, check on the TestFlight build: a fresh
+install opens in French on an Apple Account of the App Store of France and in English elsewhere; Settings › Language switches
+both ways; the widget and a reminder speak the course's language.

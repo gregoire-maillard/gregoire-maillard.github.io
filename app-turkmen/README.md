@@ -9,8 +9,8 @@ which it loads nothing from. The website stays the only source: the app is rebui
 | Path | What it is |
 |---|---|
 | `capacitor.config.json` | App id `app.dailyturkmen`, name "Daily Turkmen", white background, edge to edge, dark status bar text, keyboard resizes the web view |
-| `scripts/build-www.mjs` | Builds `www/` from the site: the files of the dailyturkmen.app mirror (`sync-dailyturkmen.yml`), the pages of `turkmen/` moved to the root as the mirror does, the Google tag removed, `<html data-app="ios">` on every page (`TKM.app`), `viewport-fit=cover` and the app stylesheet, "Buy me a cup of tea" and the header's Daily Turkish mark left out, links to Daily Turkish sent to dailyturkish.app (Safari), "on this iPhone" for "in this browser", the sign-in library from `vendor/` and emailed links to dailyturkmen.app, the app-only scripts added; then fails if a Google tag or a tip link is left or a page refers to a file that isn't in `www/` |
-| `scripts/content-4plus.mjs`, `scripts/content-filter.mjs` | **App only.** The course for a 4+ age rating (below) |
+| `scripts/build-www.mjs` | Builds `www/` from the site: the files of the dailyturkmen.app mirror (`sync-dailyturkmen.yml`), the pages of `turkmen/` moved to the root and those of `turkmen/fr/` to `fr/` as the mirror does, the Google tag removed, `<html data-app="ios">` on every page (`TKM.app`), `viewport-fit=cover` and the app stylesheet, "Buy me a cup of tea" and the header's Daily Turkish mark left out, links to Daily Turkish sent to dailyturkish.app (Safari), "on this iPhone" for "in this browser", the sign-in library from `vendor/` and emailed links to dailyturkmen.app, the app-only scripts added; then fails if a Google tag or a tip link is left or a page refers to a file that isn't in `www/` |
+| `scripts/content-4plus.mjs`, `scripts/content-4plus-fr.mjs`, `scripts/content-filter.mjs` | **App only.** The course for a 4+ age rating, in English and in French (below) |
 | `src/turkmen-app.js` | **App only.** Tab bar, daily reminder, Export/Import, haptics, status bar, keyboard, widget, rating prompt, Speed round, welcome. A fork of `app/src/turkish-app.js` |
 | `src/turkmen-app.css` | **App only.** Notch and home indicator, the tab bar and the app's look of the pages. A fork of `app/src/turkish-app.css`, in the Daily Turkmen green |
 | `icon.svg` | Source of the app icon (the favicon's book and *göl*, full bleed) |
@@ -40,6 +40,33 @@ character in the top bar and the welcome is copied from the hub's greeter (`#hel
 `turkmen/index.html` itself, and the Profile tab shows a person icon; the hub doesn't mark the unit in progress, so
 `turkmen-app.js` does (`.is-here`); a unit shown as one row drops the hub's node grid.
 
+## Two editions: English and French (APP-FR, version 1.1)
+
+The app carries the course for English speakers and the course for French speakers (`turkmen/fr/`, `assets/data/turkmen/fr/`,
+[turkmen/TM-FR.md](../turkmen/TM-FR.md)), as dailyturkmen.app does: `www/` holds the English pages at the root and the French
+ones in `www/fr/`, each course filtered for 4+ by its own rules (`content-4plus.mjs`, `content-4plus-fr.mjs`, below).
+
+- **Which one opens.** The edition is stored where the website's switch stores it: `localStorage` `tkm:v1:edition`, `"en"` or
+  `"fr"`. The English hub, where the app starts, opens `fr/index.html` before drawing anything when it says `"fr"` (an inline
+  script `build-www.mjs` adds to the app's copy only).
+- **The first time**, nothing is stored: `turkmen-app.js` asks the native `WidgetBridge.storefront()` (StoreKit's
+  `Storefront.current`, in `ios/App/App/SceneDelegate.swift`) for the App Store's country. `FRA` (France) opens the French
+  course, any other country the English one; if StoreKit doesn't answer within 3 seconds, the iPhone's first language decides.
+  The choice is stored, so this happens once. The green screen shows again on the French hub, so the switch isn't seen. To
+  open more App Stores in French (Belgium, Switzerland, Canada…), add their codes to `FR_STOREFRONTS` in `turkmen-app.js`.
+- **Learners from version 1.0** (lessons or cards already done, nothing stored) keep English; on the App Store of France a card
+  on the Course tab offers the French course, once.
+- **Settings › Language**, the first card of the Settings tab: English or Français. The same view opens in the other edition.
+  Progress, profile, settings and the export file are shared (TM-FR.md 5.4); the flashcards keep one schedule per direction.
+- **The app's own words** (tab bar, Practice, Speed round, welcome, reminders and their notifications, Backup, Haptics, the
+  widget) are in the edition of the page: `tx(english, french)` in `turkmen-app.js`, with France's typography put in by
+  `typo()`. The reminders' proverbs use the French interlude's translations (B1 unit 12). The widget reads `lang` from the
+  data the app hands it, and before that follows the iPhone's language. On a 320-point screen the French tab labels are set a
+  little smaller (`turkmen-app.css`, APP-FR).
+- **iOS knows the app speaks French**: `en.lproj` and `fr.lproj` (`InfoPlist.strings`, the app's name) and
+  `CFBundleLocalizations` make the App Store list English and French, and give French iPhones the system's own controls in
+  French inside the app (share sheet, file picker, time picker).
+
 ## The course for a 4+ age rating (app only)
 
 `build-www.mjs` copies the course into `www/`, then `content-filter.mjs` applies `content-4plus.mjs` to that copy only:
@@ -63,6 +90,16 @@ name, expected; the morphology engine accepts every reworded conjugation; `test.
 *Kakam käte surat çeker*, *Bu ýerde surat çekip bolmaýar*, *Sen bu ýerde surat çekmeli däl*, *Bu ýerde surat çekmek gadagan*,
 *Surat çekmeýän adamlar köp*, *Bu ýerde surat çekilmeýär*, *Kakam surat çekmegi taşlady*), the *fotosurat* card, and the app's own
 words: *Şu gün azajyk türkmençe?*, *Başla!* (beside the next lesson), *Ajaýyp!*, *Gowy!*, *Ýene bir gezek?*, *Gutlaýarys!* (the proverbs come from B1 unit 12).
+
+**The French edition** gets the same treatment from `content-4plus-fr.mjs` (the same Turkmen edits, the French around them
+reworded): « fumer » becomes « prendre des photos », with « ne… pas de photos » after a negative (*Mon père prend parfois des
+photos*, « Défense de prendre des photos », the lesson b1-u10-l02 titled so), the same cuts in the interludes, and *fotosurat*
+added in French. Its guard has the English words (the French tree cites English sources) and the same kinds in French, but not
+the English *coup*, which « du premier coup » and « tout à coup » would match; « coup d’État » is matched instead. Harmless
+matches allowed: « des deux sexes », « un vent violent », « le smoking du soir » (a dinner jacket), the 1991 coup.
+
+**For the French review** (AI-written, not yet checked): the French of these rewrites (all in `content-4plus-fr.mjs`) and of the
+app's own strings (`turkmen-app.js`, `tx(…)`, and the widget).
 
 ## Build and look
 

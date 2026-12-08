@@ -678,6 +678,30 @@
         said();
       }
 
+      // APP-FR: Settings › Language, at the top: the course for English speakers or for French speakers. Progress, profile
+      // and settings are the same in both (TM-FR.md 5.4). The choice is stored where the website's switch stores it
+      // (tkm:v1:edition), and the same view opens in the other edition; the English hub, where the app starts, then
+      // opens fr/ by itself (build-www.mjs).
+      var setGrid = doc.querySelector("#settings .set-grid");
+      if (setGrid && !doc.getElementById("s-edition")) {
+        var lf = doc.createElement("fieldset");
+        lf.className = "set";
+        lf.id = "s-edition";
+        lf.innerHTML = "<legend>" + tx("Language", "Langue") + "</legend>" +
+          '<div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">' +
+          '<label><input type="radio" name="app-ed" value="en"' + (FR ? "" : " checked") + '><span lang="en">English<small>for English speakers</small></span></label>' +
+          '<label><input type="radio" name="app-ed" value="fr"' + (FR ? " checked" : "") + '><span lang="fr">Français<small>pour les francophones</small></span></label></div>' +
+          '<p class="help">' + tx("The language of the lessons, the explanations and the app. Your progress, your profile and your settings are the same in both.",
+            "La langue des leçons, des explications et de l’app. Ta progression, ton profil et tes réglages sont les mêmes dans les deux.") + "</p>";
+        setGrid.insertBefore(lf, setGrid.firstChild);
+        lf.addEventListener("change", function (e) {
+          var v = e.target && e.target.value;
+          if ((v !== "en" && v !== "fr") || (v === "fr") === FR) return;
+          try { root.localStorage.setItem(ED_KEY, v); } catch (err) { /* this time only */ }
+          root.location.replace(otherEdition(v === "fr"));
+        });
+      }
+
       // First launch: a welcome from the character, straight into lesson 1.
       var welcomed = ls("tkm:app:welcomed");
       if (!welcomed && !Object.keys(store.course().lessons || {}).length) {
@@ -843,7 +867,7 @@
           body.innerHTML = '<div class="sp-end">' + avatar(84) + '<p class="sp-score">' + right + "/" + qs.length + "</p>" +
             "<p>" + (right === qs.length ? tx("Ajaýyp! Every word right", "Ajaýyp ! Tous les mots justes") : right >= 7 ? tx("Berekella! Well played", "Berekella ! Bien joué")
               : right >= 4 ? tx("Gowy! Keep going", "Gowy ! Continue comme ça") : tx("Ýene bir gezek? Try again", "Ýene bir gezek ? Réessaie")) +
-            " · " + secs + tx(" s", " s") + (xp ? " · +" + xp + " XP" : "") + "</p>" +
+            " · " + tx(secs + " s", secs + " s") + (xp ? " · +" + xp + " XP" : "") + "</p>" +
             (record ? '<p class="sp-rec">' + tx("New best score!", "Nouveau record !") + "</p>" : best.best ? '<p class="sp-best">' + tx("Your best: ", "Ton record : ") + best.best + "/10</p>" : "") +
             '<div class="sp-acts"><button type="button" class="btn primary" data-sp="again">' + tx("Play again", "Rejouer") + '</button><button type="button" class="btn" data-sp="done">' +
             tx("Done", "Terminé") + "</button></div></div>";
@@ -973,7 +997,59 @@
     try { return Cap.isPluginAvailable(name) ? Cap.registerPlugin(name) : null; } catch (e) { return null; }
   }
   var Haptics = plugin("Haptics"), Filesystem = plugin("Filesystem"), Share = plugin("Share"),
-      StatusBar = plugin("StatusBar"), Keyboard = plugin("Keyboard");
+      StatusBar = plugin("StatusBar"), Keyboard = plugin("Keyboard"), WidgetBridge = plugin("WidgetBridge");
+
+  // ── APP-FR: the edition, the first time ──
+  // Until an edition is stored (tkm:v1:edition), the App Store's country decides: WidgetBridge.storefront() asks
+  // StoreKit (App/SceneDelegate.swift); the App Store of France opens the French course, every other the English one.
+  // If StoreKit can't say within 3 seconds, the iPhone's first language decides. The choice is stored, so it is made
+  // once; Settings › Language changes it. A learner who already studied in English (the app had only English before
+  // version 1.1) keeps English, and on the App Store of France a card offers the French course, once.
+  // To open more App Stores in French (Belgium BEL, Switzerland CHE, Luxembourg LUX, Monaco MCO, Canada CAN…), add
+  // their ISO 3166-1 alpha-3 codes here.
+  var FR_STOREFRONTS = ["FRA"];
+  (function firstEdition() {
+    var stored = null;
+    try { stored = root.localStorage.getItem(ED_KEY); } catch (e) { return; }
+    if (stored === "en" || stored === "fr") return;
+    var studied = false;
+    try { studied = Object.keys(TKM.store.course().lessons || {}).length > 0 || Object.keys(TKM.store.cards().cards || {}).length > 0; } catch (e) { studied = false; }
+    var asked = WidgetBridge ? WidgetBridge.storefront() : Promise.reject(new Error("no WidgetBridge"));
+    var late = new Promise(function (res, rej) { setTimeout(function () { rej(new Error("StoreKit took too long")); }, 3000); });
+    Promise.race([asked, late]).then(function (r) { return r && r.countryCode ? String(r.countryCode).toUpperCase() : null; }, function () { return null; })
+      .then(function (country) {
+        var nav = root.navigator || {}, lang = String((nav.languages && nav.languages[0]) || nav.language || "");
+        var fr = country ? FR_STOREFRONTS.indexOf(country) >= 0 : /^fr(?:-|$)/i.test(lang);
+        var keep = studied ? (FR ? "fr" : "en") : (fr ? "fr" : "en");
+        try { root.localStorage.setItem(ED_KEY, keep); } catch (e) { return; }
+        if (studied) { if (fr && !FR) offerFrench(); return; }
+        if (fr !== FR) {
+          try { root.sessionStorage.setItem("tkm:app:splash-again", "1"); } catch (e) { /* no second splash */ }
+          root.location.replace(otherEdition(fr));
+        }
+      });
+  })();
+  // The card for an English learner on the App Store of France, above the tab bar, in French.
+  function offerFrench() {
+    if (!/\/(index\.html)?$/.test(root.location.pathname) || document.querySelector(".app-ask, .app-welcome")) return;
+    try { if (root.localStorage.getItem("tkm:app:fr-offer")) return; root.localStorage.setItem("tkm:app:fr-offer", "1"); } catch (e) { return; }
+    var pic = charPic(44), box = document.createElement("div");
+    box.className = "app-ask";
+    box.lang = "fr";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", "Daily Turkmen en français");
+    box.innerHTML = (pic ? '<span class="app-ask-av">' + pic + "</span>" : "") +
+      "<div><b>" + typo("Daily Turkmen existe en français !") + "</b>" +
+      typo("Le même cours, expliqué pour les francophones. Ta progression, ton profil et tes réglages restent les mêmes ; tu peux changer de langue à tout moment dans les Réglages.") +
+      '<div class="app-ask-btns"><button type="button" class="yes">Passer au français</button>' +
+      '<button type="button" class="no">Rester en anglais</button></div></div>';
+    document.body.appendChild(box);
+    box.querySelector(".no").addEventListener("click", function () { box.remove(); });
+    box.querySelector(".yes").addEventListener("click", function () {
+      try { root.localStorage.setItem(ED_KEY, "fr"); } catch (e) { /* this time only */ }
+      root.location.replace(otherEdition(true));
+    });
+  }
   var tstore = TKM.store;
   var reduce = !!(root.matchMedia && root.matchMedia("(prefers-reduced-motion: reduce)").matches);
   function quietly(p) { return p && p.catch ? p.catch(function (e) { if (root.console) console.warn("Daily Turkmen:", e); }) : p; }
@@ -990,7 +1066,7 @@
     var saveAndShare = function (name, text) {
       return Filesystem.writeFile({ path: name, data: text, directory: "DOCUMENTS", encoding: "utf8", recursive: true })
         .then(function (r) {
-          return Share.share({ title: name, files: [r.uri], dialogTitle: "Keep a copy of your progress" }).catch(function (e) {
+          return Share.share({ title: name, files: [r.uri], dialogTitle: tx("Keep a copy of your progress", "Garder une copie de ta progression") }).catch(function (e) {
             // Closing the sheet isn't an error: the file is still in Files › On My iPhone › Daily Turkmen.
             if (!/cancel/i.test((e && e.message) || "")) throw e;
           });
@@ -1007,7 +1083,7 @@
         .catch(function (err) {
           if (root.console) console.warn("Daily Turkmen export:", err);
           var ps = document.getElementById("p-status");
-          if (ps) ps.textContent = "The file couldn't be saved on this iPhone. Try again, or restart the app.";
+          if (ps) ps.textContent = tx("The file couldn't be saved on this iPhone. Try again, or restart the app.", "Le fichier n’a pas pu être enregistré sur cet iPhone. Réessaie, ou redémarre l’app.");
         });
     }, true);
   }
@@ -1090,9 +1166,10 @@
     var fs = document.createElement("fieldset");
     fs.className = "set";
     fs.id = "s-haptics";
-    fs.innerHTML = '<legend>Haptics</legend>' +
-      '<label class="check"><input type="checkbox" id="s-hap-on"><span>Haptic feedback' +
-      '<small>A light tap for right and wrong answers, a finished lesson and the daily goal</small></span></label>';
+    fs.innerHTML = "<legend>" + tx("Haptics", "Vibrations") + "</legend>" +
+      '<label class="check"><input type="checkbox" id="s-hap-on"><span>' + tx("Haptic feedback", "Retour haptique") +
+      "<small>" + tx("A light tap for right and wrong answers, a finished lesson and the daily goal",
+        "Une légère vibration pour les bonnes et les mauvaises réponses, une leçon terminée et l’objectif du jour") + "</small></span></label>";
     grid.insertBefore(fs, grid.querySelector("fieldset.set.wide"));
     var box = fs.querySelector("#s-hap-on");
     box.checked = hOn;
@@ -1136,17 +1213,18 @@
 
   // ── The home-screen widget (APP-9g): the streak and the word of each of the next 7 days, handed to the native
   //    WidgetBridge (App/SceneDelegate.swift), which keeps them in the App Group the widget reads. ──
-  var WidgetBridge = plugin("WidgetBridge"), wTimer = null;
+  // APP-FR: the meanings in the edition's language, and the widget's own words too ("lang").
+  var wTimer = null;
   function widgetUpdate() {
     if (!WidgetBridge) return;
     TKM.data.deck().then(function (deck) {
       var course = tstore.course(), settings = tstore.settings(), now = Date.now();
       var map = dayWords(deck, tstore.cards(), settings, now, 7), words = [];
       Object.keys(map).sort().forEach(function (d) {
-        var c = map[d]; words.push({ day: d, tk: c.tk, en: String((c.en && c.en[0]) || "") });
+        var c = map[d]; words.push({ day: d, tk: c.tk, en: String((gl(c) && gl(c)[0]) || "") });
       });
       var sk = course.streak || {};
-      var data = { streak: sk.current || 0, last: sk.last || null, hour: typeof settings.dayStartHour === "number" ? settings.dayStartHour : 4, words: words };
+      var data = { streak: sk.current || 0, last: sk.last || null, hour: typeof settings.dayStartHour === "number" ? settings.dayStartHour : 4, words: words, lang: FR ? "fr" : "en" };
       return WidgetBridge.update({ json: JSON.stringify(data) });
     }).catch(function (e) { if (root.console) console.warn("Daily Turkmen widget:", e); });
   }
@@ -1218,14 +1296,16 @@
   var timer = null;
   function soon() { clearTimeout(timer); timer = setTimeout(reschedule, 400); }
 
+  // "19:00" in English, « 19 h » or « 8 h 30 » in French (TM-FR.md 11.2).
+  function clock(h, m) { return FR ? h + "\u00a0h" + (m ? "\u00a0" + pad(m) : "") : pad(h) + ":" + pad(m); }
   function when(d) {
-    var now = new Date(), t = pad(d.getHours()) + ":" + pad(d.getMinutes());
+    var now = new Date(), t = clock(d.getHours(), d.getMinutes());
     var a = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     var b = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
     var gap = Math.round((b - a) / 864e5);
-    if (gap === 0) return "today at " + t;
-    if (gap === 1) return "tomorrow at " + t;
-    return d.toLocaleDateString("en-GB", { weekday: "long" }) + " at " + t;
+    if (gap === 0) return tx("today at ", "aujourd’hui à ") + t;
+    if (gap === 1) return tx("tomorrow at ", "demain à ") + t;
+    return d.toLocaleDateString(FR ? "fr-FR" : "en-GB", { weekday: "long" }) + tx(" at ", " à ") + t;
   }
 
   // ── Settings card on the hub ──
@@ -1240,10 +1320,11 @@
     var fs = document.createElement("fieldset");
     fs.className = "set";
     fs.id = "s-reminder";
-    fs.innerHTML = '<legend>Daily reminder</legend>' +
-      '<label class="check"><input type="checkbox" id="s-rem-on"><span>Remind me to study' +
-      '<small>A word of the day and a nudge to study, on alternate days; skipped once today\'s goal is met</small></span></label>' +
-      '<label class="field" for="s-rem-time">Time<span class="ctl"><input type="time" id="s-rem-time" step="300"></span></label>' +
+    fs.innerHTML = "<legend>" + tx("Daily reminder", "Rappel quotidien") + "</legend>" +
+      '<label class="check"><input type="checkbox" id="s-rem-on"><span>' + tx("Remind me to study", "Me rappeler d’étudier") +
+      "<small>" + tx("A word of the day and a nudge to study, on alternate days; skipped once today's goal is met",
+        "Un mot du jour et un petit rappel, un jour sur deux ; rien une fois l’objectif du jour atteint") + "</small></span></label>" +
+      '<label class="field" for="s-rem-time">' + tx("Time", "Heure") + '<span class="ctl"><input type="time" id="s-rem-time" step="300"></span></label>' +
       '<p class="help" id="s-rem-help" aria-live="polite"></p>';
     grid.insertBefore(fs, grid.querySelector("fieldset.set.wide"));
     ui = { on: fs.querySelector("#s-rem-on"), time: fs.querySelector("#s-rem-time"), help: fs.querySelector("#s-rem-help") };
@@ -1271,11 +1352,15 @@
     ui.time.value = state.time;
     ui.time.disabled = !state.on || notAsked;
     var msg;
-    if (!state.on || notAsked) msg = "Off. Turn it on to get a word of the day or a nudge at the time you choose.";
-    else if (denied) msg = "Notifications are turned off for Daily Turkmen. Turn them on in the iPhone's Settings, under Notifications › Daily Turkmen.";
-    else if (next) msg = "Next reminder " + when(next) + ". After 3 days without studying, you get one last nudge, then nothing until you're back.";
-    else if (goalMet) msg = "On. Today's goal is met, so the next reminder is tomorrow.";
-    else msg = "On, resting: after 3 days away you got one last nudge. Finish a lesson or some cards and the reminders start again.";
+    if (!state.on || notAsked) msg = tx("Off. Turn it on to get a word of the day or a nudge at the time you choose.",
+      "Désactivé. Active-le pour recevoir un mot du jour ou un petit rappel à l’heure de ton choix.");
+    else if (denied) msg = tx("Notifications are turned off for Daily Turkmen. Turn them on in the iPhone's Settings, under Notifications › Daily Turkmen.",
+      "Les notifications sont désactivées pour Daily Turkmen. Active-les dans les Réglages de l’iPhone, sous Notifications › Daily Turkmen.");
+    else if (next) msg = tx("Next reminder " + when(next) + ". After 3 days without studying, you get one last nudge, then nothing until you're back.",
+      "Prochain rappel " + when(next) + ". Après 3 jours sans étudier, tu reçois un dernier rappel, puis plus rien jusqu’à ton retour.");
+    else if (goalMet) msg = tx("On. Today's goal is met, so the next reminder is tomorrow.", "Activé. L’objectif du jour est atteint : le prochain rappel est pour demain.");
+    else msg = tx("On, resting: after 3 days away you got one last nudge. Finish a lesson or some cards and the reminders start again.",
+      "Activé, en pause : après 3 jours d’absence, tu as reçu un dernier rappel. Termine une leçon ou quelques flashcards, et les rappels reprennent.");
     ui.help.textContent = msg;
   }
 
@@ -1297,11 +1382,14 @@
       var box = document.createElement("div");
       box.className = "app-ask";
       box.setAttribute("role", "dialog");
-      box.setAttribute("aria-label", "Daily reminders");
+      var at = parseTime(state.time) || { h: 19, m: 0 };
+      box.setAttribute("aria-label", tx("Daily reminders", "Rappels quotidiens"));
       box.innerHTML = (pic ? '<span class="app-ask-av">' + pic + "</span>" : "") +
-        '<div><b>A little Turkmen every day?</b>One notification a day at ' + state.time + ': a word of the day, or a nudge to keep your streak. ' +
-        'Change the time or turn it off in Settings.<div class="app-ask-btns"><button type="button" class="yes">Turn on reminders</button>' +
-        '<button type="button" class="no">Not now</button></div></div>';
+        "<div><b>" + tx("A little Turkmen every day?", "Un peu de turkmène chaque jour ?") + "</b>" +
+        tx("One notification a day at " + clock(at.h, at.m) + ": a word of the day, or a nudge to keep your streak. Change the time or turn it off in Settings.",
+          "Une notification par jour, à " + clock(at.h, at.m) + " : un mot du jour, ou un petit rappel pour garder ta série. Change l’heure ou désactive-la dans les Réglages.") +
+        '<div class="app-ask-btns"><button type="button" class="yes">' + tx("Turn on reminders", "Activer les rappels") + "</button>" +
+        '<button type="button" class="no">' + tx("Not now", "Plus tard") + "</button></div></div>";
       document.body.appendChild(box);
       var done = function () { box.remove(); };
       box.querySelector(".no").addEventListener("click", function () {

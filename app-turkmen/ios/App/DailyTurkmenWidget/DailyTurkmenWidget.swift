@@ -4,6 +4,8 @@
 // App/SceneDelegate.swift and app-turkmen/src/turkmen-app.js). This widget reads it, works out from the date whether today
 // already counts for the streak, and picks that day's word from the list the app sent (a week ahead), so it stays
 // right for a few days even when the app isn't opened. It refreshes at each new learning day.
+// APP-FR: in the language of the course the app was last used in ("lang": "fr" or "en"; the meanings come in it too),
+// and, before the app has sent anything, in French on an iPhone whose first language is French.
 import WidgetKit
 import SwiftUI
 
@@ -23,6 +25,7 @@ struct WidgetData: Decodable {
     let last: String?
     let hour: Int
     let words: [WidgetWord]
+    let lang: String?
 }
 
 struct DTEntry: TimelineEntry {
@@ -31,7 +34,11 @@ struct DTEntry: TimelineEntry {
     let doneToday: Bool
     let word: String
     let meaning: String
+    let fr: Bool
 }
+
+private let deviceFrench = Locale.preferredLanguages.first?.hasPrefix("fr") ?? false
+private func tr(_ fr: Bool, _ en: String, _ french: String) -> String { fr ? french : en }
 
 private func learningDay(_ date: Date, hour: Int) -> String {
     let cal = Calendar.current
@@ -48,8 +55,9 @@ private func loadData() -> WidgetData? {
 
 private func entry(at date: Date, data: WidgetData?) -> DTEntry {
     guard let d = data else {
-        return DTEntry(date: date, streak: 0, doneToday: false, word: "salam", meaning: "hello")
+        return DTEntry(date: date, streak: 0, doneToday: false, word: "salam", meaning: tr(deviceFrench, "hello", "bonjour"), fr: deviceFrench)
     }
+    let fr = d.lang.map { $0 == "fr" } ?? deviceFrench
     let today = learningDay(date, hour: d.hour)
     let yesterday = learningDay(date.addingTimeInterval(-86400), hour: d.hour)
     var streak = 0
@@ -58,12 +66,12 @@ private func entry(at date: Date, data: WidgetData?) -> DTEntry {
         if last == today { streak = d.streak; done = true } else if last == yesterday { streak = d.streak }
     }
     let w = d.words.first(where: { $0.day == today }) ?? d.words.last
-    return DTEntry(date: date, streak: streak, doneToday: done, word: w?.tk ?? "salam", meaning: w?.en ?? "hello")
+    return DTEntry(date: date, streak: streak, doneToday: done, word: w?.tk ?? "salam", meaning: w?.en ?? tr(fr, "hello", "bonjour"), fr: fr)
 }
 
 struct Provider: TimelineProvider {
     func placeholder(in context: Context) -> DTEntry {
-        DTEntry(date: Date(), streak: 7, doneToday: true, word: "salam", meaning: "hello")
+        DTEntry(date: Date(), streak: 7, doneToday: true, word: "salam", meaning: tr(deviceFrench, "hello", "bonjour"), fr: deviceFrench)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (DTEntry) -> Void) {
@@ -95,10 +103,13 @@ struct StreakView: View {
                 .font(.system(size: 20, weight: .semibold))
                 .foregroundColor(entry.streak > 0 ? Color.orange : muted.opacity(0.5))
             VStack(alignment: .leading, spacing: 0) {
-                Text(entry.streak > 0 ? "\(entry.streak) day\(entry.streak == 1 ? "" : "s")" : "No streak")
+                Text(entry.streak > 0
+                     ? (entry.fr ? "\(entry.streak) jour\(entry.streak == 1 ? "" : "s")" : "\(entry.streak) day\(entry.streak == 1 ? "" : "s")")
+                     : tr(entry.fr, "No streak", "Pas de série"))
                     .font(.system(size: 17, weight: .bold))
                     .foregroundColor(ink)
-                Text(entry.streak == 0 ? "Start one today" : entry.doneToday ? "Done today" : "Keep it today")
+                Text(entry.streak == 0 ? tr(entry.fr, "Start one today", "Commence aujourd’hui")
+                     : entry.doneToday ? tr(entry.fr, "Done today", "Fait aujourd’hui") : tr(entry.fr, "Keep it today", "Garde-la aujourd’hui"))
                     .font(.system(size: 11, weight: .medium))
                     .foregroundColor(entry.doneToday ? Color(red: 0.18, green: 0.49, blue: 0.31) : Color(red: 0.698, green: 0.227, blue: 0.180))
             }
@@ -110,7 +121,7 @@ struct WordView: View {
     let entry: DTEntry
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("WORD OF THE DAY")
+            Text(tr(entry.fr, "WORD OF THE DAY", "MOT DU JOUR"))
                 .font(.system(size: 9.5, weight: .bold))
                 .foregroundColor(muted)
             Text(entry.word)
@@ -170,7 +181,7 @@ struct DailyTurkmenHomeWidget: Widget {
             DTWidgetView(entry: entry)
         }
         .configurationDisplayName("Daily Turkmen")
-        .description("Your streak and the word of the day.")
+        .description(Text(tr(deviceFrench, "Your streak and the word of the day.", "Ta série et le mot du jour.")))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

@@ -7,7 +7,8 @@ import StoreKit
 // APP-9g: the app's own view controller registers WidgetBridge, the small plugin that hands the home-screen widget
 // its data: turkmen-app.js calls WidgetBridge.update({ json }) and the JSON lands in the shared App Group, where
 // DailyTurkmenWidget reads it. APP-9j: requestReview() shows Apple's rating prompt (iOS decides whether it appears,
-// at most three times a year), which turkmen-app.js asks for at a happy moment.
+// at most three times a year), which turkmen-app.js asks for at a happy moment. APP-FR: storefront() gives the country of
+// the App Store, so the app opens in French on the App Store of France the first time.
 class AppViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(WidgetBridgePlugin())
@@ -46,7 +47,8 @@ public class WidgetBridgePlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "WidgetBridge"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "update", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "storefront", returnType: CAPPluginReturnPromise)
     ]
 
     @objc public func update(_ call: CAPPluginCall) {
@@ -59,6 +61,16 @@ public class WidgetBridgePlugin: CAPPlugin, CAPBridgedPlugin {
             WidgetCenter.shared.reloadAllTimelines()
         }
         call.resolve()
+    }
+
+    // APP-FR: the country of the App Store this iPhone's Apple Account uses, as StoreKit gives it (ISO 3166-1 alpha-3,
+    // "FRA" for France), or "" when StoreKit can't say. turkmen-app.js reads it once, the first time the app starts,
+    // to open the course in French on the App Store of France and in English elsewhere.
+    @objc public func storefront(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            let code = await Storefront.current?.countryCode
+            call.resolve(["countryCode": code ?? ""])
+        }
     }
 
     @objc public func requestReview(_ call: CAPPluginCall) {
