@@ -24,10 +24,37 @@
  * Ajaýyp, Gowy, Ýene bir gezek, Gutlaýarys) is for the native review.
  * The APP-… tags in the comments refer to Daily Turkish's log (turkish/PROJECT.md), where each touch was decided.
  * Notification ids 7001–7014 belong to this file.
+ *
+ * APP-FR: two editions, as on dailyturkmen.app: the course for English speakers at the root of the app, the course for
+ * French speakers in fr/ (build-www.mjs copies both). Everything this file writes (tabs, cards, notifications, the
+ * widget) is in the edition of the page it runs on. Settings › Language switches; the first time, the App Store's
+ * country decides (French on the App Store of France, English elsewhere; see firstEdition() below).
  */
 (function () {
   "use strict";
   var root = window;
+
+  // ── APP-FR: the page's edition ──
+  // turkmen.js reads the edition from <html lang> (turkmen/TM-FR.md 4.3); so does this file. BASE is the folder of the
+  // edition's pages ("/" or "/fr/"). tx(english, french) picks the words; the French is written here with plain spaces
+  // and typo() puts in France's typography (TM-FR.md 11.3): a narrow no-break space before ; ! ? and inside « », a
+  // no-break space before : and after a number. The edition is stored as the website's switch stores it
+  // (localStorage tkm:v1:edition, "en" or "fr", outside the progress and its export).
+  var FR = !!(root.document && root.document.documentElement && root.document.documentElement.lang === "fr");
+  var BASE = FR ? "/fr/" : "/";
+  var ED_KEY = "tkm:v1:edition";
+  function typo(s) {
+    return String(s).replace(/ ([;!?])/g, "\u202f$1").replace(/ :/g, "\u00a0:").replace(/« /g, "«\u202f").replace(/ »/g, "\u202f»")
+      .replace(/(\d) (?=[A-Za-zÀ-ÿ])/g, "$1\u00a0");
+  }
+  function tx(en, fr) { return FR ? typo(fr) : en; }
+  function pl(n, one, other) { return (FR ? n <= 1 : n === 1) ? one : other; }   // French: 0 and 1 take the singular
+  // The same page in the other edition (index.html#settings ↔ fr/index.html#settings).
+  function otherEdition(fr) {
+    var loc = root.location, page = loc.pathname.replace(/^.*\//, "") || "index.html";
+    return (fr ? "/fr/" : "/") + page + loc.search + loc.hash;
+  }
+
   var KEY = "tkm:app:reminder";
   var FIRST_ID = 7001, DAYS = 14;
   // On by default (APP-9d): it only sends anything once iOS has allowed notifications, which the app offers once.
@@ -35,7 +62,15 @@
 
   // The everyday nudges: proverbs from the course's own interlude on Turkmen proverbs (B1 unit 12, sourced there), with
   // their meaning, and a few plain reminders (their Turkmen, "Şu gün azajyk türkmençe?", is for the native review).
-  var MESSAGES = [
+  // In French, the proverbs' meanings are the French interlude's (fr/culture/b1-u12.json).
+  var MESSAGES = FR ? [
+    { title: "Işlemedik – dişlemez", body: typo("Qui n’a pas travaillé ne mangera pas. Le travail du jour : une leçon ou dix flashcards.") },
+    { title: "Ýedi ölçäp, bir kes", body: typo("Mesure sept fois, coupe une fois : quelques flashcards à revoir, et les mots restent.") },
+    { title: "Alma biş, agzyma düş", body: typo("« Pomme, mûris et tombe dans ma bouche. » Les mots ne tombent pas tout seuls : une petite leçon t’attend.") },
+    { title: "Bal diýmek bilen agyz süýjemez", body: typo("Dire « miel » ne sucre pas la bouche. Cinq minutes de turkmène, si.") },
+    { title: "Şu gün azajyk türkmençe?", body: typo("Un peu de turkmène aujourd’hui ? Une leçon ou dix flashcards suffisent.") },
+    { title: "Taý t’attend", body: typo("Ton turkmène du jour est prêt quand tu veux.") }
+  ] : [
     { title: "Işlemedik – dişlemez", body: "Who has not worked will not eat. Today's work: one lesson or ten cards." },
     { title: "Ýedi ölçäp, bir kes", body: "Measure seven times, cut once: a few cards to review make the words stick." },
     { title: "Alma biş, agzyma düş", body: "\u201cApple, ripen and fall into my mouth.\u201d Words don't fall in by themselves: a short lesson is waiting." },
@@ -67,10 +102,12 @@
   // Word-of-the-day days: every other learning day, by the day's date, so the alternation doesn't shift when
   // the app re-plans. "2026-11-12" → a whole number of days.
   function isWordDay(day) { var p = day.split("-"); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5) % 2 === 0; }
-  // words: the deck's cards to show, in order (each { tk, en: [..], ex: { tk, en } }), or empty for reminders only.
+  // words: the deck's cards to show, in order (each { tk, en: [..], ex: { tk, en } }, or fr for fr in a French
+  // deck), or empty for reminders only.
+  function gl(o) { return o && (FR ? o.fr : o.en); }   // a card's (or an example's) meaning, in the edition's language
   function wordMsg(w) {
-    var en = (w.en && w.en[0]) || "";
-    return { title: "Word of the day: " + w.tk, body: en + (w.ex && w.ex.tk ? " · " + w.ex.tk + (w.ex.en ? " (" + w.ex.en + ")" : "") : "") };
+    var en = (gl(w) && gl(w)[0]) || "";
+    return { title: tx("Word of the day: ", "Mot du jour : ") + w.tk, body: en + (w.ex && w.ex.tk ? " · " + w.ex.tk + (gl(w.ex) ? " (" + gl(w.ex) + ")" : "") : "") };
   }
 
   // The notifications to schedule, as LocalNotifications.schedule() takes them. Pure, for tests.
@@ -103,9 +140,11 @@
       if (comeback && day > comeback) break;   // after the come-back message, silence
       if (day === today && goal.met) continue;
       if (day === comeback) {
-        msg = { title: "Taý misses you", body: "It's been 3 days. Five minutes of Turkmen today? Your next lesson is right where you left it." };
+        msg = { title: tx("Taý misses you", "Taý s’ennuie de toi"), body: tx("It's been 3 days. Five minutes of Turkmen today? Your next lesson is right where you left it.",
+          "Ça fait 3 jours. Cinq minutes de turkmène aujourd’hui ? Ta prochaine leçon t’attend là où tu l’as laissée.") };
       } else if (day === streakDay) {
-        msg = { title: "Your " + streak.current + "-day streak ends tonight", body: "One lesson or ten flashcards keeps it going." };
+        msg = { title: tx("Your " + streak.current + "-day streak ends tonight", "Ta série de " + streak.current + " jours s’arrête ce soir"),
+          body: tx("One lesson or ten flashcards keeps it going.", "Une leçon ou dix flashcards, et elle continue.") };
       } else if (isWordDay(day) && (Array.isArray(words) ? wi < words.length : words[day])) {
         msg = wordMsg(Array.isArray(words) ? words[wi++] : words[day]);
       } else if ((due[day] || 0) >= 10) {
@@ -113,7 +152,9 @@
         var am = new Date(at.getFullYear(), at.getMonth(), at.getDate(), morning.h, morning.m, 0, 0);
         if (am.getTime() > now + 60000) {
           at = am;
-          msg = { title: n + " cards are ready", body: "About " + mins + " minute" + (mins === 1 ? "" : "s") + " to review them, before they slip away." };
+          msg = { title: tx(n + " cards are ready", n + " flashcards t’attendent"),
+            body: tx("About " + mins + " minute" + (mins === 1 ? "" : "s") + " to review them, before they slip away.",
+              "Environ " + mins + " minute" + pl(mins, "", "s") + " pour les revoir, avant qu’elles ne s’effacent.") };
         }
       }
       if (at.getTime() <= now + 60000) continue;
@@ -142,7 +183,7 @@
     var seen = {};
     n = n || DAYS;
     Object.keys((cards && cards.cards) || {}).forEach(function (k) { seen[k.slice(0, 7)] = true; });
-    deck = deck.filter(function (c) { return WORD_POS[c.pos] && c.ex && c.ex.tk; });
+    deck = deck.filter(function (c) { return WORD_POS[c.pos] && c.ex && c.ex.tk && gl(c) && gl(c).length; });
     var fresh = deck.filter(function (c) { return !seen[c.id]; });
     return (fresh.length >= n ? fresh : deck).slice(0, n);
   }
@@ -197,11 +238,11 @@
       settings: svg('<circle cx="12" cy="12" r="3" ' + ST + '/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" ' + ST + '/>')
     };
     var TABS = [
-      { id: "course", label: "Course", href: "/index.html", hub: "tab-course" },
-      { id: "cards", label: "Flashcards", href: "/cards.html" },
-      { id: "games", label: "Practice", href: "/index.html#games" },
-      { id: "profile", label: "Profile", href: "/index.html#profile", hub: "tab-profile" },
-      { id: "settings", label: "Settings", href: "/index.html#settings", hub: "tab-settings" }
+      { id: "course", label: tx("Course", "Cours"), href: BASE + "index.html", hub: "tab-course" },
+      { id: "cards", label: "Flashcards", href: BASE + "cards.html" },
+      { id: "games", label: tx("Practice", "Entraînement"), href: BASE + "index.html#games" },
+      { id: "profile", label: tx("Profile", "Profil"), href: BASE + "index.html#profile", hub: "tab-profile" },
+      { id: "settings", label: tx("Settings", "Réglages"), href: BASE + "index.html#settings", hub: "tab-settings" }
     ];
     var aimCourse = null;   // set by the course path below (APP-9q)
     var nav = doc.createElement("nav");
@@ -251,8 +292,9 @@
     // The Practice view's title, shown only there (turkmen-app.css).
     var vc = onHub && doc.getElementById("v-course");
     if (vc && !doc.getElementById("app-games-h")) {
-      vc.insertAdjacentHTML("afterbegin", '<header class="app-games-h" id="app-games-h"><h1>Practice</h1>' +
-        '<p>Practice the exercises you missed, or play a Speed round against the clock.</p></header>');
+      vc.insertAdjacentHTML("afterbegin", '<header class="app-games-h" id="app-games-h"><h1>' + tx("Practice", "Entraînement") + "</h1>" +
+        "<p>" + tx("Practice the exercises you missed, or play a Speed round against the clock.",
+          "Revois les exercices que tu as ratés, ou joue une partie éclair contre la montre.") + "</p></header>");
     }
 
     // Course tab: the XP and streak bar gets a third cell, your character with a word for the time of day (APP-9d).
@@ -271,7 +313,7 @@
         // APP-9l: the bar shows the streak (no "best") and the character; the XP cell is hidden by the CSS.
         var ring = stats.querySelector(".ring");
         if (ring && ring.closest(".stat")) ring.closest(".stat").classList.add("app-xp");
-        Array.prototype.forEach.call(stats.querySelectorAll(".stat .lbl"), function (l) { l.textContent = l.textContent.replace(/\s*·\s*best\s+\d+/, ""); });
+        Array.prototype.forEach.call(stats.querySelectorAll(".stat .lbl"), function (l) { l.textContent = l.textContent.replace(/\s*·\s*(?:best|record\s*:)\s*\d[\d\s]*/, ""); });
         // The level strip sticks under the bar's height. APP-9q: measured only while the bar shows (a redraw while
         // Profile or Settings was open measured 0, and the strip then slid under the bar), and again when it resizes,
         // which is also when the character's bubble is checked against the wordmark.
@@ -283,7 +325,7 @@
         setTimeout(measure, 0);
         if (root.ResizeObserver) { statsRO = statsRO || new root.ResizeObserver(measure); statsRO.disconnect(); statsRO.observe(stats); }
         // The character's word, in the Turkmen the hub's greeter uses (Salam, Berekella) and one more (Ajaýyp).
-        var say = root.TKMFresh ? ["Ajaýyp!", "Great job"] : met ? ["Berekella!", "Well done"] : ["Salam!", "Hello"];
+        var say = root.TKMFresh ? ["Ajaýyp!", tx("Great job", "Bravo")] : met ? ["Berekella!", tx("Well done", "Bien joué")] : ["Salam!", tx("Hello", "Bonjour")];
         // One line, on one centre: the streak, the Daily Turkmen wordmark ("Daily" in green, as in the logo) in the
         // middle of the screen, and the character saying hello, its bubble beside its mouth.
         var brand = doc.createElement("div");
@@ -292,8 +334,8 @@
         stats.appendChild(brand);
         var cell = doc.createElement("a");
         cell.className = "stat app-hi";
-        cell.href = "/index.html#profile";
-        cell.setAttribute("aria-label", say[0] + " (" + say[1] + "). My profile");
+        cell.href = BASE + "index.html#profile";
+        cell.setAttribute("aria-label", say[0] + " (" + say[1] + "). " + tx("My profile", "Mon profil"));
         cell.innerHTML = pic ? '<span class="app-hi-bub" lang="tk" aria-hidden="true">' + say[0] + '</span><span class="app-hi-av">' + pic + "</span>" : "";
         cell.addEventListener("click", function (e) { var tw = doc.getElementById("tab-profile"); if (tw) { e.preventDefault(); tw.click(); setTimeout(paintCurrent, 0); } });
         stats.appendChild(cell);
@@ -359,9 +401,9 @@
       if (!el || el.querySelector(".app-seg")) return;
       var seg = doc.createElement("nav");
       seg.className = "app-seg";
-      seg.setAttribute("aria-label", "Settings and About");
-      seg.innerHTML = '<a href="/index.html#settings" data-to="tab-settings"' + (sec === "settings" ? ' aria-current="page"' : "") + ">Settings</a>" +
-        '<a href="/index.html#about" data-to="tab-about"' + (sec === "about" ? ' aria-current="page"' : "") + ">About</a>";
+      seg.setAttribute("aria-label", tx("Settings and About", "Réglages et À propos"));
+      seg.innerHTML = '<a href="' + BASE + 'index.html#settings" data-to="tab-settings"' + (sec === "settings" ? ' aria-current="page"' : "") + ">" + tx("Settings", "Réglages") + "</a>" +
+        '<a href="' + BASE + 'index.html#about" data-to="tab-about"' + (sec === "about" ? ' aria-current="page"' : "") + ">" + tx("About", "À propos") + "</a>";
       el.insertBefore(seg, el.firstChild);
       seg.addEventListener("click", function (e) {
         var a = e.target.closest("a[data-to]"), twin = a && doc.getElementById(a.dataset.to);
@@ -402,7 +444,7 @@
           addTrails();
           // "Jump here" (APP-9g): only on the next locked unit, said plainly
           Array.prototype.forEach.call(levels.querySelectorAll('.uacts a[href*="?test="]'), function (a, k) {
-            if (k === 0) { a.classList.add("app-jump"); a.textContent = "Already know this? Take the test"; }
+            if (k === 0) { a.classList.add("app-jump"); a.textContent = tx("Already know this? Take the test", "Tu connais déjà ? Passe le test"); }
             else a.classList.add("app-jump-off");
           });
         }
@@ -424,28 +466,32 @@
         var P = T.C.PAGES, rows = "", pts = [], y = 0, cut = -1, k = 0;
         u.lessons.forEach(function (l, i) {
           var r = course.lessons[l.id], unlocked = T.path.lessonUnlocked(st.index, course, set, l.id), isNext = next && next.id === l.id;
-          var dx = TRL.dx[i % 4], href = P.lesson + "?id=" + l.id, name = "Lesson " + l.num + ": " + l.title;
+          var dx = TRL.dx[i % 4], href = P.lesson + "?id=" + l.id, name = tx("Lesson " + l.num + ": ", "Leçon " + l.num + " : ") + l.title;
           pts.push([dx, y + 46]);
           if (isNext) cut = pts.length - 1;
-          var node = r ? '<a class="tnode done" href="' + href + '" style="--dx:' + dx + 'px" aria-label="' + esc(name) + ', done" title="' + esc(l.title) + '">' + ICK + "</a>"
-            : !unlocked ? '<span class="tnode locked" style="--dx:' + dx + 'px" role="img" aria-label="' + esc(name) + ', locked" title="' + esc(l.title) + '">' + ILK + "</span>"
-            : '<a class="tnode ' + (isNext ? "next" : "open") + '" href="' + href + '" style="--dx:' + dx + 'px" aria-label="' + esc(name) + (isNext ? ", next" : "") + '" title="' + esc(l.title) + '">' + (isNext ? STAR : l.num) + "</a>";
+          var node = r ? '<a class="tnode done" href="' + href + '" style="--dx:' + dx + 'px" aria-label="' + esc(name) + tx(", done", ", faite") + '" title="' + esc(l.title) + '">' + ICK + "</a>"
+            : !unlocked ? '<span class="tnode locked" style="--dx:' + dx + 'px" role="img" aria-label="' + esc(name) + tx(", locked", ", verrouillée") + '" title="' + esc(l.title) + '">' + ILK + "</span>"
+            : '<a class="tnode ' + (isNext ? "next" : "open") + '" href="' + href + '" style="--dx:' + dx + 'px" aria-label="' + esc(name) + (isNext ? tx(", next", ", la prochaine") : "") + '" title="' + esc(l.title) + '">' + (isNext ? STAR : l.num) + "</a>";
           var pal = "", pic = isNext ? charPic(54) : "";
           if (pic) pal = '<span class="tpal" aria-hidden="true" style="' + (dx > 0 ? "left:6%" : "right:6%") + '"><span class="say" lang="tk">Başla!</span>' + pic + "</span>";
           rows += '<li class="tn">' + node + pal + "</li>";
           y += TRL.row;
           if (isNext) {
-            rows += '<li class="tcall"><div class="tbub" style="--dx:' + dx + 'px"><span class="k">Lesson ' + l.num + " of " + u.lessons.length + '</span><b title="' + esc(l.title) + '">' + esc(l.title) + "</b>" +
-              '<a class="btn primary" href="' + href + '">Start · ' + l.exercises + " exercise" + (l.exercises === 1 ? "" : "s") + "</a></div></li>";
+            rows += '<li class="tcall"><div class="tbub" style="--dx:' + dx + 'px"><span class="k">' + tx("Lesson " + l.num + " of " + u.lessons.length, "Leçon " + l.num + " sur " + u.lessons.length) +
+              '</span><b title="' + esc(l.title) + '">' + esc(l.title) + "</b>" +
+              '<a class="btn primary" href="' + href + '">' + tx("Start · " + l.exercises + " exercise" + (l.exercises === 1 ? "" : "s"),
+                "Commencer · " + l.exercises + " exercice" + pl(l.exercises, "", "s")) + "</a></div></li>";
             y += TRL.call;
           }
           k = i;
         });
         var dxr = TRL.dx[(k + 1) % 4], ready = us.status === "done";
         pts.push([dxr, y + 48]);
-        var rv = '<span class="tnode rev' + (us.mastered ? " gold" : "") + '" style="--dx:' + dxr + 'px" role="img" aria-label="Unit review, locked until the unit is done"><span>' + STAR + "</span></span>";
-        if (ready) rv = '<a class="tnode rev' + (us.mastered ? " gold" : " ready") + '" style="--dx:' + dxr + 'px" href="' + P.lesson + "?review=" + u.id + '" aria-label="' + (us.mastered ? "Unit review, mastered: review again" : "Review the unit") + '"><span>' + STAR + "</span></a>";
-        rows += '<li class="tn rv">' + rv + '<span class="tlab" style="--dx:' + dxr + 'px">' + (us.mastered ? "Mastered" : "Unit review") + "</span></li>";
+        var rv = '<span class="tnode rev' + (us.mastered ? " gold" : "") + '" style="--dx:' + dxr + 'px" role="img" aria-label="' +
+          tx("Unit review, locked until the unit is done", "Révision de l’unité, verrouillée jusqu’à la fin de l’unité") + '"><span>' + STAR + "</span></span>";
+        if (ready) rv = '<a class="tnode rev' + (us.mastered ? " gold" : " ready") + '" style="--dx:' + dxr + 'px" href="' + P.lesson + "?review=" + u.id + '" aria-label="' +
+          (us.mastered ? tx("Unit review, mastered: review again", "Révision de l’unité, maîtrisée : la refaire") : tx("Review the unit", "Réviser l’unité")) + '"><span>' + STAR + "</span></a>";
+        rows += '<li class="tn rv">' + rv + '<span class="tlab" style="--dx:' + dxr + 'px">' + (us.mastered ? tx("Mastered", "Maîtrisée") : tx("Unit review", "Révision de l’unité")) + "</span></li>";
         y += TRL.rev;
         // the line: solid up to the next lesson (or all of it when the unit is done), dotted after
         var upto = cut >= 0 ? cut : ready ? pts.length - 1 : 0;
@@ -454,7 +500,7 @@
         var svgl = '<svg width="320" height="' + y + '" aria-hidden="true">' +
           (a.length > 1 ? '<path d="' + d(a) + '" fill="none" stroke="var(--lv)" stroke-opacity=".35" stroke-width="10" stroke-linecap="round"/>' : "") +
           (b.length > 1 ? '<path d="' + d(b) + '" fill="none" stroke="#d4d3cd" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 14"/>' : "") + "</svg>";
-        return '<div class="trail">' + svgl + '<ol aria-label="Lessons">' + rows + "</ol></div>";
+        return '<div class="trail">' + svgl + '<ol aria-label="' + tx("Lessons", "Leçons") + '">' + rows + "</ol></div>";
       };
       var addTrails = function () {
         if (!st.index) return;
@@ -553,7 +599,7 @@
       } catch (e) { n = 0; }
       badge.hidden = !n;
       badge.textContent = n > 99 ? "99+" : String(n);
-      nav.querySelector('[data-tab="cards"]').setAttribute("aria-label", "Flashcards" + (n ? ", " + n + " to study today" : ""));
+      nav.querySelector('[data-tab="cards"]').setAttribute("aria-label", "Flashcards" + (n ? tx(", " + n + " to study today", ", " + n + " à étudier aujourd’hui") : ""));
     }
     function badgeSoon() { clearTimeout(btimer); btimer = setTimeout(paintBadge, 300); }
     if (T.data && T.srs) {
@@ -611,13 +657,15 @@
       Array.prototype.forEach.call(doc.querySelectorAll("#settings fieldset.set"), function (fs) {
         var lg = fs.querySelector("legend");
         if (!lg) return;
-        if (lg.textContent === "Flashcards" && !fs.querySelector(".app-ivl")) {
-          fs.insertAdjacentHTML("beforeend", '<p class="help app-ivl">A card started today comes back after 1 and 10 minutes, then the next day, then at growing intervals: Anki\'s settings.</p>');
+        if (lg.getAttribute("data-i18n") === "hub.set.cards" && !fs.querySelector(".app-ivl")) {
+          fs.insertAdjacentHTML("beforeend", '<p class="help app-ivl">' + tx("A card started today comes back after 1 and 10 minutes, then the next day, then at growing intervals: Anki's settings.",
+            "Une flashcard commencée aujourd’hui revient au bout de 1 puis de 10 minutes, puis le lendemain, puis à des intervalles de plus en plus longs : les réglages d’Anki.") + "</p>");
         }
         if (fs.classList.contains("wide") && !fs.querySelector(".app-backup")) {
-          lg.textContent = "Backup";
+          lg.textContent = tx("Backup", "Sauvegarde");
           var st = fs.querySelector("#p-status");
-          if (st) st.insertAdjacentHTML("afterend", '<p class="help app-backup" style="margin-top:0">Keep a copy of your progress in Files, or bring one back. With a profile, it\'s also saved online.</p>');
+          if (st) st.insertAdjacentHTML("afterend", '<p class="help app-backup" style="margin-top:0">' + tx("Keep a copy of your progress in Files, or bring one back. With a profile, it's also saved online.",
+            "Garde une copie de ta progression dans Fichiers, ou récupère-la. Avec un profil, elle est aussi enregistrée en ligne.") + "</p>");
         }
       });
 
@@ -625,7 +673,7 @@
       // ("Exported 12 lessons done…", "Progress imported: …", or why it failed): that line shows once it says so.
       var pst = doc.getElementById("p-status");
       if (pst && root.MutationObserver) {
-        var said = function () { pst.classList.toggle("app-said", /^(Exported|Progress imported|Import failed|Your progress was reset|The file couldn)/.test(pst.textContent)); };
+        var said = function () { pst.classList.toggle("app-said", /^(Exported|Progress imported|Import failed|Your progress was reset|The file couldn|Exporté|Progression importée|L’import a échoué|Ta progression a été effacée|Le fichier n’a pas pu)/.test(pst.textContent)); };
         new root.MutationObserver(said).observe(pst, { childList: true, characterData: true, subtree: true });
         said();
       }
@@ -636,10 +684,13 @@
         var w = doc.createElement("div");
         w.className = "app-welcome";
         w.setAttribute("role", "dialog");
-        w.setAttribute("aria-label", "Welcome");
+        w.setAttribute("aria-label", tx("Welcome", "Bienvenue"));
         w.innerHTML = '<div class="app-welcome-in"><div class="app-welcome-pic">' + avatar(132) + '<span class="app-welcome-bub" lang="tk">Salam!</span></div>' +
-          "<h1>Ready for your first Turkmen lesson?</h1><p>Five minutes, a few short exercises, and you'll say hello and goodbye like a local.</p>" +
-          '<a class="app-welcome-go" href="/lesson.html?id=a1-u01-l01">Start lesson 1</a><button type="button" class="app-welcome-skip">Look around first</button></div>';
+          "<h1>" + tx("Ready for your first Turkmen lesson?", "On commence ta première leçon de turkmène ?") + "</h1><p>" +
+          tx("Five minutes, a few short exercises, and you'll say hello and goodbye like a local.",
+            "Cinq minutes, quelques exercices courts, et tu sauras dire bonjour et au revoir comme à Achgabat.") + "</p>" +
+          '<a class="app-welcome-go" href="' + BASE + 'lesson.html?id=a1-u01-l01">' + tx("Start lesson 1", "Commencer la leçon 1") + "</a>" +
+          '<button type="button" class="app-welcome-skip">' + tx("Look around first", "D’abord jeter un œil") + "</button></div>";
         doc.body.appendChild(w);
         if (!w.querySelector(".app-welcome-pic svg")) setTimeout(function () {
           var p = w.querySelector(".app-welcome-pic"), pic = avatar(132);
@@ -647,7 +698,7 @@
         }, 600);
         T.data.index().then(function (ix) {
           var n = T.path.nextLesson(ix, store.course());
-          if (n) w.querySelector(".app-welcome-go").href = "/lesson.html?id=" + n.id;
+          if (n) w.querySelector(".app-welcome-go").href = BASE + "lesson.html?id=" + n.id;
         }).catch(function () {});
         w.querySelector(".app-welcome-go").addEventListener("click", function () { ls("tkm:app:welcomed", 1); });
         w.querySelector(".app-welcome-skip").addEventListener("click", function () { ls("tkm:app:welcomed", 1); w.classList.add("out"); setTimeout(function () { w.remove(); }, 300); });
@@ -661,16 +712,18 @@
           if (c.querySelector('a[href*="practice=mistakes"]') && !c.classList.contains("next")) c.classList.add("mis-mini");
           // the hub's Flashcards card: it has its own tab in the app (the Turkish hub marks it .fc-mini itself)
           var h = c.querySelector("h3");
-          if (h && h.textContent.trim() === "Flashcards") c.classList.add("fc-mini");
+          if (h && h.textContent.trim() === (T.t ? T.t("hub.cards.h") : "Flashcards")) c.classList.add("fc-mini");
         });
         if (!today.querySelector(".mis-mini")) {
-          today.insertAdjacentHTML("beforeend", '<div class="card mini mis-mini app-nomis"><div class="row"><h3>Your mistakes</h3></div><p class="counts">No mistakes to practice. 🎉 Exercises you miss come back here.</p></div>');
+          today.insertAdjacentHTML("beforeend", '<div class="card mini mis-mini app-nomis"><div class="row"><h3>' + tx("Your mistakes", "Tes erreurs") + '</h3></div><p class="counts">' +
+            tx("No mistakes to practice. 🎉 Exercises you miss come back here.", "Aucune erreur à revoir. 🎉 Les exercices que tu rates reviennent ici.") + "</p></div>");
         }
         if (!today.querySelector(".speed-mini")) {
           var best = ls("tkm:app:speed");
-          today.insertAdjacentHTML("beforeend", '<div class="card mini speed-mini"><div class="row"><h3>Speed round</h3><span class="lmeta">60 s</span></div>' +
-            '<p class="counts">Ten words against the clock: pick the right meaning, fast.' + (best && best.best ? " Your best: <b>" + best.best + "/10</b>." : "") + "</p>" +
-            '<button type="button" class="btn primary" data-app="speed">Play</button></div>');
+          today.insertAdjacentHTML("beforeend", '<div class="card mini speed-mini"><div class="row"><h3>' + tx("Speed round", "Partie éclair") + '</h3><span class="lmeta">' + tx("60 s", "60 s") + "</span></div>" +
+            '<p class="counts">' + tx("Ten words against the clock: pick the right meaning, fast.", "Dix mots contre la montre : choisis vite le bon sens.") +
+            (best && best.best ? tx(" Your best: <b>" + best.best + "/10</b>.", " Ton record : <b>" + best.best + "/10</b>.") : "") + "</p>" +
+            '<button type="button" class="btn primary" data-app="speed">' + tx("Play", "Jouer") + "</button></div>");
         }
       });
       if (today) today.addEventListener("click", function (e) { if (e.target.closest('[data-app="speed"]')) speedRound(); });
@@ -682,21 +735,23 @@
         if (card && !card.querySelector(".app-next")) {
           var all = Array.prototype.slice.call(card.querySelectorAll("ul.ach > li"));
           var left = all.filter(function (li) { return !li.classList.contains("on"); }).map(function (li) {
-            var m = /([\d,]+)\s*\/\s*([\d,]+)/.exec((li.querySelector(".a-n") || {}).textContent || "");
-            var have = m ? +m[1].replace(/,/g, "") : 0, need = m ? +m[2].replace(/,/g, "") : 1;
+            // "12 / 1,000" in English, "12 / 1 000" in French (a narrow no-break space between thousands)
+            var m = /(\d[\d,\s]*)\/\s*(\d[\d,\s]*)/.exec((li.querySelector(".a-n") || {}).textContent || "");
+            var have = m ? +m[1].replace(/\D/g, "") : 0, need = m ? +m[2].replace(/\D/g, "") : 1;
             return { li: li, r: need ? have / need : 0 };
           }).sort(function (a, b) { return b.r - a.r; }).slice(0, 3);
           var head = card.querySelector(".pf-card-h");
           var box = doc.createElement("div");
           box.className = "app-next";
-          box.innerHTML = left.length ? '<p class="ach-grp">Next up</p><ul class="ach"></ul>' : '<p class="ach-grp">Every achievement is yours. <i lang="tk">Gutlaýarys!</i></p>';
+          box.innerHTML = left.length ? '<p class="ach-grp">' + tx("Next up", "Les prochains") + '</p><ul class="ach"></ul>'
+            : '<p class="ach-grp">' + tx("Every achievement is yours.", "Tous les succès sont à toi.") + ' <i lang="tk">Gutlaýarys!</i></p>';
           left.forEach(function (x) { box.querySelector("ul").appendChild(x.li.cloneNode(true)); });
           if (head) head.insertAdjacentElement("afterend", box);
           var more = doc.createElement("button");
           more.type = "button";
           more.className = "app-seeall";
           card.appendChild(more);
-          var paint = function () { card.classList.toggle("app-ach-all", showAll); more.textContent = showAll ? "Show less" : "See all " + all.length + " achievements"; };
+          var paint = function () { card.classList.toggle("app-ach-all", showAll); more.textContent = showAll ? tx("Show less", "Afficher moins") : tx("See all " + all.length + " achievements", "Voir les " + all.length + " succès"); };
           more.addEventListener("click", function () { showAll = !showAll; paint(); });
           paint();
         }
@@ -724,22 +779,23 @@
       var ov = doc.createElement("div");
       ov.className = "app-speed";
       ov.setAttribute("role", "dialog");
-      ov.setAttribute("aria-label", "Speed round");
-      ov.innerHTML = '<div class="sp-top"><button type="button" class="sp-x" aria-label="Close">✕</button><div class="sp-time"><i></i></div><span class="sp-n">0/10</span></div><div class="sp-body"><p class="sp-load">Shuffling the words…</p></div>';
+      ov.setAttribute("aria-label", tx("Speed round", "Partie éclair"));
+      ov.innerHTML = '<div class="sp-top"><button type="button" class="sp-x" aria-label="' + tx("Close", "Fermer") + '">✕</button><div class="sp-time"><i></i></div><span class="sp-n">0/10</span></div>' +
+        '<div class="sp-body"><p class="sp-load">' + tx("Shuffling the words…", "On mélange les mots…") + "</p></div>";
       doc.body.appendChild(ov);
       html.classList.add("app-speeding");
       var close = function () { clearInterval(tick); ov.remove(); html.classList.remove("app-speeding"); };
       ov.querySelector(".sp-x").addEventListener("click", close);
       var tick = null;
       Promise.all([T.data.deck(), T.data.index()]).then(function (r) {
-        var deck = r[0].filter(function (c) { return c.en && c.en.length && c.tk; }), ix = r[1], course = store.course(), cards = store.cards().cards || {};
+        var deck = r[0].filter(function (c) { return gl(c) && gl(c).length && c.tk; }), ix = r[1], course = store.course(), cards = store.cards().cards || {};
         var seen = {}; Object.keys(cards).forEach(function (k) { seen[k.slice(0, 7)] = true; });
         var pool = deck.filter(function (c) { return seen[c.id]; });
         if (pool.length < 12) pool = pool.concat(deck.filter(function (c) { return !seen[c.id] && c.unit && T.path.unitDone(ix, course, c.unit); }));
         if (pool.length < 12) pool = pool.concat(deck.slice(0, 60));
         var uniq = {}; pool = pool.filter(function (c) { if (uniq[c.id]) return false; uniq[c.id] = 1; return true; });
         var shuffle = function (a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
-        var gloss = function (c) { return String(c.en[0]).split(/[;,(]/)[0].trim(); };
+        var gloss = function (c) { return String(gl(c)[0]).split(/[;,(]/)[0].trim(); };
         var qs = shuffle(pool.slice()).slice(0, 10).map(function (c) {
           var same = shuffle(deck.filter(function (d) { return d.pos === c.pos && d.id !== c.id && gloss(d) !== gloss(c); })).slice(0, 3);
           return { c: c, opts: shuffle([c].concat(same)) };
@@ -757,7 +813,7 @@
           if (k >= qs.length) return finish();
           var q = qs[k];
           nEl.textContent = k + "/" + qs.length;
-          body.innerHTML = '<p class="sp-k">What does it mean?</p><p class="sp-w" lang="tk">' + esc(q.c.tk) + "</p>" +
+          body.innerHTML = '<p class="sp-k">' + tx("What does it mean?", "Qu’est-ce que ça veut dire ?") + '</p><p class="sp-w" lang="tk">' + esc(q.c.tk) + "</p>" +
             '<div class="sp-opts">' + q.opts.map(function (o, i) { return '<button type="button" data-i="' + i + '">' + esc(gloss(o)) + "</button>"; }).join("") + "</div>";
           body.querySelectorAll(".sp-opts button").forEach(function (b) {
             b.addEventListener("click", function () {
@@ -785,15 +841,17 @@
           nEl.textContent = "";
           bar.parentNode.style.visibility = "hidden";
           body.innerHTML = '<div class="sp-end">' + avatar(84) + '<p class="sp-score">' + right + "/" + qs.length + "</p>" +
-            "<p>" + (right === qs.length ? "Ajaýyp! Every word right" : right >= 7 ? "Berekella! Well played" : right >= 4 ? "Gowy! Keep going" : "Ýene bir gezek? Try again") +
-            " · " + secs + " s" + (xp ? " · +" + xp + " XP" : "") + "</p>" +
-            (record ? '<p class="sp-rec">New best score!</p>' : best.best ? "<p class=\"sp-best\">Your best: " + best.best + "/10</p>" : "") +
-            '<div class="sp-acts"><button type="button" class="btn primary" data-sp="again">Play again</button><button type="button" class="btn" data-sp="done">Done</button></div></div>';
+            "<p>" + (right === qs.length ? tx("Ajaýyp! Every word right", "Ajaýyp ! Tous les mots justes") : right >= 7 ? tx("Berekella! Well played", "Berekella ! Bien joué")
+              : right >= 4 ? tx("Gowy! Keep going", "Gowy ! Continue comme ça") : tx("Ýene bir gezek? Try again", "Ýene bir gezek ? Réessaie")) +
+            " · " + secs + tx(" s", " s") + (xp ? " · +" + xp + " XP" : "") + "</p>" +
+            (record ? '<p class="sp-rec">' + tx("New best score!", "Nouveau record !") + "</p>" : best.best ? '<p class="sp-best">' + tx("Your best: ", "Ton record : ") + best.best + "/10</p>" : "") +
+            '<div class="sp-acts"><button type="button" class="btn primary" data-sp="again">' + tx("Play again", "Rejouer") + '</button><button type="button" class="btn" data-sp="done">' +
+            tx("Done", "Terminé") + "</button></div></div>";
           body.querySelector('[data-sp="again"]').addEventListener("click", function () { close(); speedRound(); });
           body.querySelector('[data-sp="done"]').addEventListener("click", close);
         }
         show();
-      }).catch(function () { ov.querySelector(".sp-body").innerHTML = '<p class="sp-load">The words couldn\'t be loaded. Try again in a moment.</p>'; });
+      }).catch(function () { ov.querySelector(".sp-body").innerHTML = '<p class="sp-load">' + tx("The words couldn't be loaded. Try again in a moment.", "Les mots n’ont pas pu être chargés. Réessaie dans un instant.") + "</p>"; });
     }
 
     // ── Lesson page ──
@@ -806,9 +864,9 @@
       if (home && !home.dataset.app) {
         home.dataset.app = "1";
         home.classList.add("app-backarrow");
-        home.setAttribute("aria-label", "Back");
+        home.setAttribute("aria-label", tx("Back", "Retour"));
         home.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-        if (toGames) home.href = "/index.html#games";
+        if (toGames) home.href = BASE + "index.html#games";
         home.addEventListener("click", function (e) {
           var ref = doc.referrer || "";
           if (root.history.length > 1 && ref.indexOf(root.location.host) >= 0) { e.preventDefault(); root.history.back(); }
@@ -817,7 +875,9 @@
       watch(stage, function () {
         // After practicing mistakes, the way back is to Practice (the Turkmen pages link the hub as index.html).
         if (toGames) Array.prototype.forEach.call(stage.querySelectorAll('a[href^="index.html"], a[href^="/index.html"]'), function (a) {
-          if (/Back to the course/.test(a.textContent)) { a.href = "/index.html#games"; a.textContent = "Back to Practice"; }
+          if (a.textContent.indexOf(T.t ? T.t("common.backToCourse") : "Back to the course") >= 0 || /Back to the course/.test(a.textContent)) {
+            a.href = BASE + "index.html#games"; a.textContent = tx("Back to Practice", "Retour à l’entraînement");
+          }
         });
         // The start screen: three new words, the rest one tap away; no "Card" links.
         var wl = stage.querySelector(".start .wlist");
@@ -827,7 +887,7 @@
           wl.classList.add("app-folded");
           var li = doc.createElement("li");
           li.className = "app-more";
-          li.innerHTML = '<button type="button">+ ' + more + " more word" + (more === 1 ? "" : "s") + "</button>";
+          li.innerHTML = '<button type="button">' + tx("+ " + more + " more word" + (more === 1 ? "" : "s"), "+ " + more + " autre" + pl(more, "", "s") + " mot" + pl(more, "", "s")) + "</button>";
           wl.appendChild(li);
           li.querySelector("button").addEventListener("click", function () { wl.classList.remove("app-folded"); li.remove(); });
         }
@@ -841,8 +901,8 @@
         if (!rail || rail.querySelector(".app-back")) return;
         var back = doc.createElement("a");
         back.className = "app-back";
-        back.href = "/index.html";
-        back.innerHTML = '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back';
+        back.href = BASE + "index.html";
+        back.innerHTML = '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' + tx("Back", "Retour");
         back.addEventListener("click", function (e) {
           var ref = doc.referrer || "";
           if (root.history.length > 1 && (!ref || ref.indexOf(root.location.host) >= 0)) { e.preventDefault(); root.history.back(); }
@@ -858,7 +918,7 @@
         b.type = "button";
         b.className = "app-legend-btn";
         b.setAttribute("aria-expanded", "false");
-        b.innerHTML = '<span aria-hidden="true">ⓘ</span> Colours in the examples';
+        b.innerHTML = '<span aria-hidden="true">ⓘ</span> ' + tx("Colours in the examples", "Les couleurs des exemples");
         lg.parentNode.insertBefore(b, lg);
         b.addEventListener("click", function () { var on = !lg.classList.contains("app-show"); lg.classList.toggle("app-show", on); b.setAttribute("aria-expanded", String(on)); });
       });
@@ -867,26 +927,27 @@
     // ── Flashcards ──
     if (onCards) {
       // Their settings live in the app's Settings tab now.
-      if (/[?&]view=settings\b/.test(root.location.search)) { root.location.replace("/index.html#settings"); return; }
+      if (/[?&]view=settings\b/.test(root.location.search)) { root.location.replace(BASE + "index.html#settings"); return; }
       doc.addEventListener("click", function (e) {
         var a = e.target.closest && e.target.closest('a[data-view="settings"]');
-        if (a) { e.preventDefault(); e.stopImmediatePropagation(); root.location.href = "/index.html#settings"; }
+        if (a) { e.preventDefault(); e.stopImmediatePropagation(); root.location.href = BASE + "index.html#settings"; }
       }, true);
       // Statistics: one sentence and the two charts; the rest behind "Details".
       var sb = doc.getElementById("s-body"), details = false;
       watch(sb, function () {
         if (!sb || !sb.querySelector(".sgrid") || sb.querySelector(".app-says")) return;
-        var say = "Study a few days and you'll see here how well you remember your words.";
+        var say = tx("Study a few days and you'll see here how well you remember your words.", "Étudie quelques jours, et tu verras ici combien de mots tu retiens.");
         try {
           var r = T.srs.retention(store.cards(), Date.now(), store.settings(), 30).all;
-          if (r.reviews >= 10 && r.rate != null) say = "You remember about <b>" + Math.round(r.rate * 10) + " out of 10</b> words you review.";
+          if (r.reviews >= 10 && r.rate != null) say = tx("You remember about <b>" + Math.round(r.rate * 10) + " out of 10</b> words you review.",
+            "Tu retiens environ <b>" + Math.round(r.rate * 10) + " mots sur 10</b> parmi ceux que tu révises.");
         } catch (e) { /* the default sentence */ }
         sb.insertAdjacentHTML("afterbegin", '<p class="app-says">' + say + "</p>");
         var btn = doc.createElement("button");
         btn.type = "button";
         btn.className = "app-details";
         sb.appendChild(btn);
-        var paint = function () { sb.classList.toggle("app-all", details); btn.textContent = details ? "Fewer details" : "Details: retention and card counts"; };
+        var paint = function () { sb.classList.toggle("app-all", details); btn.textContent = details ? tx("Fewer details", "Moins de détails") : tx("Details: retention and card counts", "Détails : rétention et nombre de flashcards"); };
         btn.addEventListener("click", function () { details = !details; paint(); });
         paint();
       });
