@@ -282,9 +282,11 @@ function edition(src, page, lang, strings, state, file) {
   }
   if (!fr && promote && page === "index.html") head.push(REDIRECT);
   if (head.length) src = after(src, '<link rel="canonical" href="', head, file);
-  if (fr || promote) {
+  if (fr || promote || (state.live && !soon)) {
     // The switch (3.3): two letters in the header bar, before the hairline and the Daily Turkish mark. Its href is the
     // same page in the other edition; turkmen.js adds the query and the hash, and stores the choice, when it's used.
+    // Once the French edition is live, the English pages carry it too, beta included, so a learner can go both ways;
+    // the hreflang links, the notice and the redirect still wait for the end of the beta.
     const href = (fr ? "../" : "fr/") + page, name = escAttr(value(strings, "common.edition.switchName", file));
     src = before(src, '<a class="at-tab at-set at-sis"', [`<a class="at-tab at-set at-lang" href="${href}" hreflang="${other}" lang="${other}" aria-label="${name}" title="${name}" data-tkm-ed="${other}">${escText(value(strings, "common.edition.switch", file))}</a>`], file);
   }

@@ -1301,7 +1301,7 @@ test("edition: a French page reads fr.json, the French tree, its own directions 
   eqJ([FRT.EDITION, FRT.C.LOCALE, FRT.C.DIRS, TKM.EDITION, TKM.C.LOCALE, TKM.C.DIRS], ["fr", "fr-FR", ["tk-fr", "fr-tk"], "en", "en-CA", ["tk-en", "en-tk"]]);
   assert.ok(/\/assets\/data\/turkmen\/fr\/$/.test(FRT.C.DATA) && FRT.C.DATA === TKM.C.DATA + "fr/", FRT.C.DATA);
   eqJ(FRT.C.ALL_DIRS, ["tk-en", "en-tk", "tk-fr", "fr-tk"]);
-  assert.equal(FRT.t("common.hdr.cards"), "Cartes");
+  assert.equal(FRT.t("common.hdr.cards"), "Flashcards");
   assert.equal(TKM.t("common.hdr.cards"), "Flashcards");
   eqJ([FRT.t("common.lessons", { n: 0 }), FRT.t("common.lessons", { n: 1 }), FRT.t("common.lessons", { n: 2 })], ["0 leçon", "1 leçon", "2 leçons"], "French reads 0 and 1 as one");
   eqJ([TKM.t("common.lessons", { n: 0 }), TKM.t("common.lessons", { n: 1 })], ["0 lessons", "1 lesson"]);
@@ -1418,11 +1418,12 @@ test("turkmen/fr/: each French page is its English page rendered in French, and 
     assert.ok(!/tkm-ed-note/.test(fr.replace(/<style>[\s\S]*?<\/style>/g, "")), `${page}: no French-browser notice on a French page`);
   }
 });
-test("the English pages carry nothing of the French edition until it is live (TM-FR.md 3.4); once live, the switch, hreflang, the notice and the hub's redirect", () => {
+test("the English pages carry nothing of the French edition but the switch until it is out of beta (TM-FR.md 3.4); then the switch, hreflang, the notice and the hub's redirect", () => {
   const en = EN_STRINGS, fr = { ...FR_STRINGS };
   for (const page of EDITION_PAGES) {
     const src = fs.readFileSync(path.join(ROOT, "turkmen", page), "utf8");
-    if (!PAGES_MJS.stateOf(FR_STRINGS).promote) assert.ok(!/data-tkm-ed[\s=>]/.test(src.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "")), `turkmen/${page}: nothing of the French edition while _live is false or _beta true`);
+    // while _beta is true the English pages carry only the switch (once _live), nothing else of the French edition
+    if (!PAGES_MJS.stateOf(FR_STRINGS).promote) assert.ok(!/data-tkm-ed[\s=>]/.test(src.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").replace(/<a class="at-tab at-set at-lang"[^>]*data-tkm-ed="fr">FR<\/a>/, "")), `turkmen/${page}: nothing of the French edition but the switch while _beta is true`);
     const soonCards = page === "cards.html" && !PAGES_MJS.frDeckSize();
     const live = PAGES_MJS.render(page, src, "en", en, fr, true), off = PAGES_MJS.render(page, src, "en", en, fr, false);
     assert.match(live, new RegExp(`<a class="at-tab at-set at-lang" href="fr/${page.replace(".", "\\.")}" hreflang="fr" lang="fr" aria-label="Version française" title="Version française" data-tkm-ed="fr">FR</a>`), `${page}: the switch to French`);
@@ -1436,17 +1437,20 @@ test("the English pages carry nothing of the French edition until it is live (TM
     assert.equal(/<meta name="robots" content="noindex" data-tkm-ed>/.test(PAGES_MJS.render(page, src, "fr", en, fr, true)), soonCards, `${page}: no added noindex once live (but the flashcards without a French deck)`);
   }
 });
-test("FR-PUBLISH: the beta (_live and _beta) indexes the French pages, says « Version bêta » on the French hub, and leaves the English pages as they are", () => {
+test("FR-PUBLISH: the beta (_live and _beta) indexes the French pages, says « Version bêta » on the French hub, and gives the English pages only the switch", () => {
   const en = EN_STRINGS, beta = { ...FR_STRINGS, _live: true, _beta: true }, out = { ...FR_STRINGS, _live: true, _beta: false };
   assert.deepEqual(PAGES_MJS.stateOf(beta), { live: true, promote: false, beta: true });
   assert.deepEqual(PAGES_MJS.stateOf(out), { live: true, promote: true, beta: false });
   for (const page of EDITION_PAGES) {
     const src = fs.readFileSync(path.join(ROOT, "turkmen", page), "utf8");
-    assert.equal(PAGES_MJS.render(page, src, "en", en, beta), PAGES_MJS.render(page, src, "en", en, beta, false), `${page}: the English page is as before FR-PUBLISH`);
+    const enBeta = PAGES_MJS.render(page, src, "en", en, beta), soonCards = page === "cards.html" && !PAGES_MJS.frDeckSize();
+    assert.equal(/<a class="at-tab at-set at-lang" href="fr\//.test(enBeta), !soonCards, `${page}: the English page has the switch to French during the beta`);
+    assert.ok(!/hreflang="fr" href=|<div class="tkm-ed-note"|location\.replace\("fr\//.test(enBeta), `${page}: but no hreflang, notice or redirect`);
+    assert.equal(PAGES_MJS.strip(enBeta), PAGES_MJS.render(page, src, "en", en, beta, false), `${page}: strip() takes the switch out again`);
     const fr = PAGES_MJS.render(page, src, "fr", en, beta);
     assert.equal(/data-tkm-ed="beta"/.test(fr), page === "index.html", `${page}: only the French hub has the beta line`);
     assert.ok(!/data-tkm-ed="beta"/.test(PAGES_MJS.render(page, src, "fr", en, out)), `${page}: no beta line once out of beta`);
-    assert.equal(PAGES_MJS.strip(PAGES_MJS.render(page, src, "en", en, out)), PAGES_MJS.render(page, src, "en", en, beta), `${page}: out of beta, the English page only gains lines strip() takes out`);
+    assert.equal(PAGES_MJS.strip(PAGES_MJS.render(page, src, "en", en, out)), PAGES_MJS.strip(enBeta), `${page}: out of beta, the English page only gains lines strip() takes out`);
   }
   const hub = PAGES_MJS.render("index.html", fs.readFileSync(path.join(ROOT, "turkmen/index.html"), "utf8"), "fr", en, beta);
   assert.ok(hub.indexOf('data-i18n-html="hub.lede.html"') < hub.indexOf('data-tkm-ed="beta"'), "the beta line comes after the lede");
