@@ -45,17 +45,17 @@
   .list .disc { font-size: 20px; color: #fff; line-height: 1; }
   .list .disc.soft { color: #9a9aa0; }
   .h { font-family: var(--head); font-weight: 800; letter-spacing: .01em; }
-  .label { font-family: var(--head); font-weight: 600; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .label { font-family: var(--body); font-weight: 600; font-size: 13px; color: var(--muted); }
 
   /* ---------- Buttons ---------- */
   .btn {
-    font-family: var(--head); font-weight: 800; font-size: 15px; letter-spacing: .04em; text-transform: uppercase;
+    font-family: var(--head); font-weight: 800; font-size: 16px;
     color: #fff; background: var(--ink); border: 0; border-radius: 999px; padding: 14px 22px; transition: transform .1s, opacity .2s;
   }
   .btn:active { transform: scale(.97); }
   .btn.red { background: var(--red); }
   .btn.ghost { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
-  .btn.sm { font-size: 12px; padding: 8px 14px; }
+  .btn.sm { font-size: 13px; padding: 8px 14px; }
   .btn.wide { width: 100%; }
   .round {
     width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; color: var(--ink);
@@ -75,7 +75,7 @@
     background: var(--ink); color: #fff; border-radius: 18px; padding: 7px 18px 9px; min-width: 150px; text-align: center;
     box-shadow: 0 6px 20px rgba(0,0,0,.3);
   }
-  #route { font-family: var(--head); font-weight: 600; font-size: 10px; letter-spacing: .16em; color: #b8b8bd; }
+  #route { font-family: var(--head); font-weight: 600; font-size: 11px; letter-spacing: .08em; color: #b8b8bd; }
   #timer { font-family: var(--head); font-weight: 800; font-size: 32px; line-height: 1.05; font-variant-numeric: tabular-nums; }
   #timer.hurry { color: #ff4d5e; animation: throb .5s ease-in-out infinite; }
   @keyframes throb { 50% { transform: scale(1.08); } }
@@ -91,7 +91,7 @@
   .chip.alert { background: var(--red); animation: throb .8s ease-in-out infinite; }
   #redeemBtn {
     position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 20px); transform: translateX(-50%);
-    font-family: var(--head); font-weight: 800; font-size: 14px; letter-spacing: .06em; text-transform: uppercase;
+    font-family: var(--head); font-weight: 800; font-size: 15px;
     color: #fff; background: var(--ink); border: 0; border-radius: 999px; padding: 13px 20px;
     box-shadow: 0 6px 20px rgba(0,0,0,.35); display: flex; align-items: center; gap: 10px; white-space: nowrap;
   }
@@ -138,7 +138,7 @@
   }
   #achToast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   #achToast .disc { width: 36px; height: 36px; font-size: 18px; }
-  #achToast small { display: block; font-family: var(--head); font-weight: 600; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: #ff4d5e; }
+  #achToast small { display: block; font-family: var(--body); font-weight: 700; font-size: 11px; color: #ff6b78; }
   #achToast b { font-family: var(--head); font-weight: 800; font-size: 15px; }
 
   /* ---------- Overlays ---------- */
@@ -154,57 +154,56 @@
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
   .stats div { background: var(--soft); border-radius: 14px; padding: 10px 2px; }
   .stats span { display: block; font-family: var(--head); font-weight: 800; font-size: 19px; }
-  .stats small { font-family: var(--head); font-weight: 600; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .stats small { font-family: var(--body); font-weight: 600; font-size: 12px; color: var(--muted); }
   .congrats { font-family: var(--head); font-weight: 800; font-size: 17px; line-height: 1.35; margin: 10px 0 4px; }
   .congrats em { font-style: normal; color: var(--red); }
 
-  /* Home */
+  /* Home: a boarding pass */
   #home {
-    justify-content: space-between; padding: calc(env(safe-area-inset-top) + 26px) 0 0;
-    background: linear-gradient(to bottom, rgba(10,10,12,.78), rgba(10,10,12,0) 30%);
+    justify-content: space-between; align-items: stretch;
+    padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px);
+    background: linear-gradient(to bottom, rgba(10,10,12,.72), rgba(10,10,12,0) 20%, rgba(10,10,12,0) 38%, rgba(10,10,12,.6) 68%, rgba(10,10,12,.85));
   }
-  .brand { text-align: center; color: #fff; }
-  .lockup { display: inline-flex; align-items: center; gap: 12px; }
-  .mark { width: clamp(44px, 12vw, 60px); height: clamp(44px, 12vw, 60px); display: block; }
-  .wordmark { font-family: var(--head); font-weight: 800; font-size: clamp(36px, 11vw, 58px); letter-spacing: -.01em; line-height: 1; }
-  .wordmark span { color: var(--red); }
-  .tagline { font-family: var(--head); font-weight: 600; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; margin-top: 10px; opacity: .92; }
-  .sheet {
-    width: min(460px, 100%); background: #fff; border-radius: 26px 26px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,.3);
-    padding: 16px 16px calc(env(safe-area-inset-bottom) + 12px); display: flex; flex-direction: column; gap: 12px;
-  }
-  .mcard {
-    background: linear-gradient(135deg, #1b1b1f 0%, #000 60%, #2a0006 100%); color: #fff; border-radius: 18px; padding: 14px 16px 12px;
-    position: relative; overflow: hidden;
-  }
-  .mcard::after { content: ''; position: absolute; right: -40px; top: -40px; width: 140px; height: 140px; border-radius: 50%; border: 18px solid rgba(214,0,28,.35); }
-  .mtop { display: flex; justify-content: space-between; }
-  .mtop .label { color: #9a9aa0; }
-  .mrow { display: flex; justify-content: space-between; align-items: baseline; margin-top: 2px; position: relative; z-index: 1; }
-  .mtier { font-family: var(--head); font-weight: 800; font-size: 22px; letter-spacing: .06em; }
-  .mbal { font-family: var(--head); font-weight: 600; font-size: 12px; color: #c8c8cc; }
-  .mbal b { font-weight: 800; font-size: 22px; color: #fff; margin-right: 3px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; width: min(460px, 100%); margin: 0 auto; }
+  .brandline { display: flex; align-items: center; gap: 10px; color: #fff; }
+  .mark { width: 40px; height: 40px; display: block; }
+  .wordmark { font-family: var(--head); font-weight: 800; font-size: 24px; letter-spacing: -.01em; line-height: 1; }
+  .brandline small { display: block; font-size: 13px; opacity: .82; margin-top: 4px; }
+  .iconbtn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.16); color: #fff; font-size: 18px; display: flex; align-items: center; justify-content: center; padding: 0; }
+  .homeMain { width: min(460px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .pass { filter: drop-shadow(0 14px 28px rgba(0,0,0,.35)); }
+  .passTop { background: #fff; border-radius: 20px 20px 10px 10px; padding: 14px 14px 14px 16px; }
+  .passStub { background: #fff; border-radius: 10px 10px 20px 20px; padding: 12px 16px 14px; border-top: 2px dashed #d9d9de; display: flex; align-items: center; gap: 14px; }
+  .passHead { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+  .passHead b { color: var(--ink); font-family: var(--head); font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
+  .passHead .ico { color: var(--red); stroke-width: 2.6; }
+  .passRoute { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 10px 0 12px; }
+  .city b { display: block; font-family: var(--head); font-weight: 800; font-size: 46px; line-height: 1; letter-spacing: -.02em; }
+  .city span { font-size: 14px; color: var(--muted); }
+  .city.r { text-align: right; }
+  .legs { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0 6px; }
+  .legs .pl { font-size: 22px; color: var(--red); }
+  .legs .pl .ico { transform: rotate(90deg); stroke-width: 1.8; }
+  .legs div { display: flex; gap: 2px; }
+  .legNav { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--soft); color: var(--ink); font-size: 16px; padding: 0; display: flex; align-items: center; justify-content: center; }
+  .legNav .ico { stroke-width: 2.4; }
+  .legNav:disabled { color: #bdbdc2; background: #f8f8f9; cursor: default; }
+  .passFields { display: grid; grid-template-columns: 1.5fr .8fr 1fr; gap: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .passFields small, .passStub small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .passFields b, .linkish { font-family: var(--head); font-weight: 800; font-size: 15px; color: var(--ink); }
+  .linkish { background: none; border: 0; padding: 0; text-align: left; text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 3px; text-decoration-thickness: 2px; }
+  .stubL { flex: 1; min-width: 0; }
+  .stubL b { font-family: var(--head); font-weight: 800; font-size: 22px; }
+  .stubL b span { font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 3px; }
+  .xpline { height: 4px; background: var(--line); border-radius: 4px; margin: 7px 0 5px; overflow: hidden; }
+  .xpline i { display: block; height: 100%; width: 0; background: var(--red); transition: width .7s; }
+  .xpnote { font-size: 12px; color: var(--muted); }
+  .barcode { width: 104px; height: 44px; flex: none; }
+  .board { font-size: 18px; padding: 16px; }
+  .homeNav { display: flex; justify-content: space-between; padding: 0 4px; }
+  .homeNav button { background: none; border: 0; color: #fff; font-family: var(--body); font-weight: 700; font-size: 14px; padding: 6px 2px; }
   .xpbar { height: 5px; background: rgba(255,255,255,.18); border-radius: 5px; margin: 10px 0 5px; overflow: hidden; position: relative; z-index: 1; }
   .xpbar i { display: block; height: 100%; background: var(--red); width: 0; transition: width .7s; }
-  .xplabel { font-size: 11px; color: #b8b8bd; display: flex; justify-content: space-between; position: relative; z-index: 1; }
-  .routeMap { display: flex; align-items: center; justify-content: space-between; gap: 2px; }
-  .apt {
-    font-family: var(--head); font-weight: 800; font-size: 12px; letter-spacing: .04em; padding: 7px 4px; border-radius: 10px;
-    background: var(--soft); color: var(--ink); border: 0; min-width: 46px; text-align: center;
-  }
-  .apt.done { box-shadow: inset 0 0 0 1.5px var(--ink); background: #fff; }
-  .apt.sel { background: var(--ink); color: #fff; }
-  .apt.locked { color: #b0b0b5; cursor: default; }
-  .apt.final { cursor: default; }
-  .leg { color: #b0b0b5; font-size: 11px; display: inline-flex; }
-  .leg .ico { transform: rotate(90deg); stroke-width: 2.2; }
-  .who { display: flex; align-items: center; gap: 10px; background: var(--soft); border-radius: 16px; padding: 6px 8px 6px 6px; }
-  .who img { width: 46px; height: 46px; border-radius: 12px; background: #fff; object-fit: cover; }
-  .who div { flex: 1; text-align: left; }
-  .who b { display: block; font-family: var(--head); font-weight: 800; font-size: 14px; }
-  .icons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
-  .ib { background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0; font-family: var(--head); font-weight: 600; font-size: 10px; letter-spacing: .04em; color: var(--ink); }
-  .ib span { width: 40px; height: 40px; border-radius: 50%; background: var(--soft); display: flex; align-items: center; justify-content: center; font-size: 19px; }
 
   /* Tutorial */
   .tutStep .art { display: flex; justify-content: center; gap: 10px; margin: 10px 0 12px; }
@@ -232,7 +231,7 @@
   .tierRow.cur { background: var(--ink); color: #fff; }
   .tierRow.cur small { color: #b8b8bd; }
   .tierRow.locked { opacity: .55; }
-  .tierRow .tn { font-family: var(--head); font-weight: 800; font-size: 14px; letter-spacing: .05em; }
+  .tierRow .tn { font-family: var(--head); font-weight: 800; font-size: 15px; }
   .tierRow div { font-size: 13px; }
   .tierRow small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
   .achRow { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--soft); }
@@ -241,12 +240,14 @@
   .achRow span { font-size: 12px; color: #4a4a50; }
   .achRow em { font-style: normal; font-family: var(--head); font-weight: 800; font-size: 11px; color: var(--muted); white-space: nowrap; }
   .achRow.done em { color: var(--red); font-size: 16px; }
-  .crewGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-  .crewCard { background: var(--soft); border: 0; border-radius: 16px; padding: 8px 8px 10px; text-align: center; font-family: var(--body); color: var(--ink); }
+  .crewGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .crewCard { position: relative; background: var(--soft); border: 0; border-radius: 16px; padding: 8px 8px 12px; text-align: center; font-family: var(--body); color: var(--ink); }
   .crewCard img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; }
-  .crewCard b { display: block; font-family: var(--head); font-weight: 800; font-size: 13px; margin-top: 2px; }
-  .crewCard span { font-size: 11px; color: #4a4a50; line-height: 1.3; display: block; margin-top: 2px; }
-  .crewCard.sel { background: #fff; box-shadow: inset 0 0 0 2px var(--red); }
+  .crewCard b { display: block; font-family: var(--head); font-weight: 800; font-size: 14px; }
+  .crewCard.sel { background: #fff; box-shadow: inset 0 0 0 2px var(--ink); }
+  .crewCard .tick { position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 50%; background: var(--red); color: #fff; display: none; align-items: center; justify-content: center; font-size: 14px; }
+  .crewCard.sel .tick { display: flex; }
+  .crewCard .tick .ico { stroke-width: 2.8; }
   .crewCard:last-child:nth-child(odd) { grid-column: span 2; }
   .crewCard:last-child:nth-child(odd) img { width: 50%; margin: 0 auto; }
   .tierUp { background: var(--ink); color: #fff; border-radius: 14px; padding: 10px; font-size: 13px; margin: 10px 0 0; display: flex; gap: 10px; align-items: center; text-align: left; }
@@ -257,7 +258,7 @@
   .mini { background: var(--soft); border-radius: 14px; padding: 10px 12px; text-align: left; }
   .mini .xpbar { background: var(--line); margin: 8px 0 4px; }
   .mini .row { display: flex; justify-content: space-between; align-items: baseline; }
-  .mini .tn { font-family: var(--head); font-weight: 800; font-size: 15px; letter-spacing: .05em; }
+  .mini .tn { font-family: var(--head); font-weight: 800; font-size: 15px; }
   .mini small { font-size: 11px; color: var(--muted); }
 </style>
 </head>
@@ -278,7 +279,7 @@
     <div id="effects"></div>
   </div>
   <div id="intro">
-    <div class="label" id="introAp">MONTRÉAL–TRUDEAU · YUL</div>
+    <div class="label" id="introAp">Montréal–Trudeau · YUL</div>
     <div class="to" id="introTo">Flight to Toronto · Gate A52</div>
     <div class="go" id="introGo">Boarding closes in 0:40. <span class="touch-only">Tap to go!</span><span class="kbd-only">Press ↑ to go!</span></div>
   </div>
@@ -289,31 +290,45 @@
 
 <!-- Home -->
 <div id="home" class="overlay">
-  <div class="brand">
-    <div class="lockup"><span id="brandMark"></span><div class="wordmark">gate rush<span>.</span></div></div>
-    <div class="tagline" id="tagline">Catch your flight on time!</div>
-  </div>
-  <div class="sheet">
-    <div class="mcard">
-      <div class="mtop"><span class="label">Status</span><span class="label">Balance</span></div>
-      <div class="mrow"><span id="homeTier" class="mtier">MEMBER</span><span class="mbal"><b id="homeBal">0</b>pts</span></div>
-      <div class="xpbar"><i id="homeXpFill"></i></div>
-      <div class="xplabel"><span id="homeXp">0 XP</span><span id="homeNext">200 XP to 25K</span></div>
+  <header class="topbar">
+    <div class="brandline"><span id="brandMark"></span><div><div class="wordmark">gate rush</div><small>Catch your flight on time</small></div></div>
+    <button id="homeMute" class="iconbtn" aria-label="Sound"></button>
+  </header>
+  <div class="homeMain">
+    <div class="pass">
+      <div class="passTop">
+        <div class="passHead"><span>Boarding pass</span><b id="passFlight">GR 101</b></div>
+        <div class="passRoute">
+          <div class="city"><b id="passFrom">YUL</b><span id="passFromCity">Montréal</span></div>
+          <div class="legs">
+            <span class="pl" data-icon="plane"></span>
+            <div><button id="prevLeg" class="legNav" aria-label="Previous flight"></button><button id="nextLeg" class="legNav" aria-label="Next flight"></button></div>
+          </div>
+          <div class="city r"><b id="passTo">YYZ</b><span id="passToCity">Toronto</span></div>
+        </div>
+        <div class="passFields">
+          <div><small>Passenger</small><button id="passChar" class="linkish">Standby traveler</button></div>
+          <div><small>Gate</small><b id="passGate">A52</b></div>
+          <div><small>Boarding closes</small><b id="passTime">0:40</b></div>
+        </div>
+      </div>
+      <div class="passStub">
+        <div class="stubL">
+          <small id="passTier">Member</small>
+          <b><span id="homeBal" style="font-size:inherit;color:inherit;margin:0;font-weight:800">0</span><span>pts</span></b>
+          <div class="xpline"><i id="homeXpFill"></i></div>
+          <span id="homeNext" class="xpnote">200 XP to 25K</span>
+        </div>
+        <div class="barcode" id="barcode"></div>
+      </div>
     </div>
-    <div id="routeMap" class="routeMap"></div>
-    <div class="who">
-      <img id="whoImg" alt="">
-      <div><span class="label">Playing as</span><b id="whoName">Standby traveler</b></div>
-      <button id="whoBtn" class="btn ghost sm">Change</button>
-    </div>
-    <button id="playBtn" class="btn red wide">Play · YUL → YYZ</button>
-    <div class="icons">
-      <button id="howBtn" class="ib"><span data-icon="help"></span>How to</button>
-      <button id="crewBtn" class="ib"><span data-icon="crew"></span>Crew</button>
-      <button id="achBtn" class="ib"><span data-icon="trophy"></span>Awards</button>
-      <button id="tiersBtn" class="ib"><span data-icon="star"></span>Status</button>
-      <button id="homeMute" class="ib"><span></span>Sound</button>
-    </div>
+    <button id="playBtn" class="btn red wide board">Board</button>
+    <nav class="homeNav">
+      <button id="howBtn">How to play</button>
+      <button id="crewBtn">Crew</button>
+      <button id="achBtn">Achievements</button>
+      <button id="tiersBtn">Status</button>
+    </nav>
   </div>
 </div>
 
@@ -327,9 +342,8 @@
 
 <div id="tiers" class="overlay modal hidden">
   <div class="card">
-    <div class="label">Gate Rush status</div>
-    <div class="big">Climb the tiers</div>
-    <p class="sub">Every flight earns XP: longer flights give more, and so do the points you collect.</p>
+    <div class="big">Status</div>
+    <p class="sub">Every flight earns XP. Longer flights earn more, and so do the points you collect.</p>
     <div id="tierList" class="list"></div>
     <div class="row-btns"><button id="tiersClose" class="btn wide">Got it</button></div>
   </div>
@@ -337,8 +351,8 @@
 
 <div id="achs" class="overlay modal hidden">
   <div class="card">
-    <div class="label" id="achCount">0 of 14 unlocked</div>
     <div class="big">Achievements</div>
+    <div class="label" id="achCount">0 of 15</div>
     <div id="achList" class="list"></div>
     <div class="row-btns"><button id="achClose" class="btn wide">Close</button></div>
   </div>
@@ -346,8 +360,7 @@
 
 <div id="crew" class="overlay modal hidden">
   <div class="card">
-    <div class="label">Pick who you play</div>
-    <div class="big">Your crew</div>
+    <div class="big">Crew</div>
     <div id="crewList" class="crewGrid"></div>
     <div class="row-btns"><button id="crewClose" class="btn wide">Done</button></div>
   </div>
@@ -355,10 +368,10 @@
 
 <div id="catalog" class="overlay modal hidden">
   <div class="card">
-    <div class="label">Balance · <span id="catBal">0</span> pts</div>
-    <div class="big">Redeem a reward</div>
+    <div class="big">Redeem points</div>
+    <div class="label">Balance: <span id="catBal">0</span> pts</div>
     <div id="cards" class="list"></div>
-    <div class="row-btns"><button id="catClose" class="btn ghost wide">Keep saving</button></div>
+    <div class="row-btns"><button id="catClose" class="btn ghost wide">Not now</button></div>
   </div>
 </div>
 
@@ -426,31 +439,31 @@
      ===================================================================== */
   // One entry per flight. Each airport has its own look: colours, signage and a few set pieces.
   const ROUTE = [
-    { code: 'YUL', airport: 'Montréal–Trudeau', welcome: 'BIENVENUE  ·  WELCOME  —  MONTRÉAL–TRUDEAU', to: 'YYZ', toCity: 'Toronto', gate: 'A52', km: 508, rows: 28, time: 40,
+    { code: 'YUL', city: 'Montréal', airport: 'Montréal–Trudeau', welcome: 'BIENVENUE  ·  WELCOME  —  MONTRÉAL–TRUDEAU', to: 'YYZ', toCity: 'Toronto', gate: 'A52', km: 508, rows: 28, time: 40,
       gateWord: (g) => `PORTE ${g} GATE`,
       theme: { floor: ['#dcdcd8', '#d2d2cd'], side: '#b9c7d4', hall: '#3f5f7f', accent: '#0b2545', wall: '#e9e2d0', signBg: '#0b2545', signFg: '#ffffff', clear: '#cfd8e0' },
       outside: { ground: '#e3e9ee', line: '#c3ccd4', snow: true },
       pieces: [['greenwall', 3], ['birch', 3], ['planter', 2]],
       mix: { maxLanes: 2, cartP: 0, families: false, scrubbers: false, trolleys: false, buggies: false, speed: [0.8, 1.4], statics: 0.12 } },
-    { code: 'YYZ', airport: 'Toronto Pearson', welcome: 'WELCOME TO TORONTO PEARSON  ·  BIENVENUE', to: 'YVR', toCity: 'Vancouver', gate: 'D24', km: 3343, rows: 34, time: 45,
+    { code: 'YYZ', city: 'Toronto', airport: 'Toronto Pearson', welcome: 'WELCOME TO TORONTO PEARSON  ·  BIENVENUE', to: 'YVR', toCity: 'Vancouver', gate: 'D24', km: 3343, rows: 34, time: 45,
       gateWord: (g) => `GATE ${g}  ·  PORTE`,
       theme: { floor: ['#eef0f2', '#e4e7ea'], side: '#c3cdd6', hall: '#3e4c5a', accent: '#2b2f36', wall: '#e9edf1', signBg: '#2b2f36', signFg: '#ffffff', clear: '#39414b' },
       outside: { ground: '#5b626c', line: '#e9c46a', skyline: true }, lightBands: true,
       pieces: [['treecolumn', 3], ['hangsign', 3]],
       mix: { maxLanes: 2, cartP: 0.15, families: true, scrubbers: true, trolleys: true, buggies: false, speed: [0.9, 1.6], statics: 0.15 } },
-    { code: 'YVR', airport: 'Vancouver International', welcome: 'WELCOME TO VANCOUVER  ·  YVR', to: 'YYC', toCity: 'Calgary', gate: 'C38', km: 687, rows: 40, time: 50,
+    { code: 'YVR', city: 'Vancouver', airport: 'Vancouver International', welcome: 'WELCOME TO VANCOUVER  ·  YVR', to: 'YYC', toCity: 'Calgary', gate: 'C38', km: 687, rows: 40, time: 50,
       gateWord: (g) => `GATE ${g}`,
       theme: { floor: ['#efe6d4', '#e6dbc6'], side: '#86ad94', hall: '#2f6f73', accent: '#0f4c5c', wall: '#d9c3a0', signBg: '#0f4c5c', signFg: '#ffffff', clear: '#3b6c8c' },
       outside: { ground: '#5b626c', line: '#e9c46a', sea: true, mountains: true },
       pieces: [['aquarium', 2], ['jelly', 2], ['stream', 3], ['woodbench', 2]],
       mix: { maxLanes: 3, cartP: 0.25, families: true, scrubbers: true, trolleys: true, buggies: true, speed: [1.0, 1.8], statics: 0.17 } },
-    { code: 'YYC', airport: 'Calgary International', welcome: 'HOWDY!  WELCOME TO CALGARY  ·  YYC', to: 'LHR', toCity: 'London', gate: 'E7', km: 7020, rows: 46, time: 55,
+    { code: 'YYC', city: 'Calgary', airport: 'Calgary International', welcome: 'HOWDY!  WELCOME TO CALGARY  ·  YYC', to: 'LHR', toCity: 'London', gate: 'E7', km: 7020, rows: 46, time: 55,
       gateWord: (g) => `GATE ${g}`,
       theme: { floor: ['#f1e8de', '#e8dccf'], side: '#c79b7a', hall: '#7a3b2e', accent: '#b3261e', wall: '#e8d9c4', signBg: '#7a1f1f', signFg: '#ffffff', clear: '#8fa7bf' },
       outside: { ground: '#5b626c', line: '#e9c46a', mountains: true }, hats: 0.22,
       pieces: [['whitehat', 4], ['woodbench', 2]],
       mix: { maxLanes: 3, cartP: 0.3, families: true, scrubbers: true, trolleys: true, buggies: true, speed: [1.1, 2.0], statics: 0.19 } },
-    { code: 'LHR', airport: 'London Heathrow', welcome: 'WELCOME TO LONDON HEATHROW', to: 'YUL', toCity: 'Montréal', gate: 'B42', km: 5220, rows: 52, time: 58,
+    { code: 'LHR', city: 'London', airport: 'London Heathrow', welcome: 'WELCOME TO LONDON HEATHROW', to: 'YUL', toCity: 'Montréal', gate: 'B42', km: 5220, rows: 52, time: 58,
       gateWord: (g) => `Gate ${g}`, serif: true,
       theme: { floor: ['#e3e3e6', '#d9d9dd'], side: '#9aa0a8', hall: '#4a4f57', accent: '#111111', wall: '#e6e6ea', signBg: '#ffd200', signFg: '#111111', clear: '#555b63' },
       outside: { ground: '#454b53', line: '#d9c46a', puddles: true },
@@ -477,7 +490,7 @@
 
   const REWARDS = [
     { id: 'time',   icon: 'clock',  name: 'Priority Boarding', desc: '+10 seconds on the boarding clock.' },
-    { id: 'lounge', icon: 'shield', name: 'Lounge Pass',       desc: 'A shield against your next bump or bag snatch.' },
+    { id: 'kit',    icon: 'kit',    name: 'Amenity kit',       desc: 'Freshen up: your next bump or bag snatch won’t count.' },
     { id: 'fast',   icon: 'fast',   name: 'Fast Track',        desc: 'Zip up to 8 rows ahead, untouchable.' },
   ];
 
@@ -485,7 +498,7 @@
     { name: 'Member',      xp: 0,    perk: 'Welcome aboard!' },
     { name: '25K',         xp: 200,  perk: '+5 s on every boarding clock' },
     { name: '35K',         xp: 600,  perk: 'Rewards cost 40 pts instead of 50' },
-    { name: '50K',         xp: 1200, perk: 'Start every flight with a Lounge Pass' },
+    { name: '50K',         xp: 1200, perk: 'Start every flight with an amenity kit' },
     { name: '75K',         xp: 2000, perk: 'Partner products are worth double' },
     { name: 'Super Elite', xp: 3000, perk: 'Golden luggage and another +5 s' },
   ];
@@ -504,7 +517,7 @@
     { art: [['move', 'ink']], title: 'Move', touch: 'Tap to walk forward. Swipe left or right to change lanes, swipe down to step back.', kbd: 'Use the arrow keys or WASD to walk and change lanes.' },
     { art: [['wine', 'LCBO'], ['coffee', 'Starbucks'], ['car', 'Uber']], title: 'Earn with partners', touch: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… Spend points on rewards.', kbd: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… Spend points on rewards (key E).' },
     { art: [['bag', 'red']], title: 'Watch your bag', touch: 'Traffic can snag the bag you pull behind you. Go grab it back: you can’t board without it!', kbd: 'Traffic can snag the bag you pull behind you. Go grab it back: you can’t board without it!' },
-    { art: [['clock', 'ink']], title: 'Catch your flight', touch: 'Reach your gate before boarding closes. Bumping into people costs you a few seconds.', kbd: 'Reach your gate before boarding closes. Bumping into people costs you a few seconds.' },
+    { art: [['clock', 'ink']], title: 'Catch your flight', touch: 'Reach your gate before boarding closes. Bumping into people costs seconds, so take the stairs into the Maple Leaf Lounge to get past the crowds.', kbd: 'Reach your gate before boarding closes. Bumping into people costs seconds, so take the stairs into the Maple Leaf Lounge to get past the crowds.' },
   ];
 
   /* =====================================================================
@@ -569,6 +582,10 @@
     glass: ['M8 3h8v4.5a4 4 0 0 1-8 0z', 'M8.2 6h7.6', 'M12 11.5v8', 'M8.5 20.5h7'],
     diamond: ['M7 4h10l4 5-9 11L3 9z', 'M3 9h18', 'M9.5 4L8 9l4 11 4-11-1.5-5'],
     crown: ['M3.5 8l4.2 4L12 5.5l4.3 6.5 4.2-4-1.6 10.5H5.1z', 'M5.5 21h13'],
+    kit: [R(3.5, 8.5, 17, 11.5, 3), 'M3.5 12.5h17', 'M15.5 12.5v2.6', 'M9 8.5V7a1.8 1.8 0 0 1 1.8-1.8h2.4A1.8 1.8 0 0 1 15 7v1.5'],
+    leaf: ['M12 2l1.6 3.4 2-.8-.5 4.3 2.8-2 .6 1.7 2.5-.4-1.2 3.2 1.2.9-4.6 3.3.6 1.8-4.3-.6v4.7h-1.4v-4.7l-4.3.6.6-1.8L3 12.3l1.2-.9L3 8.2l2.5.4.6-1.7 2.8 2-.5-4.3 2 .8z'],
+    chevL: ['M15 5l-7 7 7 7'],
+    chevR: ['M9 5l7 7-7 7'],
     group: [C(8, 9, 2.8), C(16, 9, 2.8), 'M3 19.5c.6-3 2.6-4.8 5-4.8s4.4 1.8 5 4.8', 'M11 19.5c.6-3 2.6-4.8 5-4.8s4.4 1.8 5 4.8'],
     home: ['M3.8 11.5L12 4l8.2 7.5', 'M6 9.8v10.7h12V9.8', 'M10 20.5v-5h4v5'],
   };
@@ -611,15 +628,25 @@
      Renderer, camera, lights
      ===================================================================== */
   const LANES = 2;          // playable lanes run from -2 to +2 (5 lanes)
+  const LOUNGE_Y = 1.2;     // the Maple Leaf Lounge is a mezzanine: traffic walks underneath
   const HALL_END = 10;      // side corridors end at a doorway here
   const VW = 24;            // world half width
   const MIN_ROW = -3;
 
   const canvas = $('c');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  // Quality steps: the game starts at the first one and steps down by itself if frames take too long
+  const DPR = window.devicePixelRatio || 1;
+  const QUALITY = [
+    { dpr: Math.min(DPR, isTouch ? 2 : 1.5), shadow: isTouch ? 1024 : 1536 },
+    { dpr: Math.min(DPR, 1.25), shadow: 1024 },
+    { dpr: 1, shadow: 1024 },
+    { dpr: 0.85, shadow: 512 },
+  ];
+  let qi = 0;
+  renderer.setPixelRatio(QUALITY[0].dpr);
   let clearColor = '#3a424c';
   renderer.setClearColor(clearColor);
 
@@ -631,18 +658,19 @@
   scene.add(new THREE.HemisphereLight(0xfff8ee, 0x80858f, 0.6));
   const sun = new THREE.DirectionalLight(0xffffff, 0.58);
   sun.castShadow = true;
-  const shadowSize = isTouch ? 1024 : 2048;
-  sun.shadow.mapSize.set(shadowSize, shadowSize);
+  sun.shadow.mapSize.set(QUALITY[0].shadow, QUALITY[0].shadow);
   Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 14, bottom: -14, near: 1, far: 70 });
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.02;
   scene.add(sun, sun.target);
   const SUN_OFF = new THREE.Vector3(-4, 14, 6);
 
+  let AHEAD = 20;
   function resize() {
     const w = window.innerWidth, h = window.innerHeight;
     renderer.setSize(w, h, false);
     const aspect = w / h;
+    AHEAD = aspect < 1 ? 20 : 15;   // landscape screens see fewer rows ahead
     let halfW, halfH;
     if (aspect < 1) { halfW = 4.9; halfH = halfW / aspect; }
     else { halfH = 6.2; halfW = halfH * aspect; }
@@ -651,6 +679,24 @@
   }
   window.addEventListener('resize', resize);
   resize();
+  function applyQuality() {
+    const Q = QUALITY[qi];
+    renderer.setPixelRatio(Q.dpr);
+    if (sun.shadow.mapSize.x !== Q.shadow) {
+      sun.shadow.mapSize.set(Q.shadow, Q.shadow);
+      if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+    }
+    resize();
+  }
+  let perfT = 0, perfN = 0;
+  function perfTick(rawDt) {
+    if ((state !== 'play' && state !== 'home') || rawDt > 0.25) return;
+    perfT += rawDt; perfN++;
+    if (perfT > 2.5) {
+      if (perfT / perfN > 1 / 50 && qi < QUALITY.length - 1) { qi++; applyQuality(); }
+      perfT = 0; perfN = 0;
+    }
+  }
 
   /* =====================================================================
      Geometry, materials, textures (cached)
@@ -1102,13 +1148,13 @@
     productGeoCache.set(kind, geo);
     return geo;
   }
-  function addItem(row, x, partner, big) {
+  function addItem(row, x, partner, big, baseY = 0.16) {
     const m = new THREE.Mesh(productGeo(partner.product), vcMat);
-    m.position.set(x, 0.16, 0);
+    m.position.set(x, baseY, 0);
     if (big) m.scale.setScalar(1.6);
     m.castShadow = true;
     row.group.add(m);
-    row.items.set(x, { mesh: m, value: (big ? ARCH_PTS : ITEM_PTS) * perk.mult(), partner, big });
+    row.items.set(x, { mesh: m, value: (big ? ARCH_PTS : ITEM_PTS) * perk.mult(), partner, big, baseY });
   }
 
   /* =====================================================================
@@ -1294,7 +1340,18 @@
      World: one airport concourse per flight
      ===================================================================== */
   const rows = new Map();
-  const gen = { queue: [], pathX: 0, pathPrev: 0, sinceCheck: 0, checkEvery: 5, partnerBag: [], lastShop: {}, lastPiece: {}, lastMtn: {}, lastPlane: -99 };
+  const gen = { queue: [], pathX: 0, pathPrev: 0, sinceCheck: 0, checkEvery: 5, partnerBag: [], lastShop: {}, lastPiece: {}, lastMtn: {}, lastPlane: -99, lounges: [] };
+  // One lounge per flight (two on the longer ones), 5 to 6 rows long, on a random side
+  function planLounges() {
+    const N = level.rows, out = [];
+    const spots = N >= 40 ? [0.33, 0.7] : [0.5];
+    for (const f of spots) {
+      const len = randInt(5, 6);
+      const a = clamp(Math.round(N * f) - Math.floor(len / 2), 5, N - 9);
+      out.push({ a, b: a + len - 1, s: Math.random() < 0.5 ? -1 : 1, visited: false });
+    }
+    return out;
+  }
   let genTop = -11;
   let levelIdx = 0, level = ROUTE[0];
 
@@ -1315,6 +1372,7 @@
     if (r === N) return 'gate';
     if (r > N) return r <= N + 2 ? 'bridge' : 'apron';
     if (r <= 2 || r >= N - 2) return 'floor';
+    if (gen.lounges.some((l) => r === l.a || r === l.b)) return 'floor';   // lounge doors open onto calm floor
     if (!gen.queue.length) planChunk();
     const t = gen.queue.shift();
     if (t !== 'safe') return t;
@@ -1385,7 +1443,8 @@
     const T = level.theme;
     const hall = type === 'pax' || type === 'cart';
     const row = { r, type, hall, y: hall ? -0.03 : 0, blocked: new Set(), movers: [], items: new Map(), group: new THREE.Group(), own: [], dyn: [], anims: [],
-                  dir: 1, speed: 0, last: null, nextGap: 0, gapMin: 0, gapMax: 0 };
+                  dir: 1, speed: 0, last: null, nextGap: 0, gapMin: 0, gapMax: 0,
+                  lounge: gen.lounges.find((l) => r >= l.a && r <= l.b) || null };
     row.group.position.set(0, row.y, -r);
     scene.add(row.group);
     rows.set(r, row);
@@ -1410,6 +1469,7 @@
       }
     }
     if (type === 'check') buildArch(row, randInt(-LANES, LANES));
+    if (row.lounge) buildLounge(row, row.lounge);
     // Partner products scattered on the floor (never on the first rows)
     if ((type === 'floor' || hall) && r >= 2 && r < level.rows) {
       let n = 0;
@@ -1472,6 +1532,7 @@
   function sideDecor(row, T) {
     const N = level.rows;
     for (const s of [-1, 1]) {
+      if (row.lounge && row.lounge.s === s) continue;   // the lounge takes this side
       // Gate podiums count up to your gate as you go
       if (row.r > 0 && row.r % 7 === 3 && ((row.r / 7) | 0) % 2 === (s > 0 ? 1 : 0)) {
         const num = parseInt(level.gate.slice(1), 10) - Math.ceil((N - row.r) / 7);
@@ -1606,6 +1667,67 @@
     },
   };
 
+  const loungeFloorMat = texMat('#4b3b33', TEX.carpet);
+  const lampMat = new THREE.MeshBasicMaterial({ color: '#ffe2a8' });
+  let loungeTexCache = null;
+  function loungeTex() {
+    if (loungeTexCache) return loungeTexCache;
+    loungeTexCache = canvasTex(1024, 176, (g) => {
+      g.fillStyle = '#1c1917'; g.fillRect(0, 0, 1024, 176);
+      drawIcon(g, 'leaf', 104, 88, 112, '#e0102b', 1.9);
+      g.fillStyle = '#ffffff'; g.textAlign = 'left'; g.textBaseline = 'middle';
+      g.font = `800 66px ${FONT}`;
+      g.fillText('Maple Leaf Lounge', 188, 92);
+    });
+    return loungeTexCache;
+  }
+  function armchair(g, x, y, s, z) {
+    const leather = '#7a4a32';
+    box(g, 0.46, 0.18, 0.48, leather, x, y, z);
+    box(g, 0.12, 0.44, 0.48, leather, x + s * 0.19, y, z);
+    for (const dz of [-0.22, 0.22]) box(g, 0.44, 0.3, 0.07, '#6a3f2a', x, y, z + dz);
+    box(g, 0.3, 0.06, 0.36, '#a0694a', x - s * 0.04, y + 0.18, z, false);
+  }
+  function buildLounge(row, L) {
+    const s = L.s, Y = LOUNGE_Y, g = row.group;
+    const first = row.r === L.a, last = row.r === L.b, mid = Math.round((L.a + L.b) / 2);
+    const wood = '#6b4a33', dark = '#2b2522', brass = '#c9a227';
+    const fl = new THREE.Mesh(slabGeo(3), loungeFloorMat);
+    fl.position.set(s * 4, Y, 0); fl.receiveShadow = true; g.add(fl);
+    box(g, 0.06, 0.3, 1.0, wood, s * 2.53, Y - 0.3, 0, false);                 // wood fascia over the concourse
+    if (!row.hall) for (const x of [2.8, 5.2]) box(g, 0.16, Y - 0.3, 0.16, dark, s * x, 0, 0);
+    if (first || last) {
+      for (let i = 0; i < 4; i++) box(g, 0.1, (i + 1) * Y / 4, 0.62, '#9a8f86', s * (2.15 + i * 0.1), 0, 0);   // steps up
+      box(g, 0.05, 0.6, 0.05, brass, s * 2.53, Y, 0.33, false);
+      box(g, 0.05, 0.6, 0.05, brass, s * 2.53, Y, -0.33, false);
+    } else {
+      const gl = new THREE.Mesh(boxGeo(0.05, 0.55, 1.0), glassMat); gl.position.set(s * 2.56, Y + 0.275, 0); g.add(gl);
+      box(g, 0.07, 0.04, 1.0, brass, s * 2.56, Y + 0.55, 0, false);
+    }
+    box(g, 0.18, 1.5, 1.0, wood, s * 5.42, Y, 0);                               // walnut back wall
+    for (const h of [0.45, 0.95]) box(g, 0.2, 0.03, 1.0, '#4a3324', s * 5.4, Y + h, 0, false);
+    if (first) { const gl = new THREE.Mesh(boxGeo(2.9, 0.5, 0.05), glassMat); gl.position.set(s * 4, Y + 0.25, 0.48); g.add(gl); }
+    if (last) {
+      box(g, 3, 1.5, 0.14, wood, s * 4, Y, -0.46);
+      const sg = signMesh(2.5, 0.43, 0.05, loungeTex(), dark);
+      sg.position.set(s * 4, Y + 0.95, -0.38); g.add(sg);
+    }
+    if (!first && !last) {
+      if (row.r === mid) {                                                       // the bar
+        box(g, 0.5, 0.55, 0.92, dark, s * 4.95, Y, 0);
+        box(g, 0.56, 0.05, 0.96, brass, s * 4.95, Y + 0.55, 0, false);
+        for (let i = 0; i < 4; i++) box(g, 0.06, 0.2, 0.06, pick(['#4a1426', '#2f4f2f', '#c9a227', '#ffffff']), s * 5.25, Y + 0.6, -0.3 + i * 0.2, false);
+      } else {
+        armchair(g, s * 4.95, Y, s, 0);
+        if (Math.random() < 0.6) {
+          box(g, 0.04, 0.55, 0.04, '#333', s * 5.15, Y, 0.38, false);
+          const shade = new THREE.Mesh(boxGeo(0.2, 0.14, 0.2), lampMat); shade.position.set(s * 5.15, Y + 0.62, 0.38); g.add(shade);
+        }
+      }
+      if (Math.random() < 0.45) addItem(row, s * pick([3, 4]), PARTNERS.find((p) => p.name === pick(['Starbucks', 'LCBO', 'DINR'])), false, Y + 0.16);
+    }
+  }
+
   function shop(row, s, p) {
     const x = s * 4.25;
     box(row.group, 1.5, 0.55, 0.6, '#f4f1ea', x, 0, 0.05);
@@ -1620,7 +1742,7 @@
 
   function buildArch(row, gx) {
     const p = nextPartner();
-    row.archPartner = p; row.shopSide = Math.random() < 0.5 ? -1 : 1;
+    row.archPartner = p; row.shopSide = row.lounge ? -row.lounge.s : (Math.random() < 0.5 ? -1 : 1);
     const grp = new THREE.Group(); grp.position.x = gx; row.group.add(grp);
     box(grp, 0.13, 1.25, 0.2, p.color, -0.5, 0, 0);
     box(grp, 0.13, 1.25, 0.2, p.color, 0.5, 0, 0);
@@ -1754,7 +1876,7 @@
     rows.delete(row.r);
   }
   function ensureRows(upTo) {
-    const need = Math.min(upTo !== undefined ? upTo : Math.ceil(focusRow) + 20, level.rows + 14);
+    const need = Math.min(upTo !== undefined ? upTo : Math.ceil(focusRow) + AHEAD, level.rows + 14);
     while (genTop < need) { genTop++; createRow(genTop); }
   }
   function cleanupRows() {
@@ -1767,7 +1889,7 @@
     for (const row of rows.values()) {
       if (row.items.size) for (const it of row.items.values()) {
         it.mesh.rotation.y = time * 2.2 + row.r;
-        it.mesh.position.y = 0.16 + Math.sin(time * 3 + row.r) * 0.05;
+        it.mesh.position.y = it.baseY + Math.sin(time * 3 + row.r) * 0.05;
       }
       for (const a of row.anims) a(time);
       if (!row.speed) continue;
@@ -1803,18 +1925,33 @@
   let winData = null;
 
   const moverSpan = (m) => (m.dir > 0 ? [m.x - m.b, m.x + m.f] : [m.x - m.f, m.x + m.b]);
+  const inLounge = (x, row) => !!(row && row.lounge && Math.abs(x) > LANES + 0.5 && Math.sign(x) === row.lounge.s);
+  function floorY(x, r) { const row = rows.get(r); return row ? row.y + (inLounge(x, row) ? LOUNGE_Y : 0) : 0; }
+  // Where can you step? The lounge is entered and left only by its stairs, at either end
+  function canStep(fx, fr, tx, tr) {
+    if (tr < MIN_ROW) return false;
+    const row = rows.get(tr);
+    if (!row) return false;
+    const L = row.lounge, fromLounge = Math.abs(fx) > LANES;
+    if (Math.abs(tx) <= LANES) {
+      if (fromLounge) return fr === tr && !!L && (tr === L.a || tr === L.b);
+      return !row.blocked.has(tx);
+    }
+    if (!L || Math.sign(tx) !== L.s || Math.abs(tx) > LANES + 2) return false;
+    if (!fromLounge) return fr === tr && (tr === L.a || tr === L.b);
+    return true;
+  }
 
   function tryMove(dx, dr) {
     if (state !== 'play' || P.dash || P.stun > 0) return;
     if (P.hop) { queued = { dx, dr }; return; }
     P.face = Math.atan2(-dx, dr);
     const tx = P.x + dx, tr = P.r + dr;
-    const row = rows.get(tr);
-    if (Math.abs(tx) > LANES || tr < MIN_ROW || !row || row.blocked.has(tx)) {
+    if (!canStep(P.x, P.r, tx, tr)) {
       P.bump = 1; Snd.play('bump');
       return;
     }
-    P.hop = { fx: player.position.x, fz: player.position.z, fy: player.position.y, tx, tz: -tr, ty: row.y, t: 0 };
+    P.hop = { fx: player.position.x, fz: player.position.z, fy: player.position.y, tx, tz: -tr, ty: floorY(tx, tr), t: 0 };
     P.x = tx; P.r = tr;
     if (!started) { started = true; $('intro').classList.add('gone'); }
     Snd.play('hop');
@@ -1826,6 +1963,12 @@
     const it = row.items.get(P.x);
     if (it) collectItem(row, it);
     if (BAG.state === 'dropped' && BAG.r === P.r && BAG.x === P.x) pickUpBag();
+    if (inLounge(P.x, row) && !row.lounge.visited) {
+      row.lounge.visited = true;
+      say('Welcome to the Maple Leaf Lounge', player.position, 'say');
+      Snd.play('partner');
+      unlock('lounge');
+    }
     if (P.r >= level.rows && state === 'play') {
       if (BAG.state !== 'held') { toast('You can’t board without your bag!', 'bag'); Snd.play('bump'); }
       else win();
@@ -1851,7 +1994,7 @@
     if (P.shield) {
       P.shield = false; P.invuln = 1.3;
       Snd.play('shield');
-      say('Lounge Pass saved you!', player.position, 'say');
+      say('Amenity kit to the rescue!', player.position, 'say');
       return;
     }
     const pen = PENALTY[m.kind] || 3;
@@ -1867,6 +2010,7 @@
   function checkHits() {
     if (state !== 'play' || P.dash || P.invuln > 0) return false;
     if (P.hop && P.hop.t < 0.3) return false;
+    if (Math.abs(player.position.x) > LANES + 0.5) return false;   // safe in the lounge
     const row = rows.get(P.r);
     if (!row || !row.movers.length) return false;
     const px = player.position.x, PH = 0.22;
@@ -1882,7 +2026,7 @@
     if (state !== 'play') return;
     if (BAG.inv > 0) BAG.inv -= dt;
     if (BAG.state === 'held') {
-      if (BAG.inv > 0 || P.dash || P.invuln > 0 || P.stun > 0) return;
+      if (BAG.inv > 0 || P.dash || P.invuln > 0 || P.stun > 0 || Math.abs(lug.position.x) > LANES + 0.5) return;
       const row = rows.get(Math.round(-lug.position.z));
       if (!row || !row.movers.length) return;
       const bx = lug.position.x, BH = 0.15;
@@ -1900,7 +2044,7 @@
   function snagBag(m, row) {
     if (P.shield) {
       P.shield = false; BAG.inv = 1.2; Snd.play('shield');
-      say('Lounge Pass saved your bag!', lug.position, 'say');
+      say('Amenity kit saved your bag!', lug.position, 'say');
       return;
     }
     const [a, b] = moverSpan(m);
@@ -2001,6 +2145,7 @@
     { id: 'spender',   icon: 'gift', name: 'Big spender',         desc: 'Redeem 5 rewards.', prog: () => [save.stats.rewards, 5] },
     { id: 'elite',     icon: 'diamond', name: 'Elite',               desc: 'Reach 50K status.' },
     { id: 'super',     icon: 'crown', name: 'Super Elite',         desc: 'Reach the top status.' },
+    { id: 'lounge',    icon: 'leaf',     name: 'Lounge access',       desc: 'Step into a Maple Leaf Lounge.' },
     { id: 'crew',      icon: 'group', name: 'Whole crew',          desc: 'Catch a flight with every character.', prog: () => [save.stats.crew.length, CHARACTERS.length] },
   ];
   const achQueue = [];
@@ -2028,7 +2173,7 @@
   }
   function renderAchs() {
     const n = ACH.filter((a) => save.ach[a.id]).length;
-    $('achCount').textContent = `${n} of ${ACH.length} unlocked`;
+    $('achCount').textContent = `${n} of ${ACH.length}`;
     $('achList').innerHTML = ACH.map((a) => {
       const done = !!save.ach[a.id];
       let right = done ? ico('check') : ico('lock');
@@ -2061,8 +2206,7 @@
           if (queued && state === 'play') { const q = queued; queued = null; tryMove(q.dx, q.dr); }
         }
       } else {
-        const row = rows.get(P.r);
-        player.position.y = row ? row.y : 0;
+        player.position.y = floorY(P.x, P.r);
       }
     } else if (state === 'won') {
       P.face = 0;
@@ -2100,8 +2244,7 @@
         moving = dist - LEASH > 0.03;
       }
       if (dist > 0.05) lug.rotation.y = angleLerp(lug.rotation.y, Math.atan2(-dx, -dz), 1 - Math.exp(-14 * dt));
-      const lr = rows.get(Math.round(-lug.position.z));
-      const ly = P.dash ? player.position.y * 0.6 : (lr ? lr.y : 0);
+      const ly = P.dash ? player.position.y * 0.6 : floorY(lug.position.x, Math.round(-lug.position.z));
       lug.position.y = lerp(lug.position.y, ly, Math.min(1, dt * 14));
       lugModel.rotation.x = lerp(lugModel.rotation.x, moving ? -0.32 : -0.12, Math.min(1, dt * 10));
       lugModel.rotation.z = lerp(lugModel.rotation.z, moving ? Math.sin(time * 30) * 0.05 : 0, Math.min(1, dt * 10));
@@ -2124,7 +2267,7 @@
   function updateCamera(dt, snap) {
     const pRow = state === 'won' ? Math.min(-player.position.z, level.rows + 0.5) : -player.position.z;
     focusRow = snap ? pRow : focusRow + (pRow - focusRow) * Math.min(1, dt * 4);
-    const tx = clamp(player.position.x * 0.35, -1, 1);
+    const tx = clamp(player.position.x * 0.35, -1.5, 1.5);
     camX = snap ? tx : camX + (tx - camX) * Math.min(1, dt * 3);
     camTarget.set(camX, 0, -(focusRow + 2.2));
     camera.position.copy(camTarget).add(CAM_OFF);
@@ -2180,7 +2323,7 @@
     els.fill.style.width = clamp(Math.max(0, P.r) / level.rows, 0, 1) * 100 + '%';
     const chips = [];
     if (BAG.state !== 'held') chips.push(['alert', 'bag', 'Bag lost! Go get it']);
-    if (P.shield) chips.push(['', 'shield', 'Lounge Pass']);
+    if (P.shield) chips.push(['', 'kit', 'Amenity kit']);
     const sig = chips.map((c) => c[2]).join('|');
     if (sig !== effectsSig) { effectsSig = sig; els.effects.innerHTML = chips.map((c) => `<div class="chip ${c[0]}">${ico(c[1])}${c[2]}</div>`).join(''); }
   }
@@ -2193,36 +2336,38 @@
     if (!next) return { pct: 100, label: 'Top status reached!' };
     return { pct: ((xp - cur.xp) / (next.xp - cur.xp)) * 100, label: `${next.xp - xp} XP to ${next.name}` };
   }
+  const flightNo = (i) => 'GR ' + (101 + i);
+  function barcodeSvg(seed) {
+    let h = 7, x = 0, out = '';
+    for (const ch of seed) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0;
+    const rnd = () => ((h = (Math.imul(h, 1103515245) + 12345) >>> 0) / 4294967296);
+    while (x < 104) { const w = 1 + Math.floor(rnd() * 3); if (rnd() > 0.3) out += `<rect x="${x}" y="0" width="${w}" height="44"/>`; x += w + 1; }
+    return `<svg viewBox="0 0 104 44" width="104" height="44" fill="#111" aria-hidden="true">${out}</svg>`;
+  }
   function renderHome() {
-    $('homeTier').textContent = TIERS[tierIdx()].name.toUpperCase();
+    const i = save.sel, L = ROUTE[i];
+    $('passFlight').innerHTML = (save.done.includes(i) ? ico('check') : '') + flightNo(i);
+    $('passFrom').textContent = L.code; $('passFromCity').textContent = L.city;
+    $('passTo').textContent = L.to; $('passToCity').textContent = L.toCity;
+    $('passGate').textContent = L.gate;
+    $('passTime').textContent = fmtTime(L.time + perk.time());
+    $('passChar').textContent = CHARACTERS.find((k) => k.id === save.char).name;
+    $('passTier').textContent = TIERS[tierIdx()].name + (tierIdx() ? ' status' : '');
     $('homeBal').textContent = save.balance.toLocaleString('en-CA');
     const pr = xpProgress(save.xp);
     $('homeXpFill').style.width = pr.pct + '%';
-    $('homeXp').textContent = save.xp.toLocaleString('en-CA') + ' XP';
-    $('homeNext').textContent = pr.label;
-    const map = $('routeMap');
-    map.innerHTML = '';
-    ROUTE.forEach((L, i) => {
-      const b = document.createElement('button');
-      const locked = i > save.unlocked;
-      b.className = 'apt' + (save.done.includes(i) ? ' done' : '') + (i === save.sel ? ' sel' : '') + (locked ? ' locked' : '');
-      b.textContent = L.code;
-      b.title = L.airport;
-      if (!locked) b.addEventListener('click', () => { save.sel = i; persist(); loadLevel(i); renderHome(); Snd.play('hop'); });
-      map.appendChild(b);
-      const s = document.createElement('span'); s.className = 'leg'; s.innerHTML = ico('plane'); map.appendChild(s);
-    });
-    const fin = document.createElement('span');
-    fin.className = 'apt final' + (save.done.includes(ROUTE.length - 1) ? ' done' : ' locked');
-    fin.textContent = ROUTE[ROUTE.length - 1].to;
-    map.appendChild(fin);
-    const L = ROUTE[save.sel];
-    $('playBtn').textContent = `Play · ${L.code} → ${L.to}`;
-    const c = CHARACTERS.find((k) => k.id === save.char);
-    $('whoName').textContent = c.name;
-    $('whoImg').src = preview(c.id);
-    $('homeMute').firstChild.innerHTML = ico(Snd.on ? 'sound' : 'mute');
+    $('homeNext').textContent = `${save.xp.toLocaleString('en-CA')} XP · ${pr.label}`;
+    $('barcode').innerHTML = barcodeSvg(L.code + L.to + L.gate);
+    const atEnd = i >= ROUTE.length - 1, locked = !atEnd && i >= save.unlocked;
+    $('prevLeg').disabled = i <= 0;
+    $('nextLeg').disabled = atEnd || locked;
+    $('nextLeg').innerHTML = ico(locked ? 'lock' : 'chevR');
+    $('homeMute').innerHTML = ico(Snd.on ? 'sound' : 'mute');
   }
+  function pickLeg(i) { save.sel = i; persist(); loadLevel(i); renderHome(); Snd.play('hop'); }
+  $('prevLeg').innerHTML = ico('chevL');
+  $('prevLeg').addEventListener('click', () => { if (save.sel > 0) pickLeg(save.sel - 1); });
+  $('nextLeg').addEventListener('click', () => { if (save.sel < save.unlocked && save.sel < ROUTE.length - 1) pickLeg(save.sel + 1); });
   function showHome() {
     state = 'home';
     ['win', 'miss', 'pause', 'catalog', 'tutorial', 'tiers', 'achs', 'crew'].forEach((id) => $(id).classList.add('hidden'));
@@ -2240,7 +2385,7 @@
       const p = PARTNERS.find((k) => k.name === c);
       return p ? disc(icon, 'lg', `background:${p.color}`) : disc(icon, c === 'red' ? 'red lg' : 'lg');
     }).join('');
-    $('tutBody').innerHTML = `<div class="label">Step ${tutStep + 1} of ${TUTORIAL.length}</div><div class="art">${art}</div><b>${t.title}</b><p>${isTouch ? t.touch : t.kbd}</p>`;
+    $('tutBody').innerHTML = `<div class="art">${art}</div><b>${t.title}</b><p>${isTouch ? t.touch : t.kbd}</p>`;
     [...$('tutDots').children].forEach((d, i) => d.classList.toggle('on', i === tutStep));
     $('tutNext').textContent = tutStep < TUTORIAL.length - 1 ? 'Next' : (tutThen ? "Let's go!" : 'Got it');
   }
@@ -2255,14 +2400,14 @@
     const cur = tierIdx();
     $('tierList').innerHTML = TIERS.map((t, i) => `
       <div class="tierRow ${i === cur ? 'cur' : ''} ${i > cur ? 'locked' : ''}">
-        <span class="tn">${t.name.toUpperCase()}</span>
-        <div>${t.perk}<small>${t.xp ? t.xp.toLocaleString('en-CA') + ' XP' : 'Where everyone starts'}${i === cur ? ' · you are here' : ''}</small></div>
+        <span class="tn">${t.name}</span>
+        <div>${t.perk}<small>${t.xp ? t.xp.toLocaleString('en-CA') + ' XP' : 'Where everyone starts'}${i === cur ? ' · current' : ''}</small></div>
       </div>`).join('');
   }
   function renderCrew() {
     $('crewList').innerHTML = CHARACTERS.map((c) => `
       <button class="crewCard ${c.id === save.char ? 'sel' : ''}" data-id="${c.id}">
-        <img src="${preview(c.id)}" alt=""><b>${c.name}</b><span>${c.line}</span>
+        <span class="tick">${ico('check')}</span><img src="${preview(c.id)}" alt=""><b>${c.name}</b>
       </button>`).join('');
     for (const b of $('crewList').children) b.addEventListener('click', () => {
       save.char = b.dataset.id; persist(); dressPlayer(); renderCrew(); renderHome(); Snd.play('coin');
@@ -2275,7 +2420,7 @@
   $('achBtn').addEventListener('click', () => { renderAchs(); open('achs'); });
   $('achClose').addEventListener('click', () => close('achs'));
   $('crewBtn').addEventListener('click', () => { renderCrew(); open('crew'); });
-  $('whoBtn').addEventListener('click', () => { renderCrew(); open('crew'); });
+  $('passChar').addEventListener('click', () => { renderCrew(); open('crew'); });
   $('crewClose').addEventListener('click', () => close('crew'));
   $('howBtn').addEventListener('click', () => showTutorial(null));
   $('playBtn').addEventListener('click', () => { Snd.init(); if (!save.tut) showTutorial(startFlight); else startFlight(); });
@@ -2298,7 +2443,7 @@
     $('catBal').textContent = save.balance.toLocaleString('en-CA');
     for (const b of cardsEl.children) {
       b.querySelector('.c').textContent = cost;
-      b.disabled = (b.dataset.id === 'lounge' && P.shield);
+      b.disabled = (b.dataset.id === 'kit' && P.shield);
     }
     open('catalog');
   }
@@ -2309,12 +2454,12 @@
   function redeem(id) {
     const cost = perk.cost();
     if (state !== 'redeem' || save.balance < cost) return;
-    if (id === 'lounge' && P.shield) return;
+    if (id === 'kit' && P.shield) return;
     save.balance -= cost; save.stats.rewards++; persist();
     closeCatalog();
     const rw = REWARDS.find((r) => r.id === id);
     if (id === 'time') timeLeft += 10;
-    if (id === 'lounge') P.shield = true;
+    if (id === 'kit') P.shield = true;
     if (id === 'fast') startDash();
     if (save.stats.rewards >= 5) unlock('spender');
     Snd.play('redeem');
@@ -2328,7 +2473,7 @@
   function openPause() {
     if (state !== 'play') return;
     state = 'paused';
-    $('pauseSub').textContent = `${level.code} → ${level.to} · ${fmtTime(timeLeft)} left`;
+    $('pauseSub').textContent = `${level.code} → ${level.to}, ${fmtTime(timeLeft)} left`;
     open('pause');
   }
   $('pauseBtn').addEventListener('click', (e) => { e.stopPropagation(); openPause(); });
@@ -2345,7 +2490,7 @@
     $('winTime').textContent = d.spare + 's';
     $('winItems').textContent = items;
     $('winXp').textContent = '+' + d.xp;
-    $('winTier').textContent = TIERS[d.after].name.toUpperCase();
+    $('winTier').textContent = TIERS[d.after].name;
     const pr = xpProgress(save.xp);
     $('winNext').textContent = pr.label;
     $('winXpFill').style.width = '0%';
@@ -2356,7 +2501,7 @@
       up.classList.remove('hidden');
     } else up.classList.add('hidden');
     const next = ROUTE[save.sel];
-    $('nextBtn').textContent = d.last ? 'Home again! Fly the route again' : `Next flight · ${next.code} → ${next.to}`;
+    $('nextBtn').textContent = d.last ? 'Fly the route again' : `Next flight: ${next.code} → ${next.to}`;
     open('win');
   }
   $('nextBtn').addEventListener('click', () => { close('win'); levelIdx = save.sel; startFlight(); });
@@ -2371,7 +2516,7 @@
     levelIdx = i; level = ROUTE[i];
     clearColor = level.theme.clear; renderer.setClearColor(clearColor);
     for (const row of [...rows.values()]) removeRow(row);
-    Object.assign(gen, { queue: [], pathX: 0, pathPrev: 0, sinceCheck: 0, checkEvery: 4, partnerBag: [], lastPlane: -99, lastShop: {}, lastPiece: {}, lastMtn: {} });
+    Object.assign(gen, { queue: [], pathX: 0, pathPrev: 0, sinceCheck: 0, checkEvery: 4, partnerBag: [], lastPlane: -99, lastShop: {}, lastPiece: {}, lastMtn: {}, lounges: planLounges() });
     genTop = -11;
     earned = 0; items = 0; started = false; queued = null; lastTick = 99;
     flight.bumps = 0; flight.bagLost = false;
@@ -2382,7 +2527,7 @@
     lug.position.set(0, 0, 0.45); lug.rotation.set(0, 0, 0); lug.visible = true;
     lugModel.rotation.set(0, 0, 0);
     dressPlayer();
-    ensureRows(20);
+    ensureRows(AHEAD);
     updateCamera(0, true);
   }
   function startFlight() {
@@ -2392,7 +2537,7 @@
     timeLeft = level.time + perk.time();
     P.shield = perk.shield();
     $('route').textContent = `${level.code} → ${level.to}`;
-    $('introAp').textContent = level.airport.toUpperCase() + ' · ' + level.code;
+    $('introAp').textContent = level.airport + ' · ' + level.code;
     $('introTo').textContent = `Flight to ${level.toCity} · Gate ${level.gate}`;
     $('introGo').firstChild.textContent = `Boarding closes in ${fmtTime(timeLeft)}. `;
     $('intro').classList.remove('gone');
@@ -2486,8 +2631,10 @@
      ===================================================================== */
   let lastFrame = performance.now(), hudClock = 0;
   function frame(now) {
-    const dt = Math.min(0.05, (now - lastFrame) / 1000);
+    const raw = (now - lastFrame) / 1000;
+    const dt = Math.min(0.05, raw);
     lastFrame = now;
+    perfTick(raw);
     if (state !== 'redeem' && state !== 'paused') {
       time += dt;
       updateLanes(dt);
