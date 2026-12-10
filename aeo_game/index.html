@@ -163,7 +163,7 @@
     position: fixed; z-index: 30; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 84px); transform: translateX(-50%) translateY(10px);
     background: var(--ink); color: #fff; border-radius: 999px; padding: 10px 16px; font-family: var(--head); font-size: 13px; font-weight: 800;
     opacity: 0; transition: opacity .25s, transform .25s; white-space: nowrap; max-width: 94vw; overflow: hidden; text-overflow: ellipsis;
-    display: flex; align-items: center; gap: 8px;
+    display: flex; align-items: center; gap: 8px; pointer-events: none;
   }
   #toast .ico { font-size: 16px; }
   body:not(.ingame) #toast { bottom: calc(env(safe-area-inset-bottom) + 150px); }
@@ -233,7 +233,39 @@
   .homeMain { width: min(460px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
   .pass { filter: drop-shadow(0 14px 28px rgba(0,0,0,.35)); }
   .passTop { background: #fff; border-radius: 20px 20px 10px 10px; padding: 14px 14px 14px 16px; }
-  .passStub { background: #fff; border-radius: 10px 10px 20px 20px; padding: 12px 16px 14px; border-top: 2px dashed #d9d9de; display: flex; align-items: center; gap: 14px; }
+  .passStub {
+    width: 100%; background: #fff; border: 0; border-top: 2px dashed #d9d9de; border-radius: 10px 10px 20px 20px;
+    padding: 10px 14px 12px 12px; display: flex; align-items: center; gap: 12px; text-align: left; font-family: var(--body); color: var(--ink);
+  }
+  .passStub:active { transform: scale(.99); }
+  .avatar { width: 58px; height: 58px; flex: none; border-radius: 16px; background: var(--soft); display: block; overflow: hidden; }
+  .avatar img { width: 100%; height: 100%; display: block; object-fit: cover; transform: scale(1.25) translateY(4%); }
+  .changeBtn { flex: none; display: inline-flex; align-items: center; gap: 4px; background: var(--ink); color: #fff; border-radius: 999px; padding: 9px 12px 9px 15px; font-family: var(--head); font-weight: 800; font-size: 13px; }
+  .changeBtn .ico { stroke-width: 2.8; font-size: 15px; }
+  @media (hover: hover) { .passStub:hover .changeBtn { background: var(--red); } .passStub:hover .avatar { background: #ececef; } }
+
+  /* Home: status card with a progress bar */
+  .statusCard {
+    width: 100%; border: 0; text-align: left; color: #fff; font-family: var(--body);
+    background: rgba(12,12,14,.9); border-radius: 18px; padding: 13px 16px 12px; box-shadow: 0 14px 28px rgba(0,0,0,.3);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .statusCard:active { transform: scale(.99); }
+  .scTop { display: flex; justify-content: space-between; align-items: flex-end; }
+  .scTop small { display: block; font-size: 12px; font-weight: 700; color: #e4e4e7; letter-spacing: .02em; margin-bottom: 1px; }
+  .scTop b { font-family: var(--head); font-weight: 800; font-size: 22px; line-height: 1.1; display: inline-flex; align-items: center; gap: 4px; }
+  .scTop b .ico { font-size: 18px; stroke-width: 2.8; color: #ff4d5e; }
+  .scTop .r { text-align: right; }
+  .scTop .r b span { font-size: 13px; font-weight: 700; margin-left: 4px; }
+  .scBar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 11px 0 5px; }
+  .scBar span { height: 8px; border-radius: 8px; background: rgba(255,255,255,.18); overflow: hidden; display: block; }
+  .scBar i { display: block; height: 100%; width: 0; background: #ff2a43; border-radius: 8px; transition: width .9s cubic-bezier(.3,.7,.2,1); }
+  .scTicks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; font-family: var(--head); font-weight: 800; font-size: 11px; color: #c9c9cf; }
+  .scTicks span { text-align: right; }
+  .scTicks span.on { color: #fff; }
+  .scTicks .ico { font-size: 13px; stroke-width: 2.4; vertical-align: -0.2em; }
+  .scFoot { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-top: 6px; color: #fff; }
+  @media (hover: hover) { .statusCard:hover { background: rgba(24,24,28,.94); } }
   .passHead { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
   .passHead b { color: var(--ink); font-family: var(--head); font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
   .passHead .ico { color: var(--red); stroke-width: 2.6; }
@@ -248,20 +280,39 @@
   .legNav { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--soft); color: var(--ink); font-size: 16px; padding: 0; display: flex; align-items: center; justify-content: center; }
   .legNav .ico { stroke-width: 2.4; }
   .legNav:disabled { color: #bdbdc2; background: #f8f8f9; cursor: default; }
-  .passFields { display: grid; grid-template-columns: 1.5fr .8fr 1fr; gap: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .passFields { display: grid; grid-template-columns: .8fr 1.25fr 1fr; gap: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
   .passFields small, .passStub small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
-  .passFields b, .linkish { font-family: var(--head); font-weight: 800; font-size: 15px; color: var(--ink); }
-  .linkish { background: none; border: 0; padding: 0; text-align: left; text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 3px; text-decoration-thickness: 2px; }
+  .passFields b { font-family: var(--head); font-weight: 800; font-size: 15px; color: var(--ink); }
   .stubL { flex: 1; min-width: 0; }
   .stubL b { font-family: var(--head); font-weight: 800; font-size: 22px; }
   .stubL b span { font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 3px; }
-  .xpline { height: 4px; background: var(--line); border-radius: 4px; margin: 7px 0 5px; overflow: hidden; }
-  .xpline i { display: block; height: 100%; width: 0; background: var(--red); transition: width .7s; }
-  .xpnote { font-size: 12px; color: var(--muted); }
-  .barcode { width: 104px; height: 44px; flex: none; }
   .board { font-size: 18px; padding: 16px; }
-  .homeNav { display: flex; justify-content: space-between; padding: 0 4px; }
-  .homeNav button { background: none; border: 0; color: #fff; font-family: var(--body); font-weight: 700; font-size: 14px; padding: 6px 2px; }
+  .homeNav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .homeNav button {
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; color: #fff;
+    font-family: var(--body); font-weight: 700; font-size: 12px; padding: 9px 2px 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .homeNav button .ico { font-size: 20px; }
+  .homeNav button:active { transform: scale(.97); }
+  @media (hover: hover) { .homeNav button:hover { background: rgba(255,255,255,.24); } }
+  #home { overflow-y: auto; }
+  @media (max-height: 760px) {
+    .homeMain { gap: 9px; }
+    .city b { font-size: 38px; }
+    .passRoute { margin: 6px 0 8px; }
+    .passTop { padding: 11px 14px 11px 16px; }
+    .board { padding: 13px; }
+    .homeNav button { padding: 7px 2px 6px; font-size: 11.5px; }
+    .homeNav button .ico { font-size: 18px; }
+    .statusCard { padding: 11px 14px 10px; }
+    .scBar { margin: 8px 0 4px; }
+  }
+  @media (max-height: 640px) {
+    .brandline small { display: none; }
+    .avatar { width: 48px; height: 48px; }
+    .city b { font-size: 34px; }
+  }
   .xpbar { height: 5px; background: rgba(255,255,255,.18); border-radius: 5px; margin: 10px 0 5px; overflow: hidden; position: relative; z-index: 1; }
   .xpbar i { display: block; height: 100%; background: var(--red); width: 0; transition: width .7s; }
 
@@ -300,16 +351,21 @@
   .achRow span { font-size: 12px; color: #4a4a50; }
   .achRow em { font-style: normal; font-family: var(--head); font-weight: 800; font-size: 11px; color: var(--muted); white-space: nowrap; }
   .achRow.done em { color: var(--red); font-size: 16px; }
-  .crewGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-  .crewCard { position: relative; background: var(--soft); border: 0; border-radius: 16px; padding: 8px 8px 12px; text-align: center; font-family: var(--body); color: var(--ink); }
+  .crewGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .crewCard {
+    position: relative; background: var(--soft); border: 2px solid transparent; border-radius: 16px; padding: 6px 5px 8px;
+    text-align: center; font-family: var(--body); color: var(--ink); display: flex; flex-direction: column; align-items: center;
+  }
   .crewCard img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; }
-  .crewCard b { display: block; font-family: var(--head); font-weight: 800; font-size: 14px; }
-  .crewCard.sel { background: #fff; box-shadow: inset 0 0 0 2px var(--ink); }
-  .crewCard .tick { position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; border-radius: 50%; background: var(--red); color: #fff; display: none; align-items: center; justify-content: center; font-size: 14px; }
-  .crewCard.sel .tick { display: flex; }
-  .crewCard .tick .ico { stroke-width: 2.8; }
-  .crewCard:last-child:nth-child(odd) { grid-column: span 2; }
-  .crewCard:last-child:nth-child(odd) img { width: 50%; margin: 0 auto; }
+  .crewCard b { display: flex; align-items: center; justify-content: center; font-family: var(--head); font-weight: 800; font-size: 12.5px; line-height: 1.15; min-height: 2.3em; margin: 2px 0 7px; }
+  .crewCard .pick { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 6px 12px; font-family: var(--head); font-weight: 800; font-size: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); }
+  .crewCard .pick .ico { stroke-width: 3; font-size: 13px; }
+  .crewCard.sel { background: #fff; border-color: var(--red); }
+  .crewCard.sel .pick { background: var(--red); box-shadow: none; color: #fff; }
+  .crewCard:active { transform: scale(.97); }
+  @media (hover: hover) { .crewCard:not(.sel):hover { border-color: var(--ink); } .crewCard:not(.sel):hover .pick { background: var(--ink); color: #fff; } }
+  .crewLine { font-size: 14px; color: #3a3a3f; margin: 12px 4px 0; line-height: 1.4; min-height: 2.8em; }
+  .crewLine b { font-family: var(--head); font-weight: 800; color: var(--ink); }
   .tierUp { background: var(--ink); color: #fff; border-radius: 14px; padding: 10px; font-size: 13px; margin: 10px 0 0; display: flex; gap: 10px; align-items: center; text-align: left; }
   .tierUp .disc { width: 32px; height: 32px; font-size: 16px; }
   .hero { margin: 0 auto 6px; }
@@ -359,6 +415,15 @@
     <div style="display:flex;gap:8px"><button id="homeShare" class="iconbtn" aria-label="Share" data-icon="share"></button><button id="homeMute" class="iconbtn" aria-label="Sound"></button></div>
   </header>
   <div class="homeMain">
+    <button id="statusCard" class="statusCard" aria-label="Status details">
+      <div class="scTop">
+        <div><small>Status</small><b><span id="scTier">Member</span><span data-icon="chevR"></span></b></div>
+        <div class="r"><small>Balance</small><b><span id="homeBal" style="font-size:inherit;margin:0;font-weight:800">0</span><span>pts</span></b></div>
+      </div>
+      <div class="scBar" id="scBar"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
+      <div class="scTicks" id="scTicks"></div>
+      <div class="scFoot"><span id="scXp">0 XP</span><span id="scNext">200 XP to 25K</span></div>
+    </button>
     <div class="pass">
       <div class="passTop">
         <div class="passHead"><span>Boarding pass</span><b id="passFlight">GR 101</b></div>
@@ -371,27 +436,23 @@
           <div class="city r"><b id="passTo">YYZ</b><span id="passToCity">Toronto</span></div>
         </div>
         <div class="passFields">
-          <div><small>Passenger</small><button id="passChar" class="linkish">Standby traveler</button></div>
           <div><small>Gate</small><b id="passGate">A52</b></div>
           <div><small>Boarding closes</small><b id="passTime">0:40</b></div>
+          <div><small>Distance</small><b id="passKm">508 km</b></div>
         </div>
       </div>
-      <div class="passStub">
-        <div class="stubL">
-          <small id="passTier">Member</small>
-          <b><span id="homeBal" style="font-size:inherit;color:inherit;margin:0;font-weight:800">0</span><span>pts</span></b>
-          <div class="xpline"><i id="homeXpFill"></i></div>
-          <span id="homeNext" class="xpnote">200 XP to 25K</span>
-        </div>
-        <div class="barcode" id="barcode"></div>
-      </div>
+      <button id="passChar" class="passStub" aria-label="Change passenger">
+        <span class="avatar"><img id="passAvatar" alt=""></span>
+        <span class="stubL"><small>Passenger</small><b id="passCharName" style="font-size:17px;display:block;line-height:1.2">Standby traveler</b></span>
+        <span class="changeBtn">Change<span data-icon="chevR"></span></span>
+      </button>
     </div>
     <button id="playBtn" class="btn red wide board">Board</button>
     <nav class="homeNav">
-      <button id="howBtn">How to play</button>
-      <button id="crewBtn">Crew</button>
-      <button id="achBtn">Achievements</button>
-      <button id="tiersBtn">Status</button>
+      <button id="howBtn"><span data-icon="help"></span>How to play</button>
+      <button id="crewBtn"><span data-icon="group"></span>Crew</button>
+      <button id="achBtn"><span data-icon="trophy"></span>Achievements</button>
+      <button id="tiersBtn"><span data-icon="crown"></span>Status</button>
     </nav>
   </div>
 </div>
@@ -424,8 +485,9 @@
 
 <div id="crew" class="overlay modal hidden">
   <div class="card">
-    <div class="big">Crew</div>
+    <div class="big">Choose your passenger</div>
     <div id="crewList" class="crewGrid"></div>
+    <p id="crewLine" class="crewLine"></p>
     <div class="row-btns"><button id="crewClose" class="btn wide">Done</button></div>
   </div>
 </div>
@@ -573,6 +635,7 @@
     { id: 'fa',      name: 'Flight attendant', line: 'Knows every shortcut to the gate.' },
     { id: 'agent',   name: 'Gate agent',       line: 'Has to open boarding on time.' },
     { id: 'maint',   name: 'Maintenance',      line: 'One last fix before pushback.' },
+    { id: 'rm',      name: 'Revenue manager',  line: 'Overbooked this flight. Now has to make it.' },
   ];
 
   const PENALTY = { pax: 3, family: 3, scrubber: 3, trolley: 4, buggy: 5 };
@@ -1283,10 +1346,34 @@
         for (const y of [0.32, 0.44]) box(m, 0.365, 0.03, 0.245, '#e6e6e6', 0, y, 0, false);
         arms('#24324a');
         head(null);
+        {
+          const hair = '#5a2a17';
+          box(m, 0.3, 0.34, 0.05, hair, 0, 0.46, 0.125, false);          // long hair down the back
+          for (const x of [-0.152, 0.152]) box(m, 0.04, 0.3, 0.2, hair, x, 0.5, 0.04, false);   // framing the face
+          box(m, 0.2, 0.05, 0.02, hair, -0.045, 0.745, -0.135, false);  // side-swept fringe
+        }
         box(m, 0.32, 0.1, 0.3, '#ffd60a', 0, 0.8, 0, false);
         box(m, 0.36, 0.02, 0.36, '#ffd60a', 0, 0.8, -0.02, false);
-        for (const x of [-0.16, 0.16]) box(m, 0.06, 0.12, 0.12, '#111111', x, 0.6, 0, false);
         eyes(0.65);
+        box(m, 0.05, 0.02, 0.012, '#c2185b', 0, 0.59, -0.136, false);   // lipstick
+        break;
+      case 'rm':
+        legs('#2b2d42');
+        box(m, 0.34, 0.32, 0.22, '#a8c8f0', 0, 0.24, 0);                  // light blue shirt
+        box(m, 0.355, 0.27, 0.235, '#1d2b44', 0, 0.25, 0);                // the vest
+        box(m, 0.08, 0.24, 0.01, '#a8c8f0', 0, 0.28, -0.12, false);       // shirt showing through the zip
+        box(m, 0.012, 0.24, 0.012, '#9aa5b1', 0, 0.28, -0.126, false);
+        box(m, 0.36, 0.06, 0.24, '#a8c8f0', 0, 0.5, 0, false);            // collar
+        arms('#a8c8f0');
+        box(m, 0.03, 0.19, 0.25, '#c0c6cf', 0.27, 0.14, 0);              // laptop tucked under the arm
+        box(m, 0.032, 0.03, 0.03, '#9aa5b1', 0.27, 0.24, -0.06, false);
+        head('#3b2a1a');
+        box(m, 0.12, 0.04, 0.28, '#3b2a1a', -0.09, 0.86, 0, false);       // side part
+        for (const x of [-0.07, 0.07]) {                                   // glasses
+          box(m, 0.105, 0.08, 0.008, '#dcefff', x, 0.628, -0.146, false);
+          box(m, 0.042, 0.05, 0.008, '#1d2733', x, 0.643, -0.152, false);
+        }
+        box(m, 0.28, 0.024, 0.01, '#151515', 0, 0.704, -0.152, false);
         break;
       default: // standby traveler
         legs('#22304a');
@@ -1324,6 +1411,12 @@
         box(g, 0.28, 0.3, 0.18, golden ? gold : '#5c677d', 0, 0.05, 0);
         box(g, 0.285, 0.04, 0.185, '#3d4451', 0, 0.2, 0, false);
         castors(); handle(0.26);
+        break;
+      case 'rm':
+        box(g, 0.3, 0.34, 0.2, golden ? gold : '#2c3e66', 0, 0.05, 0);
+        for (const x of [-0.08, 0, 0.08]) box(g, 0.02, 0.3, 0.205, golden ? '#e6c200' : '#24365a', x, 0.07, 0, false);
+        box(g, 0.06, 0.09, 0.015, '#d6001c', -0.1, 0.24, -0.108, false);
+        castors(); handle(0.28);
         break;
       case 'maint':
         box(g, 0.34, 0.2, 0.22, golden ? gold : '#c62828', 0, 0.05, 0);
@@ -2414,13 +2507,7 @@
     return { pct: ((xp - cur.xp) / (next.xp - cur.xp)) * 100, label: `${next.xp - xp} XP to ${next.name}` };
   }
   const flightNo = (i) => 'GR ' + (101 + i);
-  function barcodeSvg(seed) {
-    let h = 7, x = 0, out = '';
-    for (const ch of seed) h = (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0;
-    const rnd = () => ((h = (Math.imul(h, 1103515245) + 12345) >>> 0) / 4294967296);
-    while (x < 104) { const w = 1 + Math.floor(rnd() * 3); if (rnd() > 0.3) out += `<rect x="${x}" y="0" width="${w}" height="44"/>`; x += w + 1; }
-    return `<svg viewBox="0 0 104 44" width="104" height="44" fill="#111" aria-hidden="true">${out}</svg>`;
-  }
+
   function renderHome() {
     const i = save.sel, L = ROUTE[i];
     $('passFlight').innerHTML = (save.done.includes(i) ? ico('check') : '') + flightNo(i);
@@ -2428,19 +2515,34 @@
     $('passTo').textContent = L.to; $('passToCity').textContent = L.toCity;
     $('passGate').textContent = L.gate;
     $('passTime').textContent = fmtTime(L.time + perk.time());
-    $('passChar').textContent = CHARACTERS.find((k) => k.id === save.char).name;
-    $('passTier').textContent = TIERS[tierIdx()].name + (tierIdx() ? ' status' : '');
-    $('homeBal').textContent = save.balance.toLocaleString('en-CA');
-    const pr = xpProgress(save.xp);
-    $('homeXpFill').style.width = pr.pct + '%';
-    $('homeNext').textContent = `${save.xp.toLocaleString('en-CA')} XP · ${pr.label}`;
-    $('barcode').innerHTML = barcodeSvg(L.code + L.to + L.gate);
+    $('passKm').textContent = L.km.toLocaleString('en-CA') + ' km';
+    $('passCharName').textContent = CHARACTERS.find((k) => k.id === save.char).name;
+    $('passAvatar').src = preview(save.char);
+    renderStatus();
     const atEnd = i >= ROUTE.length - 1, locked = !atEnd && i >= save.unlocked;
     $('prevLeg').disabled = i <= 0;
     $('nextLeg').disabled = atEnd || locked;
     $('nextLeg').innerHTML = ico(locked ? 'lock' : 'chevR');
     $('homeMute').innerHTML = ico(Snd.on ? 'sound' : 'mute');
   }
+  // Status card: one bar segment per step up the ladder, filled like a loading bar
+  $('scTicks').innerHTML = TIERS.slice(1).map((t, i) => `<span>${i === TIERS.length - 2 ? ico('crown') : t.name}</span>`).join('');
+  function renderStatus() {
+    const i = tierIdx(), next = TIERS[i + 1];
+    $('scTier').textContent = TIERS[i].name;
+    $('homeBal').textContent = save.balance.toLocaleString('en-CA');
+    $('scXp').textContent = save.xp.toLocaleString('en-CA') + ' XP';
+    $('scNext').textContent = next ? `${(next.xp - save.xp).toLocaleString('en-CA')} XP to ${next.name}` : 'Top status reached';
+    [...$('scTicks').children].forEach((el, k) => el.classList.toggle('on', save.xp >= TIERS[k + 1].xp || k === i));
+    const fills = [...$('scBar').querySelectorAll('i')];
+    const set = () => fills.forEach((f, k) => {
+      const a = TIERS[k].xp, b = TIERS[k + 1].xp;
+      f.style.transitionDelay = (k * 0.08) + 's';
+      f.style.width = clamp((save.xp - a) / (b - a), 0, 1) * 100 + '%';
+    });
+    requestAnimationFrame(() => requestAnimationFrame(set));
+  }
+  $('statusCard').addEventListener('click', () => { renderTiers(); open('tiers'); });
   function pickLeg(i) { save.sel = i; persist(); loadLevel(i); renderHome(); Snd.play('hop'); }
   $('prevLeg').innerHTML = ico('chevL');
   $('prevLeg').addEventListener('click', () => { if (save.sel > 0) pickLeg(save.sel - 1); });
@@ -2482,10 +2584,14 @@
       </div>`).join('');
   }
   function renderCrew() {
-    $('crewList').innerHTML = CHARACTERS.map((c) => `
-      <button class="crewCard ${c.id === save.char ? 'sel' : ''}" data-id="${c.id}">
-        <span class="tick">${ico('check')}</span><img src="${preview(c.id)}" alt=""><b>${c.name}</b>
-      </button>`).join('');
+    $('crewList').innerHTML = CHARACTERS.map((c) => {
+      const on = c.id === save.char;
+      return `<button class="crewCard ${on ? 'sel' : ''}" data-id="${c.id}" aria-pressed="${on}">
+        <img src="${preview(c.id)}" alt=""><b>${c.name}</b><span class="pick">${on ? ico('check') + 'Selected' : 'Select'}</span>
+      </button>`;
+    }).join('');
+    const cur = CHARACTERS.find((k) => k.id === save.char);
+    $('crewLine').innerHTML = `<b>${cur.name}.</b> ${cur.line}`;
     for (const b of $('crewList').children) b.addEventListener('click', () => {
       save.char = b.dataset.id; persist(); dressPlayer(); renderCrew(); renderHome(); Snd.play('coin');
     });
