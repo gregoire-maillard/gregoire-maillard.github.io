@@ -6,8 +6,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Gate Rush · Catch your flight on time!</title>
+<title>Gate Rush · Catch your flight on time</title>
+<meta name="description" content="Run through Montréal, Toronto, Vancouver, Calgary and London airports, grab partner products for points and catch your flight on time.">
 <meta name="theme-color" content="#111111">
+<link rel="canonical" href="https://gregoiremaillard.com/aeo_game/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gate Rush">
+<meta property="og:title" content="Gate Rush · Catch your flight on time">
+<meta property="og:description" content="Run through Montréal, Toronto, Vancouver, Calgary and London airports, grab partner products for points and catch your flight on time.">
+<meta property="og:url" content="https://gregoiremaillard.com/aeo_game/">
+<meta property="og:image" content="https://gregoiremaillard.com/aeo_game/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Gate Rush: a voxel airport concourse with travellers, partner shops and a boarding clock">
+<meta property="og:locale" content="en_CA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gate Rush · Catch your flight on time">
+<meta name="twitter:description" content="Run through Montréal, Toronto, Vancouver, Calgary and London airports, grab partner products for points and catch your flight on time.">
+<meta name="twitter:image" content="https://gregoiremaillard.com/aeo_game/share.jpg">
+<meta name="twitter:image:alt" content="Gate Rush: a voxel airport concourse with travellers, partner shops and a boarding clock">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%23111'/%3E%3Cpath d='M14.5 36V23.5a9.5 9.5 0 0 1 19 0V36M10 36h28' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M24 31.5V19.5M19.5 24l4.5-4.5 4.5 4.5' fill='none' stroke='%23d6001c' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -141,12 +160,13 @@
   @keyframes flick { from { transform: translateY(-10px); opacity: .25; } to { transform: none; opacity: 1; } }
   @keyframes pop { 0% { transform: scale(.8); } 60% { transform: scale(1.14); } 100% { transform: scale(1); } }
   #toast {
-    position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 84px); transform: translateX(-50%) translateY(10px);
+    position: fixed; z-index: 30; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 84px); transform: translateX(-50%) translateY(10px);
     background: var(--ink); color: #fff; border-radius: 999px; padding: 10px 16px; font-family: var(--head); font-size: 13px; font-weight: 800;
     opacity: 0; transition: opacity .25s, transform .25s; white-space: nowrap; max-width: 94vw; overflow: hidden; text-overflow: ellipsis;
     display: flex; align-items: center; gap: 8px;
   }
   #toast .ico { font-size: 16px; }
+  body:not(.ingame) #toast { bottom: calc(env(safe-area-inset-bottom) + 150px); }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   #intro {
     position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 110px); transform: translateX(-50%);
@@ -306,6 +326,7 @@
 <canvas id="c"></canvas>
 <div id="floats"></div>
 <div id="achToast"></div>
+<div id="toast" role="status"></div>
 
 <div id="hud">
   <button id="pauseBtn" class="round" aria-label="Pause" data-icon="pause"></button>
@@ -323,7 +344,6 @@
     <div class="to" id="introTo">Flight to Toronto · Gate A52</div>
     <div class="go" id="introGo">Boarding closes in 0:40. <span class="touch-only">Tap to go!</span><span class="kbd-only">Press ↑ to go!</span></div>
   </div>
-  <div id="toast"></div>
   <button id="muteBtn" class="round" aria-label="Toggle sound"></button>
   <button id="redeemBtn" disabled><span data-icon="gift"></span>Mystery bonus <small><span id="costNum">50</span> pts</small></button>
   <aside id="rewardsPanel">
@@ -336,7 +356,7 @@
 <div id="home" class="overlay">
   <header class="topbar">
     <div class="brandline"><span id="brandMark"></span><div><div class="wordmark">gate rush</div><small>Catch your flight on time</small></div></div>
-    <button id="homeMute" class="iconbtn" aria-label="Sound"></button>
+    <div style="display:flex;gap:8px"><button id="homeShare" class="iconbtn" aria-label="Share" data-icon="share"></button><button id="homeMute" class="iconbtn" aria-label="Sound"></button></div>
   </header>
   <div class="homeMain">
     <div class="pass">
@@ -450,7 +470,7 @@
     <div id="winTierUp" class="tierUp hidden"></div>
     <div class="row-btns">
       <button id="nextBtn" class="btn red wide">Next flight</button>
-      <button id="winHome" class="btn ghost wide">Home</button>
+      <div style="display:flex;gap:10px"><button id="winShare" class="btn ghost wide"><span data-icon="share"></span> Share</button><button id="winHome" class="btn ghost wide">Home</button></div>
     </div>
   </div>
 </div>
@@ -629,6 +649,7 @@
     kit: [R(3.5, 8.5, 17, 11.5, 3), 'M3.5 12.5h17', 'M15.5 12.5v2.6', 'M9 8.5V7a1.8 1.8 0 0 1 1.8-1.8h2.4A1.8 1.8 0 0 1 15 7v1.5'],
     leaf: ['M12 2l1.6 3.4 2-.8-.5 4.3 2.8-2 .6 1.7 2.5-.4-1.2 3.2 1.2.9-4.6 3.3.6 1.8-4.3-.6v4.7h-1.4v-4.7l-4.3.6.6-1.8L3 12.3l1.2-.9L3 8.2l2.5.4.6-1.7 2.8 2-.5-4.3 2 .8z'],
     chevL: ['M15 5l-7 7 7 7'],
+    share: ['M12 3.5v11', 'M8 7.5l4-4 4 4', 'M5.5 11.5v7a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-7'],
     chevR: ['M9 5l7 7-7 7'],
     group: [C(8, 9, 2.8), C(16, 9, 2.8), 'M3 19.5c.6-3 2.6-4.8 5-4.8s4.4 1.8 5 4.8', 'M11 19.5c.6-3 2.6-4.8 5-4.8s4.4 1.8 5 4.8'],
     home: ['M3.8 11.5L12 4l8.2 7.5', 'M6 9.8v10.7h12V9.8', 'M10 20.5v-5h4v5'],
@@ -736,8 +757,9 @@
     resize();
   }
   let perfT = 0, perfN = 0;
+  let perfLocked = false;
   function perfTick(rawDt) {
-    if ((state !== 'play' && state !== 'home') || rawDt > 0.25) return;
+    if (perfLocked || (state !== 'play' && state !== 'home') || rawDt > 0.25) return;
     perfT += rawDt; perfN++;
     if (perfT > 2.5) {
       if (perfT / perfN > 1 / 50 && qi < QUALITY.length - 1) { qi++; applyQuality(); }
@@ -2586,6 +2608,20 @@
   }
   $('nextBtn').addEventListener('click', () => { close('win'); levelIdx = save.sel; startFlight(); });
   $('winHome').addEventListener('click', showHome);
+  // Sharing: the phone's share sheet when there is one, otherwise copy the link
+  const SHARE_URL = 'https://gregoiremaillard.com/aeo_game/';
+  async function share(text) {
+    try {
+      if (navigator.share) { await navigator.share({ title: 'Gate Rush', text, url: SHARE_URL }); return; }
+      await navigator.clipboard.writeText(`${text} ${SHARE_URL}`);
+      toast('Link copied', 'check');
+    } catch (e) { /* share sheet closed */ }
+  }
+  $('homeShare').addEventListener('click', () => share('Catch your flight on time: a little airport game.'));
+  $('winShare').addEventListener('click', () => {
+    const d = winData;
+    share(`I caught ${d.route} in Gate Rush with ${d.spare} s to spare` + (earned ? ` and ${earned} AEO points` : '') + '. Can you beat it?');
+  });
   $('retryBtn').addEventListener('click', () => { close('miss'); startFlight(); });
   $('missHome').addEventListener('click', showHome);
 
@@ -2749,7 +2785,7 @@
   window.__gateRush = {
     scene, save, P, BAG, rows, player, lug, get state() { return state; }, get timeLeft() { return timeLeft; }, set timeLeft(v) { timeLeft = v; },
     get earned() { return earned; }, get level() { return levelIdx; }, info: () => renderer.info.render, tryMove, applyReward, mystery, startFlight, showHome, loadLevel,
-    unlock, onLand, ensureRows: (n) => ensureRows(n), BAGFN: { snag: (m, row) => snagBag(m, row) }, give(n) { save.balance += n; persist(); updateHud(); }, reset() { localStorage.removeItem(SAVE_KEY); location.reload(); },
+    unlock, onLand, ensureRows: (n) => ensureRows(n), lockQuality(i) { perfLocked = true; qi = i; applyQuality(); }, BAGFN: { snag: (m, row) => snagBag(m, row) }, give(n) { save.balance += n; persist(); updateHud(); }, reset() { localStorage.removeItem(SAVE_KEY); location.reload(); },
   };
 })();
 </script>
