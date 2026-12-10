@@ -8,6 +8,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Gate Rush · Catch your flight on time!</title>
 <meta name="theme-color" content="#111111">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%23111'/%3E%3Cpath d='M14.5 36V23.5a9.5 9.5 0 0 1 19 0V36M10 36h28' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M24 31.5V19.5M19.5 24l4.5-4.5 4.5 4.5' fill='none' stroke='%23d6001c' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -34,6 +35,15 @@
   canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
   button { font-family: var(--head); cursor: pointer; }
   .hidden { display: none !important; }
+  .ico { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.16em; flex: none; }
+  .disc { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--ink); color: #fff; font-size: 20px; flex: none; }
+  .disc.soft { background: #e9e9ec; color: #9a9aa0; }
+  .disc.red { background: var(--red); }
+  .disc.lg { width: 72px; height: 72px; font-size: 34px; }
+  .disc.sm { width: 22px; height: 22px; font-size: 12px; }
+  .disc .ico { stroke-width: 1.8; }
+  .list .disc { font-size: 20px; color: #fff; line-height: 1; }
+  .list .disc.soft { color: #9a9aa0; }
   .h { font-family: var(--head); font-weight: 800; letter-spacing: .01em; }
   .label { font-family: var(--head); font-weight: 600; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 
@@ -56,7 +66,9 @@
   #hud { position: fixed; inset: 0; pointer-events: none; display: none; }
   body.ingame #hud { display: block; }
   #hud button { pointer-events: auto; }
-  #pauseBtn { position: absolute; top: calc(env(safe-area-inset-top) + 12px); left: calc(env(safe-area-inset-left) + 12px); letter-spacing: -2px; }
+  #pauseBtn { position: absolute; top: calc(env(safe-area-inset-top) + 12px); left: calc(env(safe-area-inset-left) + 12px); font-size: 18px; }
+  #pauseBtn .ico { stroke-width: 3; }
+  #muteBtn { font-size: 19px; }
   #muteBtn { position: absolute; left: calc(env(safe-area-inset-left) + 12px); bottom: calc(env(safe-area-inset-bottom) + 20px); }
   #flight {
     position: absolute; top: calc(env(safe-area-inset-top) + 10px); left: 50%; transform: translateX(-50%);
@@ -74,7 +86,8 @@
   #pts b { font-family: var(--head); font-weight: 800; font-size: 20px; }
   #pts span { font-family: var(--head); font-weight: 600; font-size: 11px; color: var(--muted); }
   #effects { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; margin-top: 34px; }
-  .chip { background: rgba(17,17,17,.88); color: #fff; border-radius: 999px; padding: 6px 12px; font-family: var(--head); font-size: 11px; font-weight: 800; letter-spacing: .04em; white-space: nowrap; }
+  .chip { background: rgba(17,17,17,.88); color: #fff; border-radius: 999px; padding: 6px 12px; font-family: var(--head); font-size: 11px; font-weight: 800; letter-spacing: .04em; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+  .chip .ico { font-size: 14px; }
   .chip.alert { background: var(--red); animation: throb .8s ease-in-out infinite; }
   #redeemBtn {
     position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 20px); transform: translateX(-50%);
@@ -91,7 +104,9 @@
     position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 84px); transform: translateX(-50%) translateY(10px);
     background: var(--ink); color: #fff; border-radius: 999px; padding: 10px 16px; font-family: var(--head); font-size: 13px; font-weight: 800;
     opacity: 0; transition: opacity .25s, transform .25s; white-space: nowrap; max-width: 94vw; overflow: hidden; text-overflow: ellipsis;
+    display: flex; align-items: center; gap: 8px;
   }
+  #toast .ico { font-size: 16px; }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   #intro {
     position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 110px); transform: translateX(-50%);
@@ -107,9 +122,11 @@
   .float.bad { background: var(--red); color: #fff; border-radius: 999px; padding: 5px 11px; }
   .earn {
     position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 6px;
-    background: #fff; border-radius: 999px; padding: 4px 10px 4px 4px; box-shadow: 0 6px 16px rgba(0,0,0,.3);
+    background: #fff; border-radius: 999px; padding: 3px 11px 3px 3px; box-shadow: 0 6px 16px rgba(0,0,0,.3);
     white-space: nowrap; animation: floatUp 1.3s ease-out forwards;
   }
+  .earn .pb { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; }
+  .earn .pb .ico { stroke-width: 2.2; }
   .earn .e1 { background: var(--red); color: #fff; font-family: var(--head); font-weight: 800; font-size: 9px; letter-spacing: .14em; border-radius: 999px; padding: 4px 7px; }
   .earn .e2 { font-family: var(--head); font-weight: 800; font-size: 14px; }
   .earn .e3 { font-size: 11px; color: var(--muted); font-weight: 700; }
@@ -120,7 +137,7 @@
     box-shadow: 0 10px 30px rgba(0,0,0,.35); opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; z-index: 20; white-space: nowrap;
   }
   #achToast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  #achToast .ai { font-size: 26px; }
+  #achToast .disc { width: 36px; height: 36px; font-size: 18px; }
   #achToast small { display: block; font-family: var(--head); font-weight: 600; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: #ff4d5e; }
   #achToast b { font-family: var(--head); font-weight: 800; font-size: 15px; }
 
@@ -147,7 +164,9 @@
     background: linear-gradient(to bottom, rgba(10,10,12,.78), rgba(10,10,12,0) 30%);
   }
   .brand { text-align: center; color: #fff; }
-  .wordmark { font-family: var(--head); font-weight: 800; font-size: clamp(34px, 10vw, 54px); letter-spacing: .14em; line-height: 1; }
+  .lockup { display: inline-flex; align-items: center; gap: 12px; }
+  .mark { width: clamp(44px, 12vw, 60px); height: clamp(44px, 12vw, 60px); display: block; }
+  .wordmark { font-family: var(--head); font-weight: 800; font-size: clamp(36px, 11vw, 58px); letter-spacing: -.01em; line-height: 1; }
   .wordmark span { color: var(--red); }
   .tagline { font-family: var(--head); font-weight: 600; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; margin-top: 10px; opacity: .92; }
   .sheet {
@@ -177,19 +196,18 @@
   .apt.sel { background: var(--ink); color: #fff; }
   .apt.locked { color: #b0b0b5; cursor: default; }
   .apt.final { cursor: default; }
-  .leg { color: #b0b0b5; font-size: 10px; }
+  .leg { color: #b0b0b5; font-size: 11px; display: inline-flex; }
+  .leg .ico { transform: rotate(90deg); stroke-width: 2.2; }
   .who { display: flex; align-items: center; gap: 10px; background: var(--soft); border-radius: 16px; padding: 6px 8px 6px 6px; }
   .who img { width: 46px; height: 46px; border-radius: 12px; background: #fff; object-fit: cover; }
   .who div { flex: 1; text-align: left; }
   .who b { display: block; font-family: var(--head); font-weight: 800; font-size: 14px; }
   .icons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
   .ib { background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0; font-family: var(--head); font-weight: 600; font-size: 10px; letter-spacing: .04em; color: var(--ink); }
-  .ib span { width: 40px; height: 40px; border-radius: 50%; background: var(--soft); display: flex; align-items: center; justify-content: center; font-size: 18px; }
-  .fine { font-size: 10px; color: var(--muted); text-align: center; margin: 0; }
-  .fine a { color: var(--muted); }
+  .ib span { width: 40px; height: 40px; border-radius: 50%; background: var(--soft); display: flex; align-items: center; justify-content: center; font-size: 19px; }
 
   /* Tutorial */
-  .tutStep .emo { font-size: 46px; line-height: 1.15; margin: 6px 0 8px; }
+  .tutStep .art { display: flex; justify-content: center; gap: 10px; margin: 10px 0 12px; }
   .tutStep b { font-family: var(--head); font-weight: 800; font-size: 20px; display: block; margin-bottom: 6px; }
   .tutStep p { font-size: 15px; color: #3a3a3f; margin: 0; line-height: 1.5; min-height: 68px; }
   .dots { display: flex; justify-content: center; gap: 7px; margin: 14px 0 0; }
@@ -206,7 +224,7 @@
   }
   .reward:active:not(:disabled) { transform: scale(.98); }
   .reward:disabled { opacity: .4; cursor: default; }
-  .reward .ic { font-size: 26px; text-align: center; }
+  .reward .ic { display: flex; justify-content: center; }
   .reward b { font-family: var(--head); font-weight: 800; font-size: 15px; display: block; }
   .reward span { font-size: 12px; color: #4a4a50; }
   .reward em { font-style: normal; font-family: var(--head); font-weight: 800; font-size: 11px; background: var(--ink); color: #fff; border-radius: 999px; padding: 5px 9px; white-space: nowrap; }
@@ -218,12 +236,11 @@
   .tierRow div { font-size: 13px; }
   .tierRow small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
   .achRow { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--soft); }
-  .achRow .ai { font-size: 26px; text-align: center; }
-  .achRow.locked .ai { filter: grayscale(1); opacity: .45; }
+  .achRow .ai { display: flex; justify-content: center; }
   .achRow b { font-family: var(--head); font-weight: 800; font-size: 14px; display: block; }
   .achRow span { font-size: 12px; color: #4a4a50; }
   .achRow em { font-style: normal; font-family: var(--head); font-weight: 800; font-size: 11px; color: var(--muted); white-space: nowrap; }
-  .achRow.done em { color: var(--red); }
+  .achRow.done em { color: var(--red); font-size: 16px; }
   .crewGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
   .crewCard { background: var(--soft); border: 0; border-radius: 16px; padding: 8px 8px 10px; text-align: center; font-family: var(--body); color: var(--ink); }
   .crewCard img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; }
@@ -232,7 +249,10 @@
   .crewCard.sel { background: #fff; box-shadow: inset 0 0 0 2px var(--red); }
   .crewCard:last-child:nth-child(odd) { grid-column: span 2; }
   .crewCard:last-child:nth-child(odd) img { width: 50%; margin: 0 auto; }
-  .tierUp { background: var(--ink); color: #fff; border-radius: 14px; padding: 10px; font-size: 13px; margin: 10px 0 0; }
+  .tierUp { background: var(--ink); color: #fff; border-radius: 14px; padding: 10px; font-size: 13px; margin: 10px 0 0; display: flex; gap: 10px; align-items: center; text-align: left; }
+  .tierUp .disc { width: 32px; height: 32px; font-size: 16px; }
+  .hero { margin: 0 auto 6px; }
+  .big .ico { font-size: .9em; margin-left: 4px; }
   .tierUp b { font-family: var(--head); }
   .mini { background: var(--soft); border-radius: 14px; padding: 10px 12px; text-align: left; }
   .mini .xpbar { background: var(--line); margin: 8px 0 4px; }
@@ -247,7 +267,7 @@
 <div id="achToast"></div>
 
 <div id="hud">
-  <button id="pauseBtn" class="round" aria-label="Pause">❚❚</button>
+  <button id="pauseBtn" class="round" aria-label="Pause" data-icon="pause"></button>
   <div id="flight">
     <div id="route">YUL → YYZ</div>
     <div id="timer">0:40</div>
@@ -263,14 +283,14 @@
     <div class="go" id="introGo">Boarding closes in 0:40. <span class="touch-only">Tap to go!</span><span class="kbd-only">Press ↑ to go!</span></div>
   </div>
   <div id="toast"></div>
-  <button id="muteBtn" class="round" aria-label="Toggle sound">🔊</button>
+  <button id="muteBtn" class="round" aria-label="Toggle sound"></button>
   <button id="redeemBtn" disabled>Redeem <small><span id="costNum">50</span> pts</small></button>
 </div>
 
 <!-- Home -->
 <div id="home" class="overlay">
   <div class="brand">
-    <div class="wordmark">GATE<span>·</span>RUSH</div>
+    <div class="lockup"><span id="brandMark"></span><div class="wordmark">gate rush<span>.</span></div></div>
     <div class="tagline" id="tagline">Catch your flight on time!</div>
   </div>
   <div class="sheet">
@@ -288,13 +308,12 @@
     </div>
     <button id="playBtn" class="btn red wide">Play · YUL → YYZ</button>
     <div class="icons">
-      <button id="howBtn" class="ib"><span>❓</span>How to</button>
-      <button id="crewBtn" class="ib"><span>🧑‍✈️</span>Crew</button>
-      <button id="achBtn" class="ib"><span>🏆</span>Awards</button>
-      <button id="tiersBtn" class="ib"><span>⭐</span>Status</button>
-      <button id="homeMute" class="ib"><span>🔊</span>Sound</button>
+      <button id="howBtn" class="ib"><span data-icon="help"></span>How to</button>
+      <button id="crewBtn" class="ib"><span data-icon="crew"></span>Crew</button>
+      <button id="achBtn" class="ib"><span data-icon="trophy"></span>Awards</button>
+      <button id="tiersBtn" class="ib"><span data-icon="star"></span>Status</button>
+      <button id="homeMute" class="ib"><span></span>Sound</button>
     </div>
-    <p class="fine">Fan-made prototype · not an official Aeroplan, Air Canada or partner product · <a href="/">gregoiremaillard.com</a></p>
   </div>
 </div>
 
@@ -357,8 +376,9 @@
 
 <div id="win" class="overlay modal hidden">
   <div class="card">
+    <div class="disc red lg hero" data-icon="plane"></div>
     <div class="label" id="winRoute">YUL → YYZ</div>
-    <div class="big">Flight caught! ✈️</div>
+    <div class="big">Flight caught!</div>
     <p id="winMsg" class="congrats">Congrats, you accumulated <em><span id="winPts">0</span> AEO points</em>!</p>
     <p id="winZero" class="congrats hidden">You made it! Grab partner products next time to earn AEO points.</p>
     <div class="stats">
@@ -380,8 +400,9 @@
 
 <div id="miss" class="overlay modal hidden">
   <div class="card">
+    <div class="disc lg hero" data-icon="clock"></div>
     <div class="label">Boarding closed</div>
-    <div class="big">You missed your flight ⏰</div>
+    <div class="big">You missed your flight</div>
     <p class="sub" id="missSub"></p>
     <div class="row-btns">
       <button id="retryBtn" class="btn red wide">Try again</button>
@@ -441,23 +462,23 @@
   // a folder next to this page and set LOGO_DIR (e.g. 'logos/'): the game then loads logos/<slug>.png.
   const LOGO_DIR = null;
   const PARTNERS = [
-    { name: 'Uber',      slug: 'uber',      color: '#111111', product: 'car',    emoji: '🚗' },
-    { name: 'Uber Eats', slug: 'uber-eats', color: '#2d6a4f', product: 'burger', emoji: '🍔' },
-    { name: 'Starbucks', slug: 'starbucks', color: '#1e5945', product: 'coffee', emoji: '☕' },
-    { name: 'LCBO',      slug: 'lcbo',      color: '#6d1f3b', product: 'wine',   emoji: '🍷' },
-    { name: 'Journie',   slug: 'journie',   color: '#e76f51', product: 'fuel',   emoji: '⛽' },
-    { name: 'Chexy',     slug: 'chexy',     color: '#5a4fcf', product: 'house',  emoji: '🏠' },
-    { name: 'DINR',      slug: 'dinr',      color: '#b5832a', product: 'cloche', emoji: '🍽️' },
-    { name: 'eStore',    slug: 'estore',    color: '#d1495b', product: 'parcel', emoji: '📦' },
+    { name: 'Uber',      slug: 'uber',      color: '#111111', product: 'car' },
+    { name: 'Uber Eats', slug: 'uber-eats', color: '#2d6a4f', product: 'burger' },
+    { name: 'Starbucks', slug: 'starbucks', color: '#1e5945', product: 'coffee' },
+    { name: 'LCBO',      slug: 'lcbo',      color: '#6d1f3b', product: 'wine' },
+    { name: 'Journie',   slug: 'journie',   color: '#e76f51', product: 'fuel' },
+    { name: 'Chexy',     slug: 'chexy',     color: '#5a4fcf', product: 'house' },
+    { name: 'DINR',      slug: 'dinr',      color: '#b5832a', product: 'cloche' },
+    { name: 'eStore',    slug: 'estore',    color: '#d1495b', product: 'parcel' },
   ];
   const ITEM_PTS = 10;       // a product on the floor
   const ARCH_PTS = 30;       // the big product inside a partner arch
   const REWARD_COST = 50;
 
   const REWARDS = [
-    { id: 'time',   icon: '⏱️', name: 'Priority Boarding', desc: '+10 seconds on the boarding clock.' },
-    { id: 'lounge', icon: '🛡️', name: 'Lounge Pass',       desc: 'A shield against your next bump or bag snatch.' },
-    { id: 'fast',   icon: '🚀', name: 'Fast Track',        desc: 'Zip up to 8 rows ahead, untouchable.' },
+    { id: 'time',   icon: 'clock',  name: 'Priority Boarding', desc: '+10 seconds on the boarding clock.' },
+    { id: 'lounge', icon: 'shield', name: 'Lounge Pass',       desc: 'A shield against your next bump or bag snatch.' },
+    { id: 'fast',   icon: 'fast',   name: 'Fast Track',        desc: 'Zip up to 8 rows ahead, untouchable.' },
   ];
 
   const TIERS = [
@@ -480,10 +501,10 @@
   const PENALTY = { pax: 3, family: 3, scrubber: 3, trolley: 4, buggy: 5 };
 
   const TUTORIAL = [
-    { emo: '👆', title: 'Move', touch: 'Tap to walk forward. Swipe left or right to change lanes, swipe down to step back.', kbd: 'Use the arrow keys or WASD to walk and change lanes.' },
-    { emo: '🍷 ☕ 🚗', title: 'Earn with partners', touch: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… Spend points on rewards.', kbd: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… Spend points on rewards (key E).' },
-    { emo: '🧳', title: 'Watch your bag', touch: 'Traffic can snag the bag you pull behind you. Go grab it back: you can’t board without it!', kbd: 'Traffic can snag the bag you pull behind you. Go grab it back: you can’t board without it!' },
-    { emo: '⏱️', title: 'Catch your flight', touch: 'Reach your gate before boarding closes. Bumping into people costs you a few seconds.', kbd: 'Reach your gate before boarding closes. Bumping into people costs you a few seconds.' },
+    { art: [['move', 'ink']], title: 'Move', touch: 'Tap to walk forward. Swipe left or right to change lanes, swipe down to step back.', kbd: 'Use the arrow keys or WASD to walk and change lanes.' },
+    { art: [['wine', 'LCBO'], ['coffee', 'Starbucks'], ['car', 'Uber']], title: 'Earn with partners', touch: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… Spend points on rewards.', kbd: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… Spend points on rewards (key E).' },
+    { art: [['bag', 'red']], title: 'Watch your bag', touch: 'Traffic can snag the bag you pull behind you. Go grab it back: you can’t board without it!', kbd: 'Traffic can snag the bag you pull behind you. Go grab it back: you can’t board without it!' },
+    { art: [['clock', 'ink']], title: 'Catch your flight', touch: 'Reach your gate before boarding closes. Bumping into people costs you a few seconds.', kbd: 'Reach your gate before boarding closes. Bumping into people costs you a few seconds.' },
   ];
 
   /* =====================================================================
@@ -508,6 +529,65 @@
   const fmtTime = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const isTouch = matchMedia('(pointer: coarse)').matches;
   const FONT = 'Montserrat, Arial, sans-serif';
+
+  /* ---------- Gate Rush icon set: 24-unit grid, round 2-unit strokes, one family for the UI and the 3D signs ---------- */
+  const C = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+  const R = (x, y, w, h, r) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+  const ICONS = {
+    plane: ['M12 2.8c.8 0 1.4.8 1.4 1.9v4.6l6.8 4.1v1.9l-6.8-2.1v4.5l2.1 1.6v1.6L12 20.1l-3.5.9v-1.6l2.1-1.6v-4.5l-6.8 2.1v-1.9l6.8-4.1V4.7c0-1.1.6-1.9 1.4-1.9z'],
+    bag: [R(6, 8, 12, 11.5, 2), 'M10 8V3.5h4V8', 'M9.5 11.5v4.5M14.5 11.5v4.5', 'M8.5 19.5v1.5M15.5 19.5v1.5'],
+    clock: [C(12, 13.5, 7.5), 'M12 10v3.5l2.5 2', 'M10 2.8h4M12 2.8V6'],
+    shield: ['M12 3l7 2.8v5.4c0 4.4-2.9 7.9-7 9.8-4.1-1.9-7-5.4-7-9.8V5.8z', 'M9 12l2.2 2.2L15.2 10'],
+    fast: ['M5 6l6 6-6 6', 'M12.5 6l6 6-6 6'],
+    gift: [R(4, 9, 16, 11.5, 1.5), 'M3 9h18', 'M12 9v11.5', 'M12 9C10.2 5.3 6.8 4.9 6.8 7.2 6.8 8.6 9 9 12 9z', 'M12 9c1.8-3.7 5.2-4.1 5.2-1.8 0 1.4-2.2 1.8-5.2 1.8z'],
+    trophy: ['M8 3.8h8V9a4 4 0 0 1-8 0z', 'M8 5.5H5.2a3 3 0 0 0 3.1 4.6M16 5.5h2.8a3 3 0 0 1-3.1 4.6', 'M12 13v3.5', 'M8.5 20.5h7', 'M10 16.5h4v4h-4z'],
+    star: ['M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z'],
+    crew: [C(12, 10, 3.4), 'M7.4 6.9c1.3-2.9 7.9-2.9 9.2 0z', 'M5 20.5c.9-3.8 3.6-6 7-6s6.1 2.2 7 6'],
+    help: [C(12, 12, 9), 'M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.7', 'M12 16.8v.2'],
+    sound: ['M4 9.5h3.2L12 5.5v13l-4.8-4H4z', 'M15.5 9a4.2 4.2 0 0 1 0 6', 'M18 6.5a7.8 7.8 0 0 1 0 11'],
+    mute: ['M4 9.5h3.2L12 5.5v13l-4.8-4H4z', 'M16 9.5l5 5M21 9.5l-5 5'],
+    pause: ['M9 6v12', 'M15 6v12'],
+    check: ['M5 12.5l4.5 4.5L19 7.5'],
+    lock: [R(5.5, 11, 13, 9.5, 2), 'M8.5 11V8a3.5 3.5 0 0 1 7 0v3'],
+    move: ['M12 3.5v17M3.5 12h17', 'M9 6.5l3-3 3 3M9 17.5l3 3 3-3M6.5 9l-3 3 3 3M17.5 9l3 3-3 3'],
+    // partner products
+    wine: ['M10 2.8h4', 'M10.6 2.8v3.8c0 1.1-2.6 2.1-2.6 4.6v8.6c0 .9.6 1.4 1.4 1.4h5.2c.8 0 1.4-.5 1.4-1.4v-8.6c0-2.5-2.6-3.5-2.6-4.6V2.8', 'M8 13.5h8v4H8z'],
+    coffee: ['M6.6 7.5h10.8l-1.3 12.6a1.5 1.5 0 0 1-1.5 1.4H9.4a1.5 1.5 0 0 1-1.5-1.4z', 'M5.8 7.5l.7-3h11l.7 3', 'M7.3 11.5h9.4M7.7 15.5h8.6'],
+    car: ['M4 16v-3.5l2-4.6a2 2 0 0 1 1.8-1.2h8.4a2 2 0 0 1 1.8 1.2l2 4.6V16', 'M4 12.5h16', 'M3.5 16h2.2M9.3 16h5.4M18.3 16h2.2', C(7.5, 16.8, 1.8), C(16.5, 16.8, 1.8)],
+    burger: ['M4 11c0-3.9 3.6-6.5 8-6.5s8 2.6 8 6.5z', 'M3.5 14.2h17', 'M5 17h14v1.3a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z', 'M9 7.8v.1M12 7v.1M15 7.8v.1'],
+    fuel: ['M6.5 8L10 4.5h7.5A1.5 1.5 0 0 1 19 6v13.5a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 19.5z', 'M12.5 4.5V2.8h4v1.7', 'M10 11l5.5 6M15.5 11L10 17'],
+    house: ['M3.8 11.5L12 4l8.2 7.5', 'M6 9.8v10.7h12V9.8', 'M10 20.5v-5.5h4v5.5'],
+    cloche: ['M4.5 16.5a7.5 7.5 0 0 1 15 0z', 'M2.8 19.5h18.4', 'M12 9V7', 'M10.5 6.5h3'],
+    parcel: ['M3.5 7.5L12 3.5l8.5 4v9L12 20.5l-8.5-4z', 'M3.5 7.5l8.5 4 8.5-4', 'M12 11.5v9', 'M7.8 5.5l8.5 4'],
+    // achievements
+    takeoff: ['M3 20.5h18', 'M4.5 17c4.5-.6 9-3.6 13.5-9.5', 'M13.8 7.2l4.4.2-.3 4.4'],
+    mountain: ['M2.5 19.5l6.5-10.5 4 6 2.5-3.5 6 8z', 'M6.9 12.7l2.1 1.1 1.6-1.5'],
+    halo: ['M7 4.5c0-.9 2.2-1.6 5-1.6s5 .7 5 1.6-2.2 1.6-5 1.6-5-.7-5-1.6z', C(12, 14, 6.2), 'M9.5 15.3c1.4 1.4 3.6 1.4 5 0', 'M9.8 12.3v.1M14.2 12.3v.1'],
+    sunrise: ['M3 18.5h18', 'M6.5 18.5a5.5 5.5 0 0 1 11 0', 'M12 6.5V9M5.5 10.6l1.7 1.6M18.5 10.6l-1.7 1.6M2.5 14.5h2.2M19.3 14.5h2.2'],
+    bagcheck: [R(6, 8, 12, 11.5, 2), 'M10 8V3.5h4V8', 'M9.2 13.8l2 2 3.6-3.6'],
+    shopbag: ['M5 8h14l-1.1 12.4a1.2 1.2 0 0 1-1.2 1.1H7.3a1.2 1.2 0 0 1-1.2-1.1z', 'M9 8V6.5a3 3 0 0 1 6 0V8'],
+    glass: ['M8 3h8v4.5a4 4 0 0 1-8 0z', 'M8.2 6h7.6', 'M12 11.5v8', 'M8.5 20.5h7'],
+    diamond: ['M7 4h10l4 5-9 11L3 9z', 'M3 9h18', 'M9.5 4L8 9l4 11 4-11-1.5-5'],
+    crown: ['M3.5 8l4.2 4L12 5.5l4.3 6.5 4.2-4-1.6 10.5H5.1z', 'M5.5 21h13'],
+    group: [C(8, 9, 2.8), C(16, 9, 2.8), 'M3 19.5c.6-3 2.6-4.8 5-4.8s4.4 1.8 5 4.8', 'M11 19.5c.6-3 2.6-4.8 5-4.8s4.4 1.8 5 4.8'],
+    home: ['M3.8 11.5L12 4l8.2 7.5', 'M6 9.8v10.7h12V9.8', 'M10 20.5v-5h4v5'],
+  };
+  const ico = (name, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${(ICONS[name] || []).map((d) => `<path d="${d}"/>`).join('')}</svg>`;
+  const disc = (name, cls = '', style = '') => `<span class="disc ${cls}"${style ? ` style="${style}"` : ''}>${ico(name)}</span>`;
+  // Draw an icon on a canvas (used for the 3D partner signs)
+  function drawIcon(g, name, cx, cy, size, color, lw) {
+    g.save();
+    g.translate(cx - size / 2, cy - size / 2);
+    g.scale(size / 24, size / 24);
+    g.strokeStyle = color; g.lineWidth = lw || 2; g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const d of ICONS[name] || []) g.stroke(new Path2D(d));
+    g.restore();
+  }
+  // The Gate Rush mark: a gate arch with a red arrow heading through it
+  const MARK = `<svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#111"/>` +
+    `<path d="M14.5 36V23.5a9.5 9.5 0 0 1 19 0V36M10 36h28" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="M24 31.5V19.5M19.5 24l4.5-4.5 4.5 4.5" fill="none" stroke="#d6001c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
 
   const SAVE_KEY = 'gateRush.v2';
   const save = Object.assign({ xp: 0, balance: 0, unlocked: 0, done: [], sel: 0, tut: false, sound: true, trips: 0, char: 'standby', ach: {}, stats: {} }, (() => {
@@ -707,19 +787,24 @@
     const tex = new THREE.CanvasTexture(c); tex.anisotropy = ANISO;
     const draw = (img) => {
       const g = c.getContext('2d');
-      g.fillStyle = p.color; g.fillRect(0, 0, 512, 160);
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, 512, 160);
+      g.fillStyle = p.color; g.fillRect(0, 148, 512, 12);
       if (img) {
-        g.fillStyle = '#fff'; g.fillRect(14, 14, 484, 132);
-        const s = Math.min(460 / img.width, 116 / img.height);
-        g.drawImage(img, 256 - (img.width * s) / 2, 80 - (img.height * s) / 2, img.width * s, img.height * s);
+        const s = Math.min(470 / img.width, 120 / img.height);
+        g.drawImage(img, 256 - (img.width * s) / 2, 74 - (img.height * s) / 2, img.width * s, img.height * s);
       } else {
-        g.fillStyle = 'rgba(255,255,255,.85)'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.font = `600 22px ${FONT}`;
-        g.fillText('E A R N   P O I N T S', 256, 32);
-        g.fillStyle = '#fff';
-        let size = 84;
-        do { g.font = `800 ${size}px ${FONT}`; size -= 4; } while (g.measureText(p.name).width > 470 && size > 20);
-        g.fillText(p.name, 256, 100);
+        // Partner badge: a colour disc with the partner's product drawn in white
+        g.fillStyle = p.color; g.beginPath(); g.arc(78, 74, 56, 0, Math.PI * 2); g.fill();
+        drawIcon(g, p.product, 78, 74, 64, '#ffffff', 2.1);
+        g.textAlign = 'left'; g.textBaseline = 'middle';
+        g.fillStyle = '#d6001c'; g.font = `800 22px ${FONT}`;
+        g.fillText('EARN', 156, 44);
+        g.fillStyle = '#6e6e73'; g.font = `600 22px ${FONT}`;
+        g.fillText('POINTS', 222, 44);
+        g.fillStyle = '#111111';
+        let size = 66;
+        do { g.font = `800 ${size}px ${FONT}`; size -= 3; } while (g.measureText(p.name).width > 336 && size > 20);
+        g.fillText(p.name, 154, 98);
       }
       tex.needsUpdate = true;
     };
@@ -1742,7 +1827,7 @@
     if (it) collectItem(row, it);
     if (BAG.state === 'dropped' && BAG.r === P.r && BAG.x === P.x) pickUpBag();
     if (P.r >= level.rows && state === 'play') {
-      if (BAG.state !== 'held') { toast('🧳 You can’t board without your bag!'); Snd.play('bump'); }
+      if (BAG.state !== 'held') { toast('You can’t board without your bag!', 'bag'); Snd.play('bump'); }
       else win();
     }
   }
@@ -1825,7 +1910,7 @@
     flight.bagLost = true;
     Snd.play('snag');
     say('My bag!', lug.position, 'bad');
-    toast('🧳 Your bag got taken! Go get it back');
+    toast('Your bag got taken! Go get it back', 'bag');
   }
   function dropBag() {
     BAG.state = 'dropped'; BAG.mover = null;
@@ -1838,7 +1923,7 @@
     BAG.state = 'held'; BAG.inv = 1.0; BAG.row = null;
     save.stats.bags++; persist();
     Snd.play('coin');
-    say('Got it! 🧳', player.position, 'say');
+    say('Got it!', player.position, 'say');
     unlock('lostfound');
   }
 
@@ -1852,7 +1937,7 @@
         for (const x of [P.x + d, P.x - d]) if (Math.abs(x) <= LANES && !row.blocked.has(x)) { land = { r, x }; break; }
       }
     }
-    if (!land) { toast('No safe landing spot ahead, points refunded'); save.balance += perk.cost(); save.stats.rewards--; persist(); return; }
+    if (!land) { toast('No safe landing spot ahead, points refunded', 'fast'); save.balance += perk.cost(); save.stats.rewards--; persist(); return; }
     P.hop = null; queued = null;
     P.dash = { fx: player.position.x, fz: player.position.z, fy: player.position.y, tx: land.x, tz: -land.r, ty: rows.get(land.r).y, t: 0, dur: 1.0 };
     P.face = 0; P.x = land.x; P.r = land.r;
@@ -1903,20 +1988,20 @@
      ===================================================================== */
   const itemCount = (name) => save.stats.items[name] || 0;
   const ACH = [
-    { id: 'first',     icon: '✈️', name: 'First boarding',      desc: 'Catch your first flight.' },
-    { id: 'coast',     icon: '🏔️', name: 'Coast to coast',      desc: 'Catch the Toronto → Vancouver flight.' },
-    { id: 'home',      icon: '🍁', name: 'Home sweet home',     desc: 'Fly the whole route back to Montréal.' },
-    { id: 'clean',     icon: '😇', name: 'Not a single pardon', desc: 'Catch a flight without bumping into anyone.' },
-    { id: 'close',     icon: '⏱️', name: 'Last call',           desc: 'Catch a flight with 3 seconds or less to spare.' },
-    { id: 'early',     icon: '🐦', name: 'Early bird',          desc: 'Catch a flight with 20 seconds or more to spare.' },
-    { id: 'lostfound', icon: '🧳', name: 'Lost & found',        desc: 'Get your bag back after it was taken.' },
-    { id: 'hopper',    icon: '🛍️', name: 'Partner hopper',      desc: 'Earn with all 8 partners.', prog: () => [Object.keys(save.stats.items).length, PARTNERS.length] },
-    { id: 'sommelier', icon: '🍷', name: 'Sommelier',           desc: 'Grab 10 bottles from LCBO.', prog: () => [itemCount('LCBO'), 10] },
-    { id: 'caffeine',  icon: '☕', name: 'Caffeinated',         desc: 'Grab 10 coffees from Starbucks.', prog: () => [itemCount('Starbucks'), 10] },
-    { id: 'spender',   icon: '🎁', name: 'Big spender',         desc: 'Redeem 5 rewards.', prog: () => [save.stats.rewards, 5] },
-    { id: 'elite',     icon: '💎', name: 'Elite',               desc: 'Reach 50K status.' },
-    { id: 'super',     icon: '👑', name: 'Super Elite',         desc: 'Reach the top status.' },
-    { id: 'crew',      icon: '👥', name: 'Whole crew',          desc: 'Catch a flight with every character.', prog: () => [save.stats.crew.length, CHARACTERS.length] },
+    { id: 'first',     icon: 'takeoff', name: 'First boarding',      desc: 'Catch your first flight.' },
+    { id: 'coast',     icon: 'mountain', name: 'Coast to coast',      desc: 'Catch the Toronto → Vancouver flight.' },
+    { id: 'home',      icon: 'home', name: 'Home sweet home',     desc: 'Fly the whole route back to Montréal.' },
+    { id: 'clean',     icon: 'halo', name: 'Not a single pardon', desc: 'Catch a flight without bumping into anyone.' },
+    { id: 'close',     icon: 'clock', name: 'Last call',           desc: 'Catch a flight with 3 seconds or less to spare.' },
+    { id: 'early',     icon: 'sunrise', name: 'Early bird',          desc: 'Catch a flight with 20 seconds or more to spare.' },
+    { id: 'lostfound', icon: 'bagcheck', name: 'Lost & found',        desc: 'Get your bag back after it was taken.' },
+    { id: 'hopper',    icon: 'shopbag', name: 'Partner hopper',      desc: 'Earn with all 8 partners.', prog: () => [Object.keys(save.stats.items).length, PARTNERS.length] },
+    { id: 'sommelier', icon: 'glass', name: 'Sommelier',           desc: 'Grab 10 bottles from LCBO.', prog: () => [itemCount('LCBO'), 10] },
+    { id: 'caffeine',  icon: 'coffee', name: 'Caffeinated',         desc: 'Grab 10 coffees from Starbucks.', prog: () => [itemCount('Starbucks'), 10] },
+    { id: 'spender',   icon: 'gift', name: 'Big spender',         desc: 'Redeem 5 rewards.', prog: () => [save.stats.rewards, 5] },
+    { id: 'elite',     icon: 'diamond', name: 'Elite',               desc: 'Reach 50K status.' },
+    { id: 'super',     icon: 'crown', name: 'Super Elite',         desc: 'Reach the top status.' },
+    { id: 'crew',      icon: 'group', name: 'Whole crew',          desc: 'Catch a flight with every character.', prog: () => [save.stats.crew.length, CHARACTERS.length] },
   ];
   const achQueue = [];
   let achBusy = false;
@@ -1931,7 +2016,7 @@
     if (!a) { achBusy = false; return; }
     achBusy = true;
     const el = $('achToast');
-    el.innerHTML = `<span class="ai">${a.icon}</span><div><small>Achievement unlocked</small><b>${a.name}</b></div>`;
+    el.innerHTML = `${disc(a.icon, 'red')}<div><small>Achievement unlocked</small><b>${a.name}</b></div>`;
     el.classList.add('show');
     Snd.play('ach');
     setTimeout(() => { el.classList.remove('show'); setTimeout(nextAch, 400); }, 2400);
@@ -1946,9 +2031,9 @@
     $('achCount').textContent = `${n} of ${ACH.length} unlocked`;
     $('achList').innerHTML = ACH.map((a) => {
       const done = !!save.ach[a.id];
-      let right = done ? '✓' : '';
+      let right = done ? ico('check') : ico('lock');
       if (!done && a.prog) { const [c, t] = a.prog(); right = `${Math.min(c, t)}/${t}`; }
-      return `<div class="achRow ${done ? 'done' : 'locked'}"><span class="ai">${a.icon}</span><div><b>${a.name}</b><span>${a.desc}</span></div><em>${right}</em></div>`;
+      return `<div class="achRow ${done ? 'done' : 'locked'}"><span class="ai">${disc(a.icon, done ? '' : 'soft')}</span><div><b>${a.name}</b><span>${a.desc}</span></div><em>${right}</em></div>`;
     }).join('');
   }
 
@@ -2067,15 +2152,17 @@
     const [x, y] = screenOf(pos);
     const el = document.createElement('div');
     el.className = 'earn';
-    el.innerHTML = `<span class="e1">EARN</span><span class="e2">+${value} pts</span><span class="e3">${partner.name}</span>`;
+    el.innerHTML = `<span class="pb" style="background:${partner.color}">${ico(partner.product)}</span><span class="e1">EARN</span><span class="e2">+${value} pts</span><span class="e3">${partner.name}</span>`;
     el.style.left = x + 'px'; el.style.top = y + 'px';
     floatsEl.appendChild(el);
     setTimeout(() => el.remove(), 1350);
   }
   let toastTimer = 0;
-  function toast(msg) {
+  function toast(msg, icon) {
     const t = $('toast');
-    t.textContent = msg; t.classList.add('show');
+    t.innerHTML = (icon ? ico(icon) : '') + '<span></span>';
+    t.lastChild.textContent = msg;
+    t.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
   }
@@ -2092,10 +2179,10 @@
     els.btn.classList.toggle('ready', can);
     els.fill.style.width = clamp(Math.max(0, P.r) / level.rows, 0, 1) * 100 + '%';
     const chips = [];
-    if (BAG.state !== 'held') chips.push(['alert', '🧳 Bag lost! Go get it']);
-    if (P.shield) chips.push(['', '🛡️ Lounge Pass']);
-    const sig = chips.map((c) => c[1]).join('|');
-    if (sig !== effectsSig) { effectsSig = sig; els.effects.innerHTML = chips.map((c) => `<div class="chip ${c[0]}">${c[1]}</div>`).join(''); }
+    if (BAG.state !== 'held') chips.push(['alert', 'bag', 'Bag lost! Go get it']);
+    if (P.shield) chips.push(['', 'shield', 'Lounge Pass']);
+    const sig = chips.map((c) => c[2]).join('|');
+    if (sig !== effectsSig) { effectsSig = sig; els.effects.innerHTML = chips.map((c) => `<div class="chip ${c[0]}">${ico(c[1])}${c[2]}</div>`).join(''); }
   }
 
   /* =====================================================================
@@ -2123,7 +2210,7 @@
       b.title = L.airport;
       if (!locked) b.addEventListener('click', () => { save.sel = i; persist(); loadLevel(i); renderHome(); Snd.play('hop'); });
       map.appendChild(b);
-      const s = document.createElement('span'); s.className = 'leg'; s.textContent = '✈'; map.appendChild(s);
+      const s = document.createElement('span'); s.className = 'leg'; s.innerHTML = ico('plane'); map.appendChild(s);
     });
     const fin = document.createElement('span');
     fin.className = 'apt final' + (save.done.includes(ROUTE.length - 1) ? ' done' : ' locked');
@@ -2134,7 +2221,7 @@
     const c = CHARACTERS.find((k) => k.id === save.char);
     $('whoName').textContent = c.name;
     $('whoImg').src = preview(c.id);
-    $('homeMute').firstChild.textContent = Snd.on ? '🔊' : '🔇';
+    $('homeMute').firstChild.innerHTML = ico(Snd.on ? 'sound' : 'mute');
   }
   function showHome() {
     state = 'home';
@@ -2149,7 +2236,11 @@
   function showTutorial(then) { tutStep = 0; tutThen = then || null; renderTut(); $('tutorial').classList.remove('hidden'); }
   function renderTut() {
     const t = TUTORIAL[tutStep];
-    $('tutBody').innerHTML = `<div class="label">Step ${tutStep + 1} of ${TUTORIAL.length}</div><div class="emo">${t.emo}</div><b>${t.title}</b><p>${isTouch ? t.touch : t.kbd}</p>`;
+    const art = t.art.map(([icon, c]) => {
+      const p = PARTNERS.find((k) => k.name === c);
+      return p ? disc(icon, 'lg', `background:${p.color}`) : disc(icon, c === 'red' ? 'red lg' : 'lg');
+    }).join('');
+    $('tutBody').innerHTML = `<div class="label">Step ${tutStep + 1} of ${TUTORIAL.length}</div><div class="art">${art}</div><b>${t.title}</b><p>${isTouch ? t.touch : t.kbd}</p>`;
     [...$('tutDots').children].forEach((d, i) => d.classList.toggle('on', i === tutStep));
     $('tutNext').textContent = tutStep < TUTORIAL.length - 1 ? 'Next' : (tutThen ? "Let's go!" : 'Got it');
   }
@@ -2195,14 +2286,14 @@
   REWARDS.forEach((rw, i) => {
     const b = document.createElement('button');
     b.className = 'reward'; b.dataset.id = rw.id;
-    b.innerHTML = `<div class="ic">${rw.icon}</div><div><b>${rw.name}</b><span>${rw.desc}</span></div><em><span class="c">50</span> pts${isTouch ? '' : ' · ' + (i + 1)}</em>`;
+    b.innerHTML = `<div class="ic">${disc(rw.icon)}</div><div><b>${rw.name}</b><span>${rw.desc}</span></div><em><span class="c">50</span> pts${isTouch ? '' : ' · ' + (i + 1)}</em>`;
     b.addEventListener('click', () => redeem(rw.id));
     cardsEl.appendChild(b);
   });
   function openCatalog() {
     if (state !== 'play' || P.dash) return;
     const cost = perk.cost();
-    if (save.balance < cost) { toast(`You need ${cost - save.balance} more AEO points`); return; }
+    if (save.balance < cost) { toast(`You need ${cost - save.balance} more AEO points`, 'gift'); return; }
     state = 'redeem';
     $('catBal').textContent = save.balance.toLocaleString('en-CA');
     for (const b of cardsEl.children) {
@@ -2227,7 +2318,7 @@
     if (id === 'fast') startDash();
     if (save.stats.rewards >= 5) unlock('spender');
     Snd.play('redeem');
-    say(rw.icon + ' ' + rw.name, player.position, 'say');
+    say(rw.name, player.position, 'say');
     updateHud();
   }
   $('redeemBtn').addEventListener('click', (e) => { e.stopPropagation(); Snd.init(); openCatalog(); });
@@ -2261,11 +2352,11 @@
     setTimeout(() => { $('winXpFill').style.width = pr.pct + '%'; }, 60);
     const up = $('winTierUp');
     if (d.after > d.before) {
-      up.innerHTML = `🎉 Welcome to <b>${TIERS[d.after].name}</b> status! Perk unlocked: ${TIERS[d.after].perk}`;
+      up.innerHTML = `${disc('star', 'red')}<div>Welcome to <b>${TIERS[d.after].name}</b> status! Perk unlocked: ${TIERS[d.after].perk}</div>`;
       up.classList.remove('hidden');
     } else up.classList.add('hidden');
     const next = ROUTE[save.sel];
-    $('nextBtn').textContent = d.last ? '🍁 Home! Fly the route again' : `Next flight · ${next.code} → ${next.to}`;
+    $('nextBtn').textContent = d.last ? 'Home again! Fly the route again' : `Next flight · ${next.code} → ${next.to}`;
     open('win');
   }
   $('nextBtn').addEventListener('click', () => { close('win'); levelIdx = save.sel; startFlight(); });
@@ -2348,8 +2439,11 @@
       } catch (e) { /* audio is optional */ }
     },
   };
-  function toggleSound() { Snd.on = !Snd.on; save.sound = Snd.on; persist(); Snd.init(); $('muteBtn').textContent = Snd.on ? '🔊' : '🔇'; }
-  $('muteBtn').textContent = Snd.on ? '🔊' : '🔇';
+  function toggleSound() { Snd.on = !Snd.on; save.sound = Snd.on; persist(); Snd.init(); $('muteBtn').innerHTML = ico(Snd.on ? 'sound' : 'mute'); }
+  $('muteBtn').innerHTML = ico(Snd.on ? 'sound' : 'mute');
+  // Fill every static icon slot in the page, and the brand mark
+  for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = ico(el.dataset.icon);
+  $('brandMark').innerHTML = MARK;
   $('muteBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleSound(); });
 
   /* =====================================================================
