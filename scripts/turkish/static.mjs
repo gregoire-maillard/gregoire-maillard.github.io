@@ -28,7 +28,8 @@
 // SEO-9, on the hub of the mirror: no gregoiremaillard.com notice; Today's
 // first cards (the first lesson, Conversations, TYS practice) in the HTML, where "Loading the course…" was; the path's
 // repeated icons drawn once (<symbol> + <use>); levels folded in the HTML. On every page: no comments in the <style>
-// blocks and no redirect script for gregoiremaillard.com (dt-move).
+// blocks, no redirect script for gregoiremaillard.com (dt-move) and no string markers (data-i18n…, read by
+// scripts/turkish/pages.mjs in the repo only, turkish/FR.md 4.4).
 // The pages keep their scripts: in a browser they render again as usual (progress, speaker buttons, quiz).
 // Exits 1 if any page fails to render, so the workflow publishes nothing rather than a broken mirror.
 
@@ -48,6 +49,16 @@ const OUT = resolve(process.argv[2] || "");
 if (!process.argv[2] || !existsSync(join(OUT, "turkishguide.html"))) {
   console.error("usage: node scripts/turkish/static.mjs <mirror folder containing turkishguide.html>");
   process.exit(2);
+}
+
+// The pages' string markers (data-i18n, data-i18n-html, data-i18n-attr) go first: scripts/turkish/pages.mjs reads them in
+// the repo to write the French pages (turkish/FR.md 4.4), nothing reads them in a browser, and the templates below match
+// the markup without them.
+const UNMARK = / data-i18n(?:-html|-attr)?="[^"]*"/g;
+for (const f of readdirSync(OUT, { recursive: true })) {
+  if (!String(f).endsWith(".html")) continue;
+  const src = readFileSync(join(OUT, f), "utf8"), out = src.replace(UNMARK, "");
+  if (out !== src) writeFileSync(join(OUT, f), out);
 }
 
 // ── a static server for the mirror folder ──

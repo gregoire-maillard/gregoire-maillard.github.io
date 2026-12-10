@@ -1,0 +1,149 @@
+<!doctype html>
+<!-- © 2026 Grégoire Maillard. All rights reserved. Not open source: see /LICENSE.txt -->
+<!-- The feedback page (FEEDBACK-1, 2026-12-09), linked from the footer's "Send feedback" box. Website only: the iPhone
+     app drops the footer. The form posts to FormSubmit (formsubmit.co), which emails the message to gregoire.maillard@yahoo.fr;
+     the very first message sends an activation email to that address instead, which must be confirmed once. -->
+<html lang="en">
+  <head>
+    <!-- SEO-9: on gregoiremaillard.com, a visitor with no progress saved there (search engines included) goes to the same page on dailyturkish.app, the course's home; learners with progress there stay (PROJECT.md 3). Removed from dailyturkish.app by static.mjs. -->
+    <script id="dt-move">(function (l) {
+      if (!/(^|\.)gregoiremaillard\.com$/.test(l.hostname)) return;
+      try { var s = window.localStorage; if (s.getItem("trk:v1:course") || s.getItem("trk:v1:cards") || s.getItem("trk:v1:settings")) return; } catch (e) { return; }
+      var p = l.pathname, q = l.search, m = /^\?id=([a-c][12]-u\d\d-(?:grammar|culture))$/.exec(q);
+      if (p === "/turkish.html") p = "/"; else if (p === "/turkishguide.html" && m) { p = "/guides/" + m[1] + ".html"; q = ""; }
+      l.replace("https://dailyturkish.app" + p + q + l.hash);
+    })(location);</script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT8J8ZFYTB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT8J8ZFYTB');
+</script>
+    <meta charset="utf-8">
+    <title>Send feedback · Daily Turkish</title>
+    <meta name="description" content="Tell Grégoire what to fix or improve in Daily Turkish.">
+    <meta name="robots" content="noindex">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" sizes="64x64" href="/assets/img/daily-turkish-favicon.png">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/daily-turkish-favicon.svg">
+    <link rel="apple-touch-icon" href="/assets/img/daily-turkish-apple-touch-icon.png">
+    <style>
+      @font-face { font-family: "Inter Fleet"; src: url("/assets/fonts/inter-fleet.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+      :root { --blue: #287a9e; --blue-dark: #155b7c; --ink: #151a23; --body: #3a4150; --muted: #5b6272; --line: #e4e3df; --accent: #c43b3f; --wash: rgb(196 59 63 / 6%); --wash-line: rgb(196 59 63 / 30%); --danger: #a3261b; }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body { margin: 0; background: #fff; color: var(--body); font: 16px/1.6 "Inter Fleet", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+      main { max-width: 36rem; margin: 0 auto; padding: 40px 16px 64px; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 650; min-height: 44px; }
+      .brand img { width: 32px; height: 32px; border-radius: 8px; }
+      h1 { color: var(--ink); font-size: clamp(28px, 6vw, 36px); line-height: 1.2; letter-spacing: -0.02em; margin: 24px 0 8px; }
+      .lede { margin: 0 0 28px; font-size: 17px; }
+      a { color: var(--blue); text-underline-offset: 3px; }
+      form { display: grid; gap: 22px; }
+      fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+      legend, label { display: block; color: var(--ink); font-weight: 600; margin: 0 0 8px; padding: 0; }
+      .opt { color: var(--muted); font-weight: 400; }
+      .moods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .moods input { position: absolute; opacity: 0; pointer-events: none; }
+      .moods label { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; min-height: 64px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; font-weight: 500; font-size: 13px; color: var(--body); text-align: center; transition: border-color .15s, background .15s, transform .15s; }
+      .moods label span { font-size: 24px; line-height: 1.2; }
+      .moods label:hover { border-color: var(--wash-line); background: var(--wash); }
+      .moods input:checked + label { border-color: var(--accent); background: var(--wash); color: var(--ink); transform: translateY(-1px); }
+      .moods input:focus-visible + label { outline: 2px solid var(--blue); outline-offset: 2px; }
+      textarea, input[type=email] { width: 100%; font: inherit; color: var(--ink); border: 1px solid #cfd4da; border-radius: 10px; padding: 12px 14px; background: #fff; }
+      textarea { min-height: 160px; resize: vertical; }
+      textarea:focus, input[type=email]:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+      .hint { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
+      .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+      button { justify-self: start; font: inherit; font-weight: 650; color: #fff; background: var(--blue); border: 0; border-radius: 999px; min-height: 48px; padding: 0 28px; cursor: pointer; }
+      button:hover { background: var(--blue-dark); }
+      button[disabled] { opacity: .6; cursor: default; }
+      .status { margin: 0; min-height: 1.6em; }
+      .status.err { color: var(--danger); }
+      .done { background: var(--wash); border: 1px solid var(--wash-line); border-radius: 14px; padding: 22px 22px 18px; color: var(--ink); }
+      .done h2 { margin: 0 0 6px; font-size: 21px; }
+      .done p { margin: 0 0 12px; }
+      .small { color: var(--muted); font-size: 13.5px; margin: 28px 0 0; }
+      @media (prefers-reduced-motion: reduce) { .moods label { transition: none; } .moods input:checked + label { transform: none; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="/turkish.html"><img src="/assets/img/daily-turkish-favicon.svg" alt="" width="32" height="32">Daily Turkish</a>
+      <h1>Send feedback</h1>
+      <p class="lede">Found a mistake, got stuck, or have an idea for Daily Turkish? I read every message. — Grégoire</p>
+
+      <form id="fb" novalidate>
+        <fieldset>
+          <legend>How is Daily Turkish working for you? <span class="opt">(optional)</span></legend>
+          <div class="moods">
+            <input type="radio" name="rating" id="m1" value="1 · Not great"><label for="m1"><span aria-hidden="true">😕</span>Not great</label>
+            <input type="radio" name="rating" id="m2" value="2 · OK"><label for="m2"><span aria-hidden="true">🙂</span>OK</label>
+            <input type="radio" name="rating" id="m3" value="3 · Good"><label for="m3"><span aria-hidden="true">😃</span>Good</label>
+            <input type="radio" name="rating" id="m4" value="4 · Love it"><label for="m4"><span aria-hidden="true">🤩</span>Love it</label>
+          </div>
+        </fieldset>
+        <div>
+          <label for="msg">Your message</label>
+          <textarea id="msg" name="message" required maxlength="5000" placeholder="A correct answer that wasn't accepted, an explanation that confused you, something you'd like to see…"></textarea>
+        </div>
+        <div>
+          <label for="email">Your email <span class="opt">(optional)</span></label>
+          <input type="email" id="email" name="email" autocomplete="email" inputmode="email">
+          <p class="hint">Only if you'd like a reply. It's used for nothing else.</p>
+        </div>
+        <div class="hp" aria-hidden="true"><label for="hp">Leave this empty</label><input type="text" id="hp" name="_honey" tabindex="-1" autocomplete="off"></div>
+        <button type="submit" id="send">Send feedback</button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="done" id="done" hidden tabindex="-1">
+        <h2>Thank you!</h2>
+        <p>Your message is on its way to me. If you left your email, I'll write back.</p>
+        <p><a href="/turkish.html">Back to Daily Turkish</a></p>
+      </div>
+
+      <p class="small">Your message is emailed to me through <a href="https://formsubmit.co/" rel="noopener">FormSubmit</a>, with the page you came from. It is used only to improve Daily Turkish and answer you: see the <a href="/turkishprivacy.html">privacy policy</a>.</p>
+    </main>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        var ENDPOINT = "https://formsubmit.co/ajax/gregoire.maillard@yahoo.fr";
+        var f = document.getElementById("fb"), btn = document.getElementById("send"), st = document.getElementById("status");
+        var msg = document.getElementById("msg"), em = document.getElementById("email");
+        // where the visitor came from (same site only), so the email says which page the feedback is about
+        var from = "";
+        try { var r = new URL(document.referrer); if (r.host === location.host) from = r.pathname + r.search + r.hash; } catch (e) {}
+        var say = function (t, err) { st.textContent = t; st.className = "status" + (err ? " err" : ""); };
+        var mailto = function () {
+          return "mailto:gregoire.maillard@yahoo.fr?subject=" + encodeURIComponent("Daily Turkish feedback") + "&body=" + encodeURIComponent(msg.value);
+        };
+        f.addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (f._honey.value) return;
+          var text = msg.value.trim();
+          if (!text) { say("Please write a message first.", true); msg.focus(); return; }
+          if (em.value && !em.checkValidity()) { say("That email address doesn't look right.", true); em.focus(); return; }
+          var rating = (f.querySelector("input[name=rating]:checked") || {}).value || "—";
+          var data = { _subject: "Daily Turkish feedback" + (rating !== "—" ? " (" + rating.split(" · ")[0] + "/4)" : ""), _template: "table", _captcha: "false",
+            course: "Daily Turkish", rating: rating, message: text, email: em.value || "—", page: from || "—" };
+          if (em.value) data._replyto = em.value;
+          btn.disabled = true; say("Sending…");
+          fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) })
+            .then(function (r) { return r.json().then(function (j) { if (!r.ok || String(j.success) !== "true") throw new Error(j.message || r.status); }); })
+            .then(function () {
+              f.hidden = true; var d = document.getElementById("done"); d.hidden = false; d.focus();
+              if (window.gtag) gtag("event", "feedback_sent", { course: "Daily Turkish" });
+            })
+            .catch(function () {
+              btn.disabled = false; say("");
+              st.className = "status err";
+              st.innerHTML = "It couldn't be sent. Please try again, or email me at <a href=\"" + mailto().replace(/"/g, "&quot;") + "\">gregoire.maillard@yahoo.fr</a>.";
+            });
+        });
+      });
+    </script>
+  </body>
+</html>

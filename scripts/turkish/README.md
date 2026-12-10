@@ -1,6 +1,6 @@
 # Turkish course — validator and tests
 
-`validate.mjs` checks the content behind `/turkish.html` (all of `assets/data/turkish/`) against the schemas in `turkish/PROJECT.md` and the registry of units, grammar points and batches in `turkish/CURRICULUM.md`. It also generates `assets/data/turkish/index.json`, the manifest the hub reads. Node 18 or later, no dependencies. Run it from the repo root:
+`validate.mjs` checks the content behind `/turkish.html` (all of `assets/data/turkish/`) against the schemas in `turkish/PROJECT.md` and the registry of units, grammar points and batches in `turkish/CURRICULUM.md`. It also generates `assets/data/turkish/index.json`, the manifest the hub reads. With `--lang fr` it checks the French edition instead (below). Node 18 or later, no dependencies. Run it from the repo root:
 
 ```
 node scripts/turkish/validate.mjs                    # validate everything; exit 1 on errors
@@ -9,6 +9,7 @@ node scripts/turkish/validate.mjs --index            # validate, then rewrite as
 node scripts/turkish/validate.mjs --examples         # validate the JSON examples in turkish/PROJECT.md
 node scripts/turkish/validate.mjs --vocab            # list the words taught so far, unit by unit
 node scripts/turkish/validate.mjs --progress f.json  # validate a progress file exported from the site
+node scripts/turkish/validate.mjs --lang fr          # the French edition (see "The French edition" below)
    add --strict to turn warnings into errors, --quiet to hide warnings
 ```
 
@@ -27,6 +28,45 @@ What it checks:
 - **Dialogues** (`dialogues/dlg-*.json`, PROJECT.md 5.14 and 7.10): each conversation as a graph: every `who`, `to`, `start` and `next` points to a node or a cast member, every node can be reached from `start` and can reach an end, lines linked by `next` don't loop; each turn has an `ok` reply in its person's register (or with none), and no typed answer is accepted by two of its replies; wrong replies have a `why`; `after` is a unit of the dialogue's level; each level's dialogues are numbered 1, 2, 3… by `order`. Warnings when a conversation doesn't branch, offers no reply in the wrong register, has no wrong reply with consequences, has a path shorter than 4 turns or longer than 12 (8 at A1–A2), when a reply's words say *siz* or *sen* (a pronoun, *misiniz*, *-sInIz*) but its `register` doesn't, and for lines, replies and notes over their length. `--index` lists the dialogues in `index.json`.
 - **TYS practice test** (`exams/tys-1.json`, PROJECT.md 5.13 and 7.9): the four sections in order and the shape each skill needs (texts with items for reading and listening, tasks and a rubric for writing and speaking); minutes, points and task points that add up; gaps that match their gap items, with the filled-in text checked as Turkish; answers that point at an option (true or false for tf); `review` links to units and grammar points that exist. Warnings when a section's minutes, points, item count or task points drift from the official test's proportions, when a writing model is outside its `words`, or when every right answer sits in the same position.
 
+## The French edition
+
+The course has a second learner language, French (`turkish/FR.md`). The pages are the same: `<html lang="fr">` makes `turkish.js` read the French tree, the French strings and the French pair of card directions (FR.md 4.3). Until FR-BUILD-2 there are no French pages in the repo; `pages.mjs --preview` shows what they will be.
+
+**Data.** `assets/data/turkish/fr/` holds the French files under the English files' names and IDs, with the learner's language in `fr` keys and values where the English has `en` (FR.md 5.1, 5.2). A file not yet in French is refused by the loader (`untranslated`), and the page says « Bientôt disponible » (5.3).
+
+**Interface strings.** Every English string of the pages and of `turkish.js`, `turkish-account.js` and `turkish-cast.js` is in `assets/data/turkish/i18n/en.json`, its French in `fr.json` (FR.md 4.4): plain text, markup in keys ending in `.html`, `{name}` placeholders, counts as `{ "one", "other" }`. Pages mark their text with `data-i18n`, `data-i18n-html` and `data-i18n-attr`, and scripts read strings with `TRK.t(key, vars)`. Strings are edited in the two JSON files, then:
+
+```
+node scripts/turkish/pages.mjs                        # fill the strings into turkish*.html (FR-BUILD-2: also write fr/turkish*.html)
+node scripts/turkish/pages.mjs --check                # exit 1 if a page is out of date or a key is missing (test.mjs runs it)
+node scripts/turkish/pages.mjs --preview dir [--live] # both editions into dir, as the site will hold them, for a look
+```
+
+`pages.mjs` also inlines, before `turkish.js`, the keys each page's scripts read (`<script id="trk-strings">window.TRK_STRINGS = {…}</script>`). Every line it adds for the French edition (the switch, hreflang, the notice, the hub's redirect) carries `data-trk-ed`: the app's build takes them out, and `static.mjs` drops the `data-i18n` markers from the mirror, since nothing reads them in a browser.
+
+**Validation.** `--lang fr` applies the English schema rules to `assets/data/turkish/fr/` (with `fr` for `en`), then the parity checks of FR.md 14: the same files, IDs, exercise types and counts, dialogue graphs, test items and timeline as the English; every Turkish field identical to the English source; no English left in a learner-facing field; the registry titles of FR.md 17.1; `fr.json` against `en.json` (every key, the same placeholders, counts and tags); and warnings for French typography (`’`, the spaces before `: ; ! ?` and inside `« »`, `1 000`, a number and its unit kept together), Turkish letters outside Turkish text, tu and vous against a reply's register, and French date shapes. Its last line counts the edition: *French: 0 of 60 units translated, 0 of 1,000 cards, 0 of 12 dialogues, TYS test no, timeline no, regions no; interface strings: 1,433 of 1,433*.
+
+```
+node scripts/turkish/validate.mjs --lang fr                  # the French edition; English issues are only counted
+node scripts/turkish/validate.mjs --lang fr --batch FR-A1-1  # also what a French batch still lacks (FR.md 17.2's names)
+node scripts/turkish/validate.mjs --lang fr --index          # validate, then rewrite assets/data/turkish/fr/index.json
+node scripts/turkish/validate.mjs --lang fr --vocab          # French glosses of the lesson words against their cards
+node scripts/turkish/validate.mjs --lang fr --sync           # copy the Turkish fields of the English files into the French ones
+node scripts/turkish/validate.mjs --lang fr --fix            # fix French typography in fr/ and fr.json
+node scripts/turkish/validate.mjs --lang all                 # both editions
+```
+
+Without `--lang` the validator checks the English edition only, with the same output as before the French edition. `--sync` is for every conversation that changes Turkish in the English content: run it, then `--lang fr` (PROJECT.md 9). `--progress` takes the four card directions (`tr-en`, `en-tr`, `tr-fr`, `fr-tr`) and `settings.directionsFr`.
+
+**Progress.** One progress for both editions (FR.md 5.4): lessons and units count in both, each pair of card directions has its own schedules, and the French edition's `item_stats` IDs end in `-fr`. Online, the French schedules live in their own column, `enrollments.cards_fr` (8.2), so app 1.2 and older, which drop card keys they don't know, can't erase them. `supabase-fr.sql` adds the column: until it has been run in Supabase, the French schedules stay in the browser and in export files.
+
+**Code shared with Daily Turkmen** (FR.md 4.5). A fix in one of these files reaches both courses, so run both courses' tests after changing one (`scripts/turkmen/test.mjs`, `scripts/turkmen/validate.mjs --lang all --strict`, `scripts/turkmen/pages.mjs --check`):
+
+- `assets/js/course-i18n.js`: the strings helper (`t` with plurals, `num`, `date`, `time`), the edition from `<html lang>`, the switch's links and stored choice, and the French answer checker (`frChecker`, TM-FR.md 7.2), with each course's letter fold as a parameter;
+- `scripts/courses/pages.mjs`: the page generator; `scripts/turkish/pages.mjs` and `scripts/turkmen/pages.mjs` are its configurations;
+- `scripts/courses/fr-text.mjs`: the validators' French text checks (typography and `--fix`, untranslated English, `fr.json` against `en.json`, the registry table, French accept lists);
+- `scripts/courses/fr-cases.mjs`: the French checker's test cases, run by both `test.mjs`.
+
 ## The word list
 
 `wordlist.tsv` is the ranked list of the 1,000 lemmas of the flashcard deck, in the order the five flashcard batches follow. It is adapted from the 2018 Turkish list of [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave, built from the OpenSubtitles2018 corpus (OPUS, subtitles from [opensubtitles.org](https://www.opensubtitles.org)), and is licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) like its source. How it was made is in `turkish/PROJECT.md`, section 7.8.
@@ -41,6 +81,8 @@ node scripts/turkish/test.mjs --verbose  # also list the tests that pass
 ```
 
 Besides hand-written cases it marks every accepted answer in the content correct and every rejected one wrong with its feedback, renders every Rich text and every `seg` (which must read back as its own text) and resolves every link, compares the checker's normalization with this validator's (taken from its source), runs `validate.mjs --progress` on an exported file, and repeats the date tests under America/Toronto and Australia/Lord_Howe.
+
+For the French edition (FR.md 14.4) it runs the shared French checker cases (`scripts/courses/fr-cases.mjs`) and those of FR.md 7.2, and checks: the edition `turkish.js` reads from `<html lang>` (strings, data folder, prefix, pages, directions, `item_stats` IDs); the loader's « Bientôt disponible » for files not in French; the French pair of card directions, their siblings and the export and import of `fixtures/progress-web-fr.json`; the account's split and join of `cards_fr` against a stand-in Supabase, with and without the column; the dialogue simulator's reply judging in both editions; `pages.mjs --check` and a French render of every page; and, once French files exist, every French accepted answer correct and every French reject wrong.
 
 ## Tests for turkish-morph.js
 
@@ -71,7 +113,7 @@ A content conversation is done when `--batch <id>` reports its units complete wi
 - `404.html`, the page GitHub Pages shows for addresses that don't exist (noindex), with links into the course.
 - Share images: `assets/img/og/<page>.jpg`, a 1200×630 card drawn in the headless browser for every written guide and word-list page (level colour, logo, title, Turkish subtitle), `daily-turkish.jpg` for the other pages; every page but the 404 gets `og:image` and `twitter:card` (summary_large_image).
 - Structured data (schema.org JSON-LD): `WebSite`, `Organization` (sameAs the App Store and Buy Me a Coffee), `Course` and `MobileApplication` on the hub, `BreadcrumbList` on the guides, the guide index, the word list and every generated page, `LearningResource` on the guides and the generated pages, `AboutPage` and `FAQPage` on About.
-- The hub of the mirror (SEO-9): no gregoiremaillard.com notice; a line of what's in the course under the title, linking to the pages above; Today's first cards (the first lesson, Conversations, TYS practice) in the HTML; the path's repeated icons written once as `<symbol>`s (about 130 kB less) and its levels folded in the HTML. Every page of the mirror loses its CSS comments and the gregoiremaillard.com redirect script (`dt-move`).
+- The hub of the mirror (SEO-9): no gregoiremaillard.com notice; a line of what's in the course under the title, linking to the pages above; Today's first cards (the first lesson, Conversations, TYS practice) in the HTML; the path's repeated icons written once as `<symbol>`s (about 130 kB less) and its levels folded in the HTML. Every page of the mirror loses its CSS comments, the gregoiremaillard.com redirect script (`dt-move`) and the string markers (`data-i18n`, `data-i18n-html`, `data-i18n-attr`), which only `pages.mjs` reads.
 - Every `href="/turkish.html…"` in the mirror becomes `"/…"`, since `index.html` is the hub (turkish.js does the same for the links it writes, on dailyturkish.app).
 
 The pages keep their scripts, so in a browser they render again with the learner's progress. Links go to `guides/…` on dailyturkish.app only (`TRK.guideHref`); gregoiremaillard.com and the iPhone app keep `turkishguide.html?id=`, and every guide's canonical URL is its dailyturkish.app page. If a page fails to render, the script exits 1 and the workflow publishes nothing. To try it locally, build the mirror folder as the workflow does, then `npm install --no-save playwright && npx playwright install chromium && node scripts/turkish/static.mjs out`.

@@ -18,6 +18,14 @@
     10. Text-to-speech and typed input (6.5)
     11. Analytics: the two allowed events (3)
 
+   Two editions (turkish/FR.md, FR-BUILD-1): the same course for English speakers and for French speakers. The edition
+   is the page's <html lang> ("fr": French, anything else English); it sets C.EDITION, the data folder (the French tree
+   assets/data/turkish/fr/), the pages' addresses (/fr/turkish.html…), the card directions (tr-fr and fr-tr) and the
+   checker's learner language. Interface strings come from assets/data/turkish/i18n/en.json and fr.json, which
+   scripts/turkish/pages.mjs inlines into each page as window.TRK_STRINGS; TRK.t(key, vars) reads them (in Node, the
+   files themselves). What both courses' editions share (strings, the switch, the French checker) is in
+   assets/js/course-i18n.js, loaded before this script (FR.md 4.5).
+
    No dependencies, no build step. Typed answers never leave the page. */
 (function (root, factory) {
   var TRK = factory(root);
@@ -29,15 +37,33 @@
   "use strict";
 
   // ───────────────────────────── 1. constants ─────────────────────────────
+  // What both courses' editions share is in assets/js/course-i18n.js (FR.md 4.5), loaded before this script on every
+  // page (window.CourseI18n); in Node, require() finds it beside this file.
+  var CI = (root && root.CourseI18n) || (typeof require === "function" && typeof module === "object" ? require("./course-i18n.js") : null);
+  if (!CI) throw new Error("turkish.js needs /assets/js/course-i18n.js, loaded before it");
+  // The edition (FR.md 4.3): the learner's language, from <html lang>. A French page (fr/turkish*.html, written by
+  // scripts/turkish/pages.mjs) says lang="fr"; every other page, and Node, is the English edition.
+  var EDITION = CI.edition();
+  var FR = EDITION === "fr";
+  var PREFIX = FR ? "/fr" : "";   // the French pages' addresses: the English path with /fr in front (FR.md 3.1)
   var C = {
-    DATA: "/assets/data/turkish/",
+    EDITION: EDITION,      // "en" or "fr": the learner's language
+    LOCALE: FR ? "fr-FR" : "en-CA",   // numbers and dates (FR.md 4.3); en-CA is what the English pages always used
+    DATA: "/assets/data/turkish/" + (FR ? "fr/" : ""),   // the edition's tree (FR.md 5.1)
+    DATA_EN: "/assets/data/turkish/",
+    PREFIX: PREFIX,
     APP: "gregoiremaillard.com/turkish",
     KEYS: { course: "trk:v1:course", cards: "trk:v1:cards", settings: "trk:v1:settings" },
-    PAGES: { hub: "/turkish.html", lesson: "/turkishlesson.html", guide: "/turkishguide.html", cards: "/turkishcards.html", culture: "/turkishculture.html" },
-    GUIDES: "/guides/",   // static page of each guide, e.g. /guides/a1-u02-grammar.html (built for dailyturkish.app only, see guideHref)
+    PAGES: { hub: PREFIX + "/turkish.html", lesson: PREFIX + "/turkishlesson.html", guide: PREFIX + "/turkishguide.html", cards: PREFIX + "/turkishcards.html", culture: PREFIX + "/turkishculture.html" },
+    GUIDES: PREFIX + "/guides/",   // static page of each guide, e.g. /guides/a1-u02-grammar.html (built for dailyturkish.app only, see guideHref)
     LEVELS: ["a1", "a2", "b1", "b2", "c1", "c2"],
     PERSONS: ["ben", "sen", "o", "biz", "siz", "onlar"],
-    DIRS: ["tr-en", "en-tr"],
+    // Card directions (FR.md 8): the edition's pair, recognition first. Each direction has its own schedule on the shared
+    // card IDs. settings.directions holds the English pair and settings.directionsFr the French one (8.2): app 1.2 and
+    // older know only the English values, so the French pair can't go in the field they read.
+    DIRS: FR ? ["tr-fr", "fr-tr"] : ["tr-en", "en-tr"],
+    DIRS_EN: ["tr-en", "en-tr"], DIRS_FR: ["tr-fr", "fr-tr"],
+    ALL_DIRS: ["tr-en", "en-tr", "tr-fr", "fr-tr"],
     // 6.1 path: pass mark and session sizes
     PASS: 0.8, TEST_SIZE: 20, REVIEW_SIZE: 15, PRACTICE_SIZE: 15,
     // 6.2 lesson flow: a wrong exercise comes back at most this many times
@@ -104,6 +130,16 @@
   function trUpper(s) { return String(s).replace(/i/g, "İ").replace(/ı/g, "I").toUpperCase(); }
   function fold(s) { return s.replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u"); }
 
+  // Interface strings (FR.md 4.4), through the shared helper (course-i18n.js): one flat object of keys. A page gets the
+  // keys its scripts read inlined as window.TRK_STRINGS (pages.mjs; a French page has the English string wherever fr.json
+  // lacks a key). In Node the files themselves are read, the French over the English for a French edition.
+  // t("common.days", { n: 3 }) → "3 days"; num(), date() and time() in the edition's language (FR.md 4.3).
+  var I18N = CI.strings({
+    edition: EDITION, locale: C.LOCALE, inline: root && root.TRK_STRINGS,
+    load: typeof require === "function" && typeof module === "object" ? function (lang) { return lang === "fr" ? require("../data/turkish/i18n/fr.json") : require("../data/turkish/i18n/en.json"); } : null
+  });
+  var t = I18N.t, num = I18N.num, date = I18N.date, time = I18N.time;
+
   // ───────────────────────────── 3. inline markup (PROJECT.md 5.1) ─────────────────────────────
   // Rich:   *Turkish*  **bold**  `code`  [label](ref)  \* for a literal asterisk. Everything else is escaped.
   // TrRich: **bold** and [label](ref) only, paragraphs separated by a blank line.
@@ -116,7 +152,7 @@
     level: /^(?:a1|a2|b1|b2|c1|c2)$/,
     gp: /^gp-[a-z0-9]+(?:-[a-z0-9]+)*$/,
     card: /^fc-\d{4}$/,
-    cardKey: /^fc-\d{4}:(?:tr-en|en-tr)$/,
+    cardKey: /^fc-\d{4}:(?:tr-en|en-tr|tr-fr|fr-tr)$/,   // the four directions of both editions (FR.md 8.2)
     day: /^\d{4}-\d{2}-\d{2}$/,
     iso: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/,
     url: /^https:\/\/\S+$/,
@@ -131,8 +167,9 @@
   function staticGuides() {
     return !!(root && (root.TRK_STATIC_GUIDES === true || (root.location && /(^|\.)dailyturkish\.app$/.test(root.location.hostname))));
   }
-  // On dailyturkish.app the course's home is "/" (index.html is the hub): link there, not to its duplicate /turkish.html.
-  if (staticGuides()) C.PAGES.hub = "/";
+  // On dailyturkish.app the course's home is "/" (index.html is the hub): link there, not to its duplicate /turkish.html;
+  // the French hub is "/fr/" (FR.md 3.1).
+  if (staticGuides()) C.PAGES.hub = PREFIX + "/";
   function guidePath(id) { return C.GUIDES + id + ".html"; }
   function guideHref(id, hash) { return (staticGuides() ? guidePath(id) : C.PAGES.guide + "?id=" + id) + (hash ? "#" + hash : ""); }
 
@@ -179,11 +216,11 @@
   function nw(inner) { return /^\S*-\S*$/.test(inner) ? ' class="trk-nw"' : ""; }
   function link(label, ref, opts) {
     var inner = emphasis(esc(label), opts);
-    var t = href(ref, opts.index);
-    if (!t) return inner;
-    if (!t.ready) return '<span class="trk-soon">' + inner + ' <small>(coming soon)</small></span>';
-    if (t.external) return '<a href="' + esc(t.href) + '" target="_blank" rel="noopener">' + inner + "</a>";
-    return '<a href="' + esc(t.href) + '">' + inner + "</a>";
+    var to = href(ref, opts.index);
+    if (!to) return inner;
+    if (!to.ready) return '<span class="trk-soon">' + inner + " <small>" + esc(t("core.soon")) + "</small></span>";
+    if (to.external) return '<a href="' + esc(to.href) + '" target="_blank" rel="noopener">' + inner + "</a>";
+    return '<a href="' + esc(to.href) + '">' + inner + "</a>";
   }
   // Rich text → HTML (inline). opts.index resolves links and marks unwritten targets "coming soon".
   function rich(s, opts) { return richInline(s, opts); }
@@ -292,10 +329,15 @@
   var HAS_BEEN = /(^|\s)(it|that|there|here|what|who|where|how|he|she)'?s been(?=\s|$)/g;
 
   // Stage-1 normalization (apostrophes kept).
+  // French (FR.md 7.2): plain lowercasing (İ becomes i and a dot, which goes with U+0307), the question forms before
+  // punctuation goes, no â fold (pâte is not patte: an accent is "almost", step 5), then the shared French words step
+  // (œ, î, û, the Turkish letters French doesn't write, elision, au and aux).
   function norm(s, lang, had) {
     s = String(s == null ? "" : s).normalize("NFC").replace(/[’‘ʼ´`]/g, "'").replace(/[“”„"«»]/g, " ");
     s = lang === "tr" ? trLower(s) : s.toLowerCase();
+    if (lang === "fr") s = FRC.question(s);
     s = s.replace(/̇/g, "").replace(/[.,!?;:()…¿¡]/g, " ").replace(/[-–—/]/g, " ");
+    if (lang === "fr") return FRC.words(s.replace(/\s+/g, " ").trim());
     s = s.replace(/â/g, "a").replace(/î/g, "i").replace(/û/g, "u").replace(/\s+/g, " ").trim();
     if (lang === "en") {
       var list = had ? CONTRACTIONS_HAD : CONTRACTIONS;
@@ -305,6 +347,12 @@
     }
     return s;
   }
+
+  // French answers (FR.md 7.2): the checker shared with the Turkmen course (course-i18n.js): question forms, ligatures, î
+  // and û, elision, au and aux, articles, accents, the ne of a negation, the tense rule and typos. What it folds of this
+  // course is the Turkish letters French doesn't write, in names (Ayşe = Ayse, Kadıköy = Kadikoy) and in a French word
+  // typed on a Turkish keyboard (mardı = mardi); ç stays, French writes it (Cagla for Çağla is "almost", accents).
+  var FRC = CI.frChecker({ typoMin: C.TYPO_MIN, fold: function (s) { return s.replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u"); } });
 
   // Edit distance with a swap of two neighbouring letters counted as one edit (optimal string alignment).
   function distance(a, b) {
@@ -328,10 +376,12 @@
   }
 
   // check(answer, accepted[], rejected[], lang, mode) → { verdict: "correct" | "almost" | "wrong", note?, matched?, why?, canonical }
-  //   lang: the language of the answer ("tr" or "en"); mode: "strict" or "lenient" (Turkish only).
+  //   lang: the language of the answer ("tr", "en" or "fr"); mode: "strict" or "lenient" (Turkish only).
   //   matched: the accepted expansion that matched (or nearly); canonical: accepted[0], shown after a mistake.
+  //   French answers (FR.md 7.2) are right give or take an article left out or added; "almost" with "accents", then
+  //   "negation" (the ne left out), then "typo"; the exercise's mode is about Turkish letters and doesn't apply.
   function check(answer, accepted, rejected, lang, mode) {
-    lang = lang === "en" ? "en" : "tr";
+    lang = lang === "en" || lang === "fr" ? lang : "tr";
     mode = mode === "strict" ? "strict" : "lenient";
     accepted = accepted || []; rejected = rejected || [];
     var canonical = accepted[0];
@@ -350,6 +400,7 @@
     var exps = [];
     accepted.forEach(function (entry) { expansions(entry).forEach(function (s) { exps.push({ text: s, n: norm(s, lang) }); }); });
     for (i = 0; i < exps.length; i++) if (as.indexOf(exps[i].n) >= 0) return { verdict: "correct", matched: exps[i].text, canonical: canonical };   // 4.
+    if (lang === "fr") return FRC.check(a, exps, rejected, canonical, function (x) { return norm(x, "fr"); });   // 4b–7
     var noApos = function (s) { return s.replace(/'/g, ""); };
     var a2s = as.map(noApos);
     for (i = 0; i < exps.length; i++) if (a2s.indexOf(noApos(exps[i].n)) >= 0) return { verdict: "almost", note: "apostrophe", matched: exps[i].text, canonical: canonical }; // 5.
@@ -382,9 +433,10 @@
 
   // What a typed answer is checked against, for the exercise types that take text (6.4 defaults).
   // index: the blank (cloze) or cell (conjugate). Returns null for types that compare tiles or option indexes.
-  function answerSpec(ex, index) {
+  // learner: the language of answers that aren't Turkish ("en" or "fr"), the edition's unless given.
+  function answerSpec(ex, index, learner) {
     switch (ex.type) {
-      case "translate": return { accept: ex.accept, reject: ex.reject || [], lang: ex.from === "tr" ? "en" : "tr", mode: ex.diacritics || "lenient" };
+      case "translate": return { accept: ex.accept, reject: ex.reject || [], lang: ex.from === "tr" ? learner || EDITION : "tr", mode: ex.diacritics || "lenient" };
       case "listen": return ex.mode === "type" ? { accept: [ex.tr].concat(ex.accept || []), reject: [], lang: "tr", mode: ex.diacritics || "lenient" } : null;
       case "cloze": {
         var b = ex.blanks[index || 0];
@@ -397,8 +449,8 @@
     }
     return null;
   }
-  function checkExercise(ex, answer, index) {
-    var s = answerSpec(ex, index);
+  function checkExercise(ex, answer, index, learner) {
+    var s = answerSpec(ex, index, learner);
     if (!s) throw new Error(ex.type + " exercises are not checked as text");
     return check(answer, s.accept, s.reject, s.lang, s.mode);
   }
@@ -411,7 +463,7 @@
     if (fetched[url]) return fetched[url];
     if (typeof fetch !== "function") return Promise.reject(new Error("fetch is not available"));
     var p = fetch(url, init).then(function (r) {
-      if (!r.ok) throw new Error("Could not load " + url + " (HTTP " + r.status + ")");
+      if (!r.ok) { var e = new Error("Could not load " + url + " (HTTP " + r.status + ")"); e.status = r.status; throw e; }
       return r.json();
     });
     fetched[url] = p;
@@ -434,10 +486,44 @@
     if (RE.dialogue.test(id)) return "dialogues/" + id + ".json";
     throw new Error("Unknown content id " + id);
   }
+  // The French edition reads the French tree (FR.md 5.3): its index.json lists what is in French, and an ID it doesn't
+  // list as ready is refused without a request (error.code "untranslated"): no English content on a French page. The TYS
+  // practice test, the timeline and the regions aren't listed: a 404 on the French file means the same.
+  function translated(ix, id) {
+    if (/^flashcards\//.test(id)) return ((ix.flashcards && ix.flashcards.files) || []).indexOf(id) >= 0;
+    if (RE.level.test(id)) return (ix.levels || []).some(function (lv) { return lv.id === id && !!lv.ready; });
+    if (RE.dialogue.test(id)) return (ix.dialogues || []).some(function (d) { return d.id === id; });
+    if (id === "timeline" || id === "regions" || RE.exam.test(id)) return true;
+    var u = flatten(ix).unit[id.slice(0, 6)];
+    if (!u || u.status !== "ready") return false;
+    return RE.lesson.test(id) ? !!flatten(ix).lesson[id] : true;
+  }
+  function untranslated(id) {
+    var e = new Error(t("core.untranslated"));
+    e.code = "untranslated"; e.id = id;
+    return e;
+  }
   var data = {
     index: function () { return fetchJson(C.DATA + "index.json", { cache: "no-cache" }); },
     url: function (id, version) { return C.DATA + dataPath(id) + (version ? "?v=" + encodeURIComponent(version) : ""); },
-    get: function (id) { return data.index().then(function (ix) { return fetchJson(data.url(id, ix.version)); }); },
+    get: function (id) {
+      return data.index().then(function (ix) {
+        if (FR && !translated(ix, id)) throw untranslated(id);
+        var p = fetchJson(data.url(id, ix.version));
+        return !FR ? p : p.catch(function (e) { throw e && e.status === 404 ? untranslated(id) : e; });
+      });
+    },
+    // Is this ID in the edition's language yet? (always, in English)
+    ready: function (ix, id) { return !FR || translated(ix, id); },
+    // Is this card ("fc-0042") in the edition's deck? In French, only the cards of the French files listed (5.3).
+    cardReady: function (ix, cardId) {
+      if (!FR) return true;
+      var rank = +String(cardId).slice(3);
+      return ((ix.flashcards && ix.flashcards.files) || []).some(function (f) {
+        var m = /fc-(\d{4})-(\d{4})\.json$/.exec(f);
+        return !!m && rank >= +m[1] && rank <= +m[2];
+      });
+    },
     // every flashcard, sorted by rank ([] while the deck has no files yet)
     deck: function () {
       return data.index().then(function (ix) {
@@ -557,14 +643,16 @@
       s: S.one(["learning", "review", "relearning", "suspended"]), due: S.int(0), ivl: S.num(0, 36500), ease: S.num(1.3, 10),
       step: S.int(0), reps: S.int(0), lapses: S.int(0), last: S.int(0), leech: S.opt(S.lit(true)),
       was: S.opt(S.one(["learning", "review", "relearning"]))
-    }), "a card key (fc-0042:tr-en)"),
+    }), "a card key (fc-0042:tr-en)"),   // the four directions (FR.md 8.2); online, the French ones go in cards_fr
     days: S.map(RE.day, S.obj({ "new": S.int(0), reviews: S.int(0), again: S.int(0),
                                 lapses: S.opt(S.int(0)), mature: S.opt(S.int(0)), matureLapses: S.opt(S.int(0)), xp: S.opt(S.int(0)) }), "a day")
   });
   SPEC.settings = S.obj({
     schema: S.lit(1), dailyGoal: S.one(C.GOALS), newPerDay: S.int(0, 100), reviewsPerDay: S.int(10, 9999),
-    directions: S.arr(S.one(C.DIRS), 1, 2), dayStartHour: S.int(0, 23), tts: S.bool, ttsRate: S.num(0.5, 1.2),
-    keyboardBar: S.bool, unlockAll: S.bool, onlyTaughtWords: S.bool
+    directions: S.arr(S.one(C.DIRS_EN), 1, 2), dayStartHour: S.int(0, 23), tts: S.bool, ttsRate: S.num(0.5, 1.2),
+    keyboardBar: S.bool, unlockAll: S.bool, onlyTaughtWords: S.bool,
+    // the French edition's pair (FR.md 8.2), absent until a French page changes it: ["tr-fr", "fr-tr"] then
+    directionsFr: S.opt(S.arr(S.one(C.DIRS_FR), 1, 2))
   });
   SPEC.progress = S.obj({ app: S.lit(C.APP), schema: S.lit(1), exported: T_ISO, course: SPEC.course, cards: SPEC.cards, settings: SPEC.settings });
 
@@ -637,10 +725,10 @@
   //            version whose format this one doesn't know (schema above 1);
   //   fixable  entries that don't match the format: an import or a sync skips them (repair) and keeps the rest.
   // Unknown fields are neither: they are kept, so files and online copies from newer versions still load.
-  var NEWER = "This progress was saved by a newer version of Daily Turkish. Update the app (or use the website) and try again.";
+  var NEWER = t("core.newerFile");
   function progressCheck(obj) {
-    if (!isObj(obj)) return { fatal: ["This isn't a progress file."], fixable: [] };
-    if (obj.app === "daily-turkmen") return { fatal: ["This is a Daily Turkmen progress file. Import it in the Turkmen course; the Turkish course only takes Daily Turkish files."], fixable: [] };
+    if (!isObj(obj)) return { fatal: [t("core.notProgress")], fixable: [] };
+    if (obj.app === "daily-turkmen") return { fatal: [t("core.turkmenFile")], fixable: [] };
     var parts = ["course", "cards", "settings"], fatal = [];
     var newer = [obj.schema].concat(parts.map(function (n) { return isObj(obj[n]) ? obj[n].schema : null; }))
       .some(function (n) { return typeof n === "number" && n > 1; });
@@ -869,47 +957,49 @@
     var repeats = lessonIds.filter(function (id) { return course.lessons[id].runs > 1; }).length;
     var list = [
       // lessons and units
-      ["first-lesson", "İlk adım", "First step", "Finish your first lesson", lessonIds.length, 1, "1", "a1"],
-      ["lessons-10", "On ders", "Ten lessons", "Finish 10 lessons", lessonIds.length, 10, "10", "a1"],
-      ["lessons-50", "Elli ders", "Fifty lessons", "Finish 50 lessons", lessonIds.length, 50, "50", "a1"],
-      ["perfect", "Kusursuz", "Flawless", "Finish a lesson without a mistake", perfect, 1, "✓", "gold"],
-      ["perfect-10", "Mükemmeliyetçi", "Perfectionist", "Finish 10 lessons without a mistake", perfect, 10, "✓✓", "gold"],
-      ["repeat-5", "Tekrar", "Once more", "Redo 5 lessons to sharpen them", repeats, 5, "↻", "a2"],
-      ["first-unit", "İlk ünite", "First unit", "Finish every lesson of a unit and lay your first tile", unitsDone, 1, "◆", "a2"],
-      ["units-5", "Beş çini", "Five tiles", "Finish 5 units", unitsDone, 5, "5◆", "a2"],
-      ["golden-tile", "Altın çini", "Golden tile", "Pass a unit review to glaze a tile gold", count("reviewed"), 1, "★", "gold"],
-      ["golden-5", "Altın duvar", "Golden wall", "Glaze 5 tiles gold", count("reviewed"), 5, "5★", "gold"],
-      ["mistakes-10", "Telafi", "Making amends", "Clear 10 mistakes in practice", cleared, 10, "✗→✓", "b1"],
+      ["first-lesson", "İlk adım", lessonIds.length, 1, "1", "a1"],
+      ["lessons-10", "On ders", lessonIds.length, 10, "10", "a1"],
+      ["lessons-50", "Elli ders", lessonIds.length, 50, "50", "a1"],
+      ["perfect", "Kusursuz", perfect, 1, "✓", "gold"],
+      ["perfect-10", "Mükemmeliyetçi", perfect, 10, "✓✓", "gold"],
+      ["repeat-5", "Tekrar", repeats, 5, "↻", "a2"],
+      ["first-unit", "İlk ünite", unitsDone, 1, "◆", "a2"],
+      ["units-5", "Beş çini", unitsDone, 5, "5◆", "a2"],
+      ["golden-tile", "Altın çini", count("reviewed"), 1, "★", "gold"],
+      ["golden-5", "Altın duvar", count("reviewed"), 5, "5★", "gold"],
+      ["mistakes-10", "Telafi", cleared, 10, "✗→✓", "b1"],
       // levels
-      ["a1", "A1 tamam", "A1 complete", "Finish all " + a1[1] + " units of A1", a1[0], a1[1], "A1", "a1"],
-      ["a2", "A2 tamam", "A2 complete", "Finish all " + a2[1] + " units of A2", a2[0], a2[1], "A2", "a2"],
-      ["b1", "B1 tamam", "B1 complete", "Finish all " + b1[1] + " units of B1", b1[0], b1[1], "B1", "b1"],
+      ["a1", "A1 tamam", a1[0], a1[1], "A1", "a1"],
+      ["a2", "A2 tamam", a2[0], a2[1], "A2", "a2"],
+      ["b1", "B1 tamam", b1[0], b1[1], "B1", "b1"],
       // regularity
-      ["streak-3", "Çırak", "Apprentice", "Keep a 3-day streak", best, 3, "3", "b2"],
-      ["streak-7", "Kalfa", "Journeyman", "Keep a 7-day streak", best, 7, "7", "b2"],
-      ["streak-30", "Usta", "Master", "Keep a 30-day streak", best, 30, "30", "b2"],
-      ["streak-100", "Üstat", "Grand master", "Keep a 100-day streak", best, 100, "100", "b2"],
-      ["goal-7", "Hedef", "On target", "Meet your daily goal on 7 days", goalDays, 7, "◎", "b1"],
-      ["goal-30", "Azim", "Determination", "Meet your daily goal on 30 days", goalDays, 30, "◎◎", "b1"],
-      ["days-50", "Sadık", "Faithful", "Study on 50 different days", Object.keys(active).length, 50, "50d", "b1"],
-      ["big-day", "Çalışkan", "Hard worker", "Earn 100 XP in a single day", bigDay, 100, "⚡", "b2"],
+      ["streak-3", "Çırak", best, 3, "3", "b2"],
+      ["streak-7", "Kalfa", best, 7, "7", "b2"],
+      ["streak-30", "Usta", best, 30, "30", "b2"],
+      ["streak-100", "Üstat", best, 100, "100", "b2"],
+      ["goal-7", "Hedef", goalDays, 7, "◎", "b1"],
+      ["goal-30", "Azim", goalDays, 30, "◎◎", "b1"],
+      ["days-50", "Sadık", Object.keys(active).length, 50, "50d", "b1"],
+      ["big-day", "Çalışkan", bigDay, 100, "⚡", "b2"],
       // words
-      ["words-100", "Yüz kelime", "A hundred words", "Learn 100 words in the flashcards", nWords, 100, "100", "c1"],
-      ["words-500", "Beş yüz kelime", "Five hundred words", "Learn 500 words in the flashcards", nWords, 500, "500", "c1"],
-      ["words-1000", "Bin kelime", "The whole deck", "Learn all 1,000 words in the flashcards", nWords, 1000, "1000", "c1"],
-      ["known-100", "Sağlam hafıza", "Solid memory", "Know 100 words well (reviewed at 3+ week intervals)", nKnown, 100, "∞", "c1"],
-      ["known-500", "Fil hafızası", "Elephant memory", "Know 500 words well (reviewed at 3+ week intervals)", nKnown, 500, "∞∞", "c1"],   // unlocks Şahmeran (CHARS-1)
-      ["cards-100", "Maraton", "Marathon", "Study 100 flashcards in a single day", cardDay, 100, "🂠", "c1"],
+      ["words-100", "Yüz kelime", nWords, 100, "100", "c1"],
+      ["words-500", "Beş yüz kelime", nWords, 500, "500", "c1"],
+      ["words-1000", "Bin kelime", nWords, 1000, "1000", "c1"],
+      ["known-100", "Sağlam hafıza", nKnown, 100, "∞", "c1"],
+      ["known-500", "Fil hafızası", nKnown, 500, "∞∞", "c1"],   // unlocks Şahmeran (CHARS-1)
+      ["cards-100", "Maraton", cardDay, 100, "🂠", "c1"],
       // reading
-      ["guides-12", "Kitap kurdu", "Bookworm", "Read 12 grammar guides", count("guide"), 12, "§", "a2"],
-      ["culture-12", "Gezgin", "Traveller", "Read 12 culture interludes", count("culture"), 12, "✦", "b1"],
+      ["guides-12", "Kitap kurdu", count("guide"), 12, "§", "a2"],
+      ["culture-12", "Gezgin", count("culture"), 12, "✦", "b1"],
       // XP
-      ["xp-1000", "Bin XP", "A thousand XP", "Earn 1,000 XP", course.xp.total, 1000, "1K", "c2"],
-      ["xp-5000", "Beş bin XP", "Five thousand XP", "Earn 5,000 XP", course.xp.total, 5000, "5K", "c2"],
-      ["xp-10000", "On bin XP", "Ten thousand XP", "Earn 10,000 XP", course.xp.total, 10000, "10K", "c2"]
+      ["xp-1000", "Bin XP", course.xp.total, 1000, "1K", "c2"],
+      ["xp-5000", "Beş bin XP", course.xp.total, 5000, "5K", "c2"],
+      ["xp-10000", "On bin XP", course.xp.total, 10000, "10K", "c2"]
     ];
+    // Each: [id, Turkish name, have, need, glyph, hue]; the name and text in the learner's language are ach.<id>.name and
+    // .text (FR.md 9.4; "en" keeps its name, it is the learner's language).
     return list.map(function (a) {
-      return { id: a[0], tr: a[1], en: a[2], text: a[3], have: Math.min(a[4], a[5]), need: a[5], done: a[4] >= a[5], glyph: a[6], hue: a[7] };
+      return { id: a[0], tr: a[1], en: t("ach." + a[0] + ".name"), text: t("ach." + a[0] + ".text", { n: a[3] }), have: Math.min(a[2], a[3]), need: a[3], done: a[2] >= a[3], glyph: a[4], hue: a[5] };
     });
   }
 
@@ -962,7 +1052,7 @@
     store.update = function (name, fn, now) { var v = get(name); var r = fn(v); put(name, v, ms(now)); return r; };
     store.setSettings = function (patch) {
       var merged = clone(get("settings"));
-      Object.keys(patch || {}).forEach(function (k) { if (has(C.SETTINGS, k) && k !== "schema") merged[k] = patch[k]; });
+      Object.keys(patch || {}).forEach(function (k) { if ((has(C.SETTINGS, k) || k === "directionsFr") && k !== "schema") merged[k] = patch[k]; });
       var fixed = repair(SPEC.settings, merged, get("settings"));
       put("settings", fixed);
       return fixed;
@@ -1124,16 +1214,17 @@
     });
   }
   function formatInterval(p) {
+    var f = function (key, x) { return t("core.ivl." + key, { n: x, num: num(x) }); };   // 1.5 h in English, 1,5 h in French
     if (p.ms != null) {
       var m = p.ms / 60000;
-      if (m < 60) return (Math.round(m * 10) / 10) + " min";
+      if (m < 60) return f("min", Math.round(m * 10) / 10);
       var h = m / 60;
-      return h < 24 ? (Math.round(h * 10) / 10) + " h" : Math.round(h / 24) + " d";
+      return h < 24 ? f("h", Math.round(h * 10) / 10) : f("d", Math.round(h / 24));
     }
     var d = p.days;
-    if (d < 30) return d + (d === 1 ? " day" : " days");
-    if (d < 365) return (Math.round(d / 30 * 10) / 10) + " mo";
-    return (Math.round(d / 365 * 10) / 10) + " yr";
+    if (d < 30) return f("days", d);
+    if (d < 365) return f("mo", Math.round(d / 30 * 10) / 10);
+    return f("yr", Math.round(d / 365 * 10) / 10);
   }
   function isDue(state, now, settings) {
     if (!state || state.s === "suspended") return false;
@@ -1141,7 +1232,9 @@
     if (state.s === "review") return dayOf(state.due, hourOf(settings)) <= dayOf(now, hourOf(settings));
     return state.due <= now;
   }
-  function siblingKey(key) { return key.slice(0, 7) + ":" + (key.slice(8) === "tr-en" ? "en-tr" : "tr-en"); }
+  // The other direction of the same pair (tr-en ↔ en-tr, tr-fr ↔ fr-tr): a card answered in one buries its sibling (6.6).
+  var SIBLING = { "tr-en": "en-tr", "en-tr": "tr-en", "tr-fr": "fr-tr", "fr-tr": "tr-fr" };
+  function siblingKey(key) { return key.slice(0, 7) + ":" + (SIBLING[key.slice(8)] || "tr-en"); }
 
   // Suspending (deck browser): the card leaves every session but keeps its schedule; `was` remembers the state
   // to go back to. A card never studied is stored as suspended with reps 0 and no `was`, and unsuspend() → null
@@ -1164,7 +1257,11 @@
   }
 
   // Statistics for the flashcards page. o: { deck, cards: CardsProgress, settings }; only the directions turned on count.
-  function dirsOf(settings) { return C.DIRS.filter(function (d) { return ((settings && settings.directions) || C.DIRS).indexOf(d) >= 0; }); }
+  // The directions of this edition that are on (FR.md 8.2): settings.directions holds the English pair, directionsFr the
+  // French one (absent: both).
+  function dirsOf(settings) { return C.DIRS.filter(function (d) { return ((settings && (FR ? settings.directionsFr : settings.directions)) || C.DIRS).indexOf(d) >= 0; }); }
+  // The settings field of this edition's pair, for the pages that change it.
+  var DIRS_KEY = FR ? "directionsFr" : "directions";
   // How many cards are new (never studied), learning, relearning, young, mature or suspended; leeches counted apart.
   function cardCounts(o) {
     var c = { "new": 0, learning: 0, relearning: 0, young: 0, mature: 0, suspended: 0, leech: 0, total: 0 };
@@ -1223,7 +1320,7 @@
     now = ms(now);
     var st = o.settings, hour = hourOf(st), today = dayOf(now, hour);
     var prog = o.cards, cards = prog.cards, rec = prog.days[today] || { "new": 0, reviews: 0, again: 0 };
-    var dirs = C.DIRS.filter(function (d) { return st.directions.indexOf(d) >= 0; });
+    var dirs = dirsOf(st);
     var both = dirs.length === 2, words = {};
     var learnNow = [], learnToday = [], due = [], news = [];
     var buried = function (key) { var b = cards[siblingKey(key)]; return !!(b && b.last && dayOf(b.last, hour) === today); };
@@ -1252,7 +1349,7 @@
       for (var j = 0; j < dirs.length && news.length < newLeft; j++) {
         var key = card.id + ":" + dirs[j];
         if (cards[key] || words[card.id] || buried(key)) continue;
-        if (dirs[j] === "en-tr" && both) { var tr = cards[card.id + ":tr-en"]; if (!tr || !(tr.ivl > 0)) continue; }   // after tr-en graduates
+        if (dirs[j] === C.DIRS[1] && both) { var tr = cards[card.id + ":" + C.DIRS[0]]; if (!tr || !(tr.ivl > 0)) continue; }   // after tr-en (tr-fr) graduates
         if (st.onlyTaughtWords && !taught(card.unit)) continue;
         words[card.id] = true; news.push(key);
       }
@@ -1364,7 +1461,7 @@
   // ───────────────────────────── 10. text-to-speech and typed input (PROJECT.md 6.5) ─────────────────────────────
   var tts = {
     voice: undefined,        // undefined: not looked for yet; null: no Turkish voice on this device
-    HELP: "No Turkish voice was found on this device, so listening exercises are skipped. To add one, install Turkish in your system's text-to-speech settings (on iPhone and iPad: Settings › Accessibility › Spoken Content › Voices; on a Mac: System Settings › Accessibility › Spoken Content › System voice › Manage Voices), then reload the page.",
+    HELP: t("core.tts.help"),
     supported: function () { return !!(root && root.speechSynthesis && root.SpeechSynthesisUtterance); },
     // Turkish voices, best first. Many devices list a basic voice before a far better one (on Apple devices the
     // compact Yelda comes before Yelda (Enhanced) or (Premium)), so the first one found is not taken blindly.
@@ -1395,7 +1492,7 @@
     },
     // A basic voice on an Apple device, where a better Turkish one can be downloaded for free.
     basic: function (v) { var id = (v && v.voiceURI || "").toLowerCase(); return /^com\.apple\./.test(id) && !/premium|enhanced/.test(id); },
-    UPGRADE: "For a more natural voice, download Yelda (Enhanced) or (Premium): on iPhone and iPad, Settings › Accessibility › Spoken Content › Voices › Turkish; on a Mac, System Settings › Accessibility › Spoken Content › System voice › Manage Voices. Then reload the page.",
+    UPGRADE: t("core.tts.upgrade"),
     // Resolves with the Turkish voice, or null. Voices load asynchronously in most browsers.
     ready: function () {
       if (tts._ready) return tts._ready;
@@ -1440,7 +1537,7 @@
       var b = root.document.createElement("button");
       b.type = "button";
       b.className = opts.className || ("trk-say" + (opts.slow ? " trk-say-slow" : ""));
-      b.setAttribute("aria-label", opts.label || (opts.slow ? "Listen slowly" : "Listen"));
+      b.setAttribute("aria-label", opts.label || t(opts.slow ? "core.listenSlow" : "core.listen"));
       b.innerHTML = opts.slow
         ? '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 8v4h3l4 3V5L6 8H3z" fill="currentColor"/><path d="M13 8.5c.6.6.6 2.4 0 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
         : '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 8v4h3l4 3V5L6 8H3z" fill="currentColor"/><path d="M13 7.5c1.2 1.2 1.2 3.8 0 5M15.5 5.5c2.3 2.3 2.3 6.7 0 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
@@ -1483,12 +1580,23 @@
   // In the app (APP-8): WebKit on iOS offers web content the system's built-in voices only, so a voice downloaded in
   // Settings (Yelda Enhanced or Premium) never reaches the app's web view. No download advice there, and no "reload the page".
   if (APP) {
-    tts.HELP = "No Turkish voice is available to the app on this iPhone, so listening exercises are skipped and words aren't read aloud. Everything else works as usual.";
+    tts.HELP = t("core.tts.helpApp");
     tts.basic = function () { return false; };
   }
 
+  // The language switch and the French-browser notice (FR.md 3.3), which scripts/turkish/pages.mjs writes into the pages
+  // (data-trk-ed): the shared helper (course-i18n.js) makes the switch open the same page, query and hash in the other
+  // edition, and store the choice in localStorage trk:v1:edition first ("en" or "fr", outside the progress and its
+  // export), so the English hub's redirect, which reads it, never bounces; the notice shows on an English page to a
+  // browser whose first language is French, until it is closed (trk:v1:edition-note) or a choice is stored.
+  CI.installEditionLinks({ attr: "data-trk-ed", key: "trk:v1:edition", note: "trk:v1:edition-note", fr: FR });
+
   var TRK = {
     C: C, RE: RE, app: APP,
+    // the edition and its strings (FR.md 4.3, 4.4)
+    EDITION: EDITION, t: t, num: num, date: date, time: time,
+    // the exercise ID sent to item_stats (5.4): a translation into French is another task than one into English
+    statId: function (id) { return FR ? id + "-fr" : id; },
     // helpers
     esc: esc, iso: iso, dayOf: dayOf, today: function (settings, now) { return dayOf(now, hourOf(settings)); },
     dayStart: dayStart, addDays: addDays, daysBetween: daysBetween, trLower: trLower, trUpper: trUpper, fold: fold,
@@ -1496,6 +1604,7 @@
     rich: rich, trRich: trRich, seg: seg, plain: plain, href: href, guideHref: guideHref, guidePath: guidePath,
     // 6.4 checker
     expand: expand, norm: norm, check: check, answerSpec: answerSpec, checkExercise: checkExercise, distance: distance,
+    fr: { accents: FRC.accents, noNe: FRC.noNe, parse: FRC.parse, same: FRC.same },   // the French folds (FR.md 7.2)
     // data
     data: data,
     // 6.1 path
@@ -1510,7 +1619,8 @@
     createStore: createStore,
     // 6.6 scheduler
     srs: { answer: answer, preview: preview, format: formatInterval, isDue: isDue, queue: queue, session: session, sibling: siblingKey, GRADES: GRADES,
-           suspend: suspend, unsuspend: unsuspend, cardCounts: cardCounts, forecast: forecast, retention: retention },
+           suspend: suspend, unsuspend: unsuspend, cardCounts: cardCounts, forecast: forecast, retention: retention,
+           directions: dirsOf, dirsKey: DIRS_KEY },
     // 6.5
     tts: tts, prepInput: prepInput, insertText: insertText,
     track: track

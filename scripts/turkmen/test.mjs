@@ -27,6 +27,7 @@ import { spawnSync } from "child_process";
 import { createRequire } from "module";
 import { fileURLToPath } from "url";
 import * as PAGES_MJS from "./pages.mjs";
+import * as FRC_CASES from "../courses/fr-cases.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const DATA = path.join(ROOT, "assets/data/turkmen");
@@ -68,6 +69,14 @@ const FIX = (() => {
   return ix;
 })();
 
+// turkmen.js in a sandbox, as a page loads it: the shared helper first (course-i18n.js, window.CourseI18n), then the
+// course script; box.module.exports is then TKM.
+function runTKM(box) {
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "assets/js/course-i18n.js"), "utf8"), box);
+  box.CourseI18n = box.module.exports;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "assets/js/turkmen.js"), "utf8"), box);
+}
+
 // The validator's own normalization, taken from its source so the two can't drift apart silently.
 function validatorText() {
   const src = fs.readFileSync(path.join(ROOT, "scripts/turkmen/validate.mjs"), "utf8");
@@ -77,7 +86,8 @@ function validatorText() {
     pick(/^function expand\(entry\) \{[\s\S]*?^\/\/ \(end of the normalization/m).replace(/\/\/ \(end of the normalization$/, ""),
     "({ fold, expand, norm, joinParticle, frSame, frAccents, frNoNe })",
   ].join("\n");
-  return vm.runInNewContext(code, {});
+  // its French part is the shared checker (course-i18n.js), which the validator loads with createRequire
+  return vm.runInNewContext(code, { CI: require(path.join(ROOT, "assets/js/course-i18n.js")) });
 }
 
 // every typed-answer spec in the content: [where, exercise, index, spec]
@@ -398,7 +408,7 @@ test("guideHref: guide.html?id= unless the page asks for the static guides", () 
 });
 test("TKM_BASE: a page one folder down (the mirror's guides/<id>.html) links up to the course", () => {
   const box = { module: { exports: {} }, TKM_BASE: "../", TKM_STATIC_GUIDES: true };
-  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "assets/js/turkmen.js"), "utf8"), box);
+  runTKM(box);
   const T = box.module.exports;
   assert.equal(T.C.PAGES.hub, "../index.html");
   assert.equal(T.guideHref("a1-u02-grammar", "gp-plural"), "../guides/a1-u02-grammar.html#gp-plural");
@@ -1174,7 +1184,7 @@ function frenchTKM(extra = {}) {
   const strings = { ...EN_STRINGS };
   for (const [k, v] of Object.entries(FR_STRINGS)) if (!k.startsWith("_")) strings[k] = v;
   const box = { module: { exports: {} }, document: { documentElement: { getAttribute: k => (k === "lang" ? "fr" : null) } }, TKM_STRINGS: strings, ...extra };
-  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "assets/js/turkmen.js"), "utf8"), box);
+  runTKM(box);
   return box.module.exports;
 }
 const FRT = frenchTKM();
@@ -1183,57 +1193,19 @@ const eqJ = (a, b, m) => assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.pa
 const FR_LESSONS = listJson("fr/lessons");
 const frCheck = (answer, accept, reject = []) => TKM.check(answer, accept, reject, "fr");
 
+// the shared cases (scripts/courses/fr-cases.mjs, turkish/FR.md 4.5), and the names with Turkmen letters
 test("French checker: the cases of TM-FR.md 7.2", () => {
-  const cases = [
-    ["Tu es étudiant?", "Tu es étudiant ?", "correct"], ["Tu es étudiant ?", "Tu es étudiant ?", "correct"],
-    ["L'école", "L’école", "correct"], ["j ai", "j’ai", "correct"], ["jai", "j’ai", "wrong"],
-    ["coeur", "cœur", "correct"], ["aout", "août", "correct"], ["Ayna", "Aýna", "correct"],
-    ["Je suis étudiant", "Je suis un étudiant", "correct"], ["Le livre est sur table", "Le livre est sur la table", "correct"],
-    ["Je vais à marché", "Je vais au marché", "correct"],
-    ["J’achète un pain", "J’achète le pain", "wrong"], ["Je vois", "Je le vois", "wrong"],
-    ["Es-tu étudiante ?", "Tu es étudiante ?", "correct"], ["Est-ce que tu es étudiante", "Tu es étudiante ?", "correct"],
-    ["ecole", "école", "almost", "accents"], ["Ayna est a Achgabat", "Aýna est à Achgabat", "almost", "accents"],
-    ["je sais pas", "je ne sais pas", "almost", "negation"], ["Merdan est fatiqué", "Merdan est fatigué", "almost", "typo"],
-  ];
-  for (const [typed, acc, verdict, note] of cases) {
-    const r = frCheck(typed, [acc]);
-    assert.equal(r.verdict, verdict, `“${typed}” for “${acc}”`);
-    if (note) assert.equal(r.note, note, `“${typed}” for “${acc}”: note`);
-  }
+  FRC_CASES.checkCases(assert, frCheck, FRC_CASES.CHECKER);
+  FRC_CASES.checkCases(assert, frCheck, [["Ayna", "Aýna", "correct"], ["Ayna est a Achgabat", "Aýna est à Achgabat", "almost", "accents"]]);
 });
 test("French checker: articles count as one (le, la, l’; un, une), pronouns aren't articles, and diacritics don't touch French", () => {
-  assert.equal(frCheck("Je vois la livre", ["Je vois le livre"]).verdict, "correct", "le and la are one article");
-  assert.equal(frCheck("Elle a une chat", ["Elle a un chat"]).verdict, "correct", "un and une are one article");
-  assert.equal(frCheck("J’achète du pain", ["J’achète le pain"]).verdict, "wrong", "du for le is another article");
-  assert.equal(frCheck("Je ne vois pas", ["Je ne la vois pas"]).verdict, "wrong", "la after ne is a pronoun");
-  assert.equal(frCheck("Prends", ["Prends-le"]).verdict, "wrong", "le as the last word is a pronoun");
-  assert.equal(frCheck("Il donne le livre à la fille", ["Il donne livre à fille"]).verdict, "correct", "articles added");
-  assert.equal(frCheck("Je bois bière", ["Je bois de la bière"]).verdict, "correct", "de la is one article (partitive)");
-  assert.equal(frCheck("Je bois du lait", ["Je bois lait"]).verdict, "correct", "du added");
-  assert.equal(TKM.check("ecole", ["école"], [], "fr", "strict").verdict, "almost", "French accents are almost in every mode");
-  assert.equal(frCheck("Vingt et un", ["vingt-et-un"]).verdict, "correct", "hyphens are spaces");
-  assert.equal(frCheck("Allez-vous bien ?", ["Vous allez bien ?"]).verdict, "correct", "inversion");
-  assert.equal(frCheck("A-t-il un livre", ["Il a un livre."]).verdict, "correct", "inversion with -t-");
-  assert.equal(frCheck("S'il vient", ["Si il vient"]).verdict, "correct", "s'il is si il");
-  assert.equal(frCheck("l école", ["L’école"]).verdict, "correct", "elision typed with a space");
+  FRC_CASES.articleCases(assert, (a, acc, rej, mode) => TKM.check(a, acc, rej, "fr", mode));
 });
 test("French checker: a rejected answer is wrong with its feedback, also without its accents or its ne (steps 3 and 6)", () => {
-  const rej = [{ answer: "Je suis étudiante.", why: "Ici, *ol* : il ou elle." }, { answer: "Il ne mange pas.", why: "Le présent, pas la négation." }];
-  eqJ([frCheck("je suis étudiante", ["Il est étudiant."], rej).verdict, frCheck("je suis étudiante", ["Il est étudiant."], rej).why], ["wrong", rej[0].why]);
-  assert.equal(frCheck("je suis etudiante", ["Il est étudiant."], rej).why, rej[0].why, "without its accents");
-  assert.equal(frCheck("il mange pas", ["Il mange."], rej).why, rej[1].why, "without its ne");
-  assert.equal(frCheck("Il bot", ["Il boit."], rej).verdict, "wrong", "a typo in a word under five letters");
-  assert.equal(frCheck("Il mang", ["Il mange."], rej).note, "typo", "a typo in a word of five");
+  FRC_CASES.rejectCases(assert, frCheck);
 });
 test("French checker: est-ce que after a question word, spoken t’es and t’as, a reject for a pronoun the article rule would drop (FR-QA-1)", () => {
-  const cases = [
-    ["Où est-ce que tu es ?", "Où es-tu ?", "correct"], ["D’où est-ce que vous venez ?", "D’où venez-vous ?", "correct"],
-    ["Quel temps est-ce qu’il fait ?", "Quel temps fait-il ?", "correct"], ["Qu’est-ce que tu manges ?", "Que manges-tu ?", "correct"],
-    ["Chez qui est-ce qu’on va ?", "Chez qui on va ?", "correct"], ["Pourquoi est ce que tu pleures", "Pourquoi pleures-tu ?", "correct"],
-    ["T’es où ?", "Tu es où ?", "correct"], ["t as un stylo", "Tu as un stylo ?", "correct"],
-    ["Qu’est-ce que tu bois ?", "Qu’est-ce que vous buvez ?", "wrong"], ["Je t’aime", "Je t’aime.", "correct"],
-  ];
-  for (const [typed, acc, verdict] of cases) assert.equal(frCheck(typed, [acc]).verdict, verdict, `“${typed}” for “${acc}”`);
+  FRC_CASES.checkCases(assert, frCheck, FRC_CASES.QUESTIONS);
   assert.equal(TKM.norm("Il m’a dit que c’est ce qu’il veut.", "fr"), "il me a dit que ce est ce que il veut", "c’est ce que is not a question");
   assert.equal(TKM.norm("Qu’est-ce qui s’est passé ?", "fr"), TKM.norm("Qu’est-ce qui s’est passé ?", "fr"), "est-ce qui stays");
   const rej = [{ answer: "Aýna invite.", why: "Il manque les." }];
@@ -1243,22 +1215,7 @@ test("French checker: est-ce que after a question word, spoken t’es and t’as
   eqJ(TKM.expand("Did you (really) go?").list, ["Did you go?", "Did you really go?"]);
 });
 test("French checker: a tense change is not a typo; tu t’étais is reflexive, not spoken (FR-QA-2)", () => {
-  const cases = [
-    ["Nous devons nous excuser.", "Nous devions nous excuser.", "wrong"], ["S’il ne pleut pas, nous irions au parc.", "S’il ne pleut pas, nous irons au parc.", "wrong"],
-    ["Si seulement j’avais de l’argent, je voyageais.", "Si seulement j’avais de l’argent, je voyagerais.", "wrong"],
-    ["Quand j’étais petit, je mangerais des bonbons.", "Quand j’étais petit, je mangeais des bonbons.", "wrong"],
-    ["Vous deviez partir.", "Vous devez partir.", "wrong"],
-    ["Si j’étais toi, je n’irai pas.", "Si j’étais toi, je n’irais pas.", "almost", "typo"],
-    ["Il mangait du pain.", "Il mangeait du pain.", "almost", "typo"],
-    ["J’ai appris que tu t’etais marie !", "J’ai appris que tu t’étais marié !", "almost", "accents"],
-    ["Tu t’étais trompé.", "Tu t’étais trompé.", "correct"], ["T’etais où ?", "Tu étais où ?", "almost", "accents"],
-    ["Tu t’es marié ?", "Tu t’es marié ?", "correct"], ["T’es où ?", "Tu es où ?", "correct"],
-  ];
-  for (const [typed, acc, verdict, note] of cases) {
-    const r = frCheck(typed, [acc]);
-    assert.equal(r.verdict, verdict, `“${typed}” for “${acc}”`);
-    if (note) assert.equal(r.note, note, `“${typed}” for “${acc}”: note`);
-  }
+  FRC_CASES.checkCases(assert, frCheck, FRC_CASES.TENSES);
   assert.equal(TKM.norm("tu t’étais marié", "fr"), "tu te étais marié", "the te of a reflexive stays");
 });
 test("answerSpec: the learner's language is the edition's (en, or fr on a French page), Turkmen answers are Turkmen", () => {
@@ -1467,7 +1424,7 @@ test("FR-PUBLISH: turkmen/fr/privacy.html is the privacy policy in French, with 
     assert.equal(attrOf(fr, new RegExp(`<link rel="alternate" hreflang="${l}" href="([^"]*)"`)), "https://dailyturkmen.app/" + h, `hreflang ${l}`);
   assert.equal((fr.match(/<h2>/g) || []).length, (en.match(/<h2>/g) || []).length, "the same sections");
   assert.equal((fr.match(/<li>/g) || []).length, (en.match(/<li>/g) || []).length, "the same points");
-  assert.equal(attrOf(fr, /<p class="date">([^<]*)</), "Mise à jour le " + attrOf(en, /<p class="date">Last updated ([^<]*)</).replace(" November ", " novembre "), "the same date as the English policy");
+  assert.equal(attrOf(fr, /<p class="date">([^<]*)</), "Mise à jour le " + attrOf(en, /<p class="date">Last updated ([^<]*)</).replace(/ (\w+) /, (_, m) => " " + ({ January: "janvier", February: "février", March: "mars", April: "avril", May: "mai", June: "juin", July: "juillet", August: "août", September: "septembre", October: "octobre", November: "novembre", December: "décembre" }[m] || m) + " "), "the same date as the English policy");
   for (const h of [...en.matchAll(/href="(https?:[^"]*|mailto:[^"]*)"/g)].map(m => m[1].replace(/\?hl=fr$/, "")).filter(h => !/dailyturkmen\.app|gregoiremaillard\.com\/turkmen/.test(h)))
     assert.ok(fr.includes(`href="${h}`), `the French policy links ${h} too`);
   assert.ok(!/<style>[\s\S]*<\/style>/.test(en) || fr.includes(en.match(/<style>[\s\S]*?<\/style>/)[0].slice(0, 200)), "the English policy's styles");
@@ -1489,7 +1446,7 @@ test("the language switch: it opens the same page, query and hash in the other e
     addEventListener: (t, f) => { (listeners[t] = listeners[t] || []).push(f); }, navigator: { languages: ["fr-FR"] } };
   const box = { module: { exports: {} }, document: doc, TKM_STRINGS: {}, ...win };
   box.window = box;
-  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "assets/js/turkmen.js"), "utf8"), box);
+  runTKM(box);
   assert.equal(link.attrs.href, "../lesson.html?id=a1-u02-l03#x", "the href carries the query and hash at once");
   box.location.hash = "#y"; listeners.hashchange.forEach(f => f());
   assert.equal(link.attrs.href, "../lesson.html?id=a1-u02-l03#y", "and follows the hash");

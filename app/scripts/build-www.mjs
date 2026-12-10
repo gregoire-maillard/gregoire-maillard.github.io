@@ -18,6 +18,9 @@
 //     through in-app purchase (APP-4);
 //   - leaves out the invitations to get the app (GETAPP-1): the script assets/js/turkish-getapp.js (not in FILES)
 //     and the About section's slot for it;
+//   - leaves out the French edition until FR-APP (turkish/FR.md 13): the French tree assets/data/turkish/fr/ and the
+//     interface strings assets/data/turkish/i18n/ (the pages carry theirs inline), and every line of the website's
+//     language switch (marked data-trk-ed by scripts/turkish/pages.mjs); the build fails if a link to /fr/ is left;
 //   - leaves out of the course, or rewords, what would keep the App Store age rating above 4+: alcohol, tobacco,
 //     drugs, swearing, weapons and violence, and the darker passages of the history interludes. The rules, each
 //     with the exact text it expects, are in content-4plus.mjs; content-filter.mjs applies them, recounts
@@ -36,7 +39,7 @@ const OUT = join(APP, "www");
 
 const FILES = [
   "turkish.html", "turkishcards.html", "turkishguide.html", "turkishlesson.html", "turkishprivacy.html",
-  "assets/js/turkish.js", "assets/js/turkish-account.js", "assets/js/turkish-cast.js",
+  "assets/js/course-i18n.js", "assets/js/turkish.js", "assets/js/turkish-account.js", "assets/js/turkish-cast.js",
   "assets/data/turkish", "assets/fonts",
   "assets/img/favicon.png", "assets/img/ataturk.png", "assets/img/ataturk.webp",
   "assets/img/daily-turkish-favicon.svg", "assets/img/daily-turkish-favicon.png",
@@ -59,11 +62,15 @@ const APP_LIBS = [["assets/js/app/supabase.js", "vendor/supabase-2.117.3.umd.js"
 // App-only stylesheet, linked from every page's <head>: [file in www, source]
 const APP_CSS = ["assets/css/app/turkish-app.css", "src/turkish-app.css"];
 
+// Left out of assets/data/turkish (turkish/FR.md 13.2): the French tree, not filtered for 4+ yet and English-only in the
+// app until FR-APP, and the interface strings, which the pages already carry inline.
+const SKIP = new Set(["assets/data/turkish/fr", "assets/data/turkish/i18n"].map((p) => join(SITE, p)));
+
 // A plain recursive copy (fs.cpSync's native directory copy fails on some mounted folders).
 function cp(from, to) {
   if (statSync(from).isDirectory()) {
     mkdirSync(to, { recursive: true });
-    for (const name of readdirSync(from)) if (name !== ".DS_Store") cp(join(from, name), join(to, name));
+    for (const name of readdirSync(from)) if (name !== ".DS_Store" && !SKIP.has(join(from, name))) cp(join(from, name), join(to, name));
   } else {
     mkdirSync(dirname(to), { recursive: true });
     copyFileSync(from, to);
@@ -100,6 +107,9 @@ const COFFEE_ABOUT = /<h2>Support Daily Turkish<\/h2>[\s\S]*?buymeacoffee[\s\S]*
 const GETAPP = /\s*<script defer src="\/assets\/js\/turkish-getapp\.js"><\/script>/;
 const SISTER = /\s*<a class="at-tab at-set at-sis" href="https:\/\/dailyturkmen\.app\/"[^>]*>[\s\S]*?<\/a>/;   // the header's link to Daily Turkmen (website only)
 const GETAPP_ABOUT = /\s*<div id="getapp-about"><\/div>(?:<!--[\s\S]*?-->)?/;
+// The French edition's lines on the English pages (the switch, hreflang, the French-browser notice, the hub's redirect):
+// scripts/turkish/pages.mjs writes each on a line of its own, marked data-trk-ed (FR.md 4.1, 13.2). The app is English.
+const EDITION = /^[ \t]*<[^\n]*\sdata-trk-ed(?:[\s=>])[^\n]*\n/gm;
 // The first opening of the day (APP-9d): a red screen with the logo for about a second, then it fades (the look is
 // in src/turkish-app.css). Inline in the hub's <head>, so it covers the page from the first paint; turkish-app.js
 // calls window.TRKSplash() again when the app comes back to the foreground on a new day.
@@ -134,6 +144,8 @@ for (const page of HTML) {
   html = html.replace(GETAPP, "").replace(GETAPP_ABOUT, "");
   // No link to the Turkmen course in the app (APP-7): the header's Daily Turkmen mark is for the website.
   html = html.replace(SISTER, "");
+  // No French edition in the app until FR-APP (FR.md 13.1): its lines go.
+  html = html.replace(EDITION, "");
   if (PAGES.includes(page)) {
     if (!ACCOUNT.test(html)) fail(page + ": turkish-account.js script tag not found, update ACCOUNT in build-www.mjs");
     html = html.replace(ACCOUNT, "$1\n    " + tags);
@@ -148,6 +160,8 @@ const missing = [];
 for (const page of readdirSync(OUT).filter((f) => f.endsWith(".html"))) {
   const html = readFileSync(join(OUT, page), "utf8");
   if (/googletagmanager\.com|gtag\('config'/.test(html)) fail(page + ": the Google tag is still there");
+  if (/data-trk-ed/.test(html)) fail(page + ": a line of the website's language switch is still there, update EDITION in build-www.mjs");
+  if (/(?:href|src)="\/fr\//.test(html)) fail(page + ": a link to the French edition (/fr/) is left: the app is English until FR-APP");
   if (/href="[^"]*buymeacoffee/.test(html)) fail(page + ": a Buy me a coffee link is still there, update COFFEE_FOOT / COFFEE_ABOUT in build-www.mjs");
   if (/src="[^"]*turkish-getapp|id="getapp-about"|apps\.apple\.com\/app/.test(html)) fail(page + ": an invitation to get the app is still there, update GETAPP / GETAPP_ABOUT in build-www.mjs");
   if (!/viewport-fit=cover/.test(html) || !html.includes(APP_CSS[0])) fail(page + ": viewport-fit=cover or the app stylesheet is missing");
@@ -176,7 +190,7 @@ const banned = [];
     // are set aside, word for word, so that any other mention of Daily Turkmen in that file still stops the build.
     if (rel === "assets/js/turkish-account.js") s = s.replace("  // dailyturkish.app and dailyturkmen.app use the same accounts,", "")
       .replace('  var SISTER_HOSTS = ["dailyturkish.app", "dailyturkmen.app", "gregoiremaillard.com", "www.gregoiremaillard.com"];', "");
-    if (/turkishculture/.test(s.replace(/culture: "\/turkishculture\.html"/, ""))) banned.push(rel + ": turkishculture");
+    if (/turkishculture/.test(s.replace(/culture: (?:PREFIX \+ )?"\/turkishculture\.html"/, ""))) banned.push(rel + ": turkishculture");
     if (/PAGES\.culture|PAGES\[["']culture["']\]/.test(s)) banned.push(rel + ": PAGES.culture");
     // The privacy policy may name Daily Turkmen (the shared profile; it opens in Safari): only the course stays clear of it.
     if (rel !== "turkishprivacy.html" && /(?:href|src)\s*=\s*["'][^"']*turkmen|\]\([^)]*turkmen|["'(]\/?turkmen\/|dailyturkmen/i.test(s)) banned.push(rel + ": a Turkmen course link");

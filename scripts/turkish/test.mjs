@@ -12,6 +12,11 @@
 //   - a progress file exported by the store passes `validate.mjs --progress`;
 //   - learning days and due dates hold in time zones with daylight saving time (the date tests run again
 //     in child processes under America/Toronto and Australia/Lord_Howe).
+//   - the French edition (turkish/FR.md 14.4): the French checker (the shared cases of scripts/courses/fr-cases.mjs and
+//     those of 7.2) and its copy in the validator, turkish.js on a French page (strings, data folder, /fr/ addresses,
+//     directions, item IDs, the loader's « Bientôt disponible »), the four directions in the scheduler, export and import
+//     across editions, the account's cards_fr against a stand-in Supabase, the dialogue simulator's reply judging in both
+//     editions, and pages.mjs (--check, and every page rendered in French).
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -20,6 +25,8 @@ import assert from "assert/strict";
 import { spawnSync } from "child_process";
 import { createRequire } from "module";
 import { fileURLToPath } from "url";
+import * as PAGES_MJS from "./pages.mjs";
+import * as FRC_CASES from "../courses/fr-cases.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const DATA = path.join(ROOT, "assets/data/turkish");
@@ -57,7 +64,8 @@ function validatorText() {
     pick(/^function expand\(entry\) \{[\s\S]*?^const loose = /m).replace(/const loose = $/, ""),
     "({ trLower, fold, expand, norm })",
   ].join("\n");
-  return vm.runInNewContext(code, {});
+  const CI = require(path.join(ROOT, "assets/js/course-i18n.js")), F = CI.frChecker({ typoMin: TRK.C.TYPO_MIN, fold: x => x.replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u") });
+  return vm.runInNewContext(code, { frQuestion: F.question, frWords: F.words });
 }
 
 // every typed-answer spec in the content: [where, exercise, index, spec]
@@ -1044,11 +1052,259 @@ test("track: only the two allowed events, only their allowed fields", () => {
   } finally { delete globalThis.gtag; }
 });
 
+// ─────────────────────────── the French edition (FR.md 4, 7.2, 8, 9.1, 14.4) ───────────────────────────
+// turkish.js as a French page loads it: <html lang="fr"> and the strings pages.mjs inlines (fr.json over en.json).
+const EN_STRINGS = readJson(path.join(DATA, "i18n/en.json")), FR_STRINGS = readJson(path.join(DATA, "i18n/fr.json"));
+function runTRK(box) {
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "assets/js/course-i18n.js"), "utf8"), box);
+  box.CourseI18n = box.module.exports;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "assets/js/turkish.js"), "utf8"), box);
+  return box.module.exports;
+}
+function editionTRK(lang, extra = {}) {
+  const strings = { ...EN_STRINGS };
+  if (lang === "fr") for (const [k, v] of Object.entries(FR_STRINGS)) if (!k.startsWith("_")) strings[k] = v;
+  const box = { module: { exports: {} }, document: { documentElement: { getAttribute: k => (k === "lang" ? lang : null) } }, TRK_STRINGS: strings, ...extra };
+  return runTRK(box);
+}
+const FRT = editionTRK("fr");
+// values made in the French module's own realm have its own Array and Object: compare them as JSON
+const eqJ = (a, b, m) => assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.parse(JSON.stringify(b)), m);
+const frCheck = (answer, accept, reject = [], mode) => TRK.check(answer, accept, reject || [], "fr", mode);
+const FR_LESSONS = listJson("fr/lessons"), FR_DIALOGUES = listJson("fr/dialogues");
+
+test("French checker: the shared cases (scripts/courses/fr-cases.mjs) and the Turkish ones of FR.md 7.2", () => {
+  FRC_CASES.runCases(assert, frCheck, s => TRK.norm(s, "fr"));
+  FRC_CASES.checkCases(assert, frCheck, [
+    ["Ayse est a Kadikoy", "Ayşe est à Kadıköy", "almost", "accents"],   // the names fold, the à doesn't
+    ["Ayşe est à Kadıköy", "Ayşe est à Kadıköy", "correct"], ["Ayse est à Kadikoy", "Ayşe est à Kadıköy", "correct"],
+    ["Elle est a Istanbul", "Elle est à İstanbul", "almost", "accents"], ["Elle est à Istanbul", "Elle est à İstanbul", "correct"],
+    ["Cagla", "Çağla", "almost", "accents"],                               // French writes ç
+    ["Il est mardı", "Il est mardi", "correct"],                           // a French word typed on a Turkish keyboard
+    ["pate", "pâte", "almost", "accents"], ["patte", "pâte", "wrong"],     // â isn't folded in French
+    ["Je vais à le marché", "Je vais au marché", "correct"],               // the tiles of a wordbank
+    ["ile", "île", "correct"], ["gout", "goût", "correct"],                // î and û fold (1990 spellings)
+  ]);
+  assert.notEqual(TRK.check("Kadikoy", ["Kadıköy"], [], "tr", "strict").verdict, "correct", "Turkish answers keep their diacritics modes");
+  assert.equal(frCheck("ecole", ["école"], [], "strict").verdict, "almost", "diacritics is about Turkish letters: French accents are almost in every mode");
+});
+test("parity with validate.mjs: the French normalization (the shared checker in both)", () => {
+  const V = validatorText();
+  const strings = new Set(["Est-ce qu’il est là ?", "Où est-ce que tu vas ?", "Qu’est-ce que c’est ?", "T’es où ? T’as faim ?", "A-t-il un livre ?", "L'école, l école, jusqu’à",
+    "cœur, sœur, Œil", "Ayşe, Kadıköy, Çağla, İstanbul, mardı", "au marché, aux enfants", "S’il vient, s'ils viennent", "Prends-le !", "« Bonjour » — dit‑il…", "pâte, île, goût"]);
+  const walk = v => { if (typeof v === "string") strings.add(v); else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === "object") Object.values(v).forEach(walk); };
+  [FR_LESSONS, Object.values(FR_STRINGS).slice(0, 400)].forEach(walk);
+  for (const s of strings) assert.equal(TRK.norm(s, "fr"), V.norm(s, "fr"), `fr: ${s}`);
+  for (const s of ["Ayşe can’t come.", "İSTANBUL’DA", "Kâğıt, lütfen!"]) for (const l of ["en", "tr"]) assert.equal(TRK.norm(s, l), V.norm(s, l), `${l}: ${s}`);
+});
+test("answerSpec and the checker: the learner's language is the edition's (en, or fr on a French page); Turkish answers stay Turkish", () => {
+  const ex = { id: "a1-u01-l01-e01", type: "translate", from: "tr", prompt: "Merhaba!", accept: ["Bonjour !"] };
+  assert.equal(TRK.answerSpec(ex).lang, "en");
+  assert.equal(FRT.answerSpec(ex).lang, "fr");
+  assert.equal(FRT.answerSpec({ ...ex, from: "fr", accept: ["Merhaba!"] }).lang, "tr");
+  assert.equal(FRT.checkExercise(ex, "bonjour").verdict, "correct");
+  for (const [l] of typedSpecs().filter(([, e]) => e.type !== "translate").slice(0, 50)) assert.ok(l);   // the Turkish specs are the same object in both editions
+  const [w, e, i, spec] = typedSpecs().find(([, x]) => x.type === "cloze");
+  eqJ(FRT.answerSpec(e, i), spec, `${w}: a Turkish answer is the same spec on a French page`);
+});
+test("edition: a French page reads fr.json, the French tree, /fr/ addresses, its own directions and item IDs (FR.md 4.3, 5.4, 8)", () => {
+  eqJ([TRK.EDITION, FRT.EDITION, TRK.C.DATA, FRT.C.DATA], ["en", "fr", "/assets/data/turkish/", "/assets/data/turkish/fr/"]);
+  eqJ([TRK.C.PAGES.hub, FRT.C.PAGES.hub, FRT.C.PAGES.lesson, FRT.C.GUIDES], ["/turkish.html", "/fr/turkish.html", "/fr/turkishlesson.html", "/fr/guides/"]);
+  eqJ([TRK.C.DIRS, FRT.C.DIRS, TRK.srs.dirsKey, FRT.srs.dirsKey], [["tr-en", "en-tr"], ["tr-fr", "fr-tr"], "directions", "directionsFr"]);
+  eqJ([TRK.statId("a1-u01-l01-e01"), FRT.statId("a1-u01-l01-e01")], ["a1-u01-l01-e01", "a1-u01-l01-e01-fr"], "item_stats keeps the editions apart");
+  eqJ([FRT.t("common.lessons", { n: 0 }), FRT.t("common.lessons", { n: 1 }), FRT.t("common.lessons", { n: 2 })], ["0 leçon", "1 leçon", "2 leçons"], "French reads 0 and 1 as one");
+  eqJ([TRK.t("common.lessons", { n: 0 }), TRK.t("common.lessons", { n: 1 })], ["0 lessons", "1 lesson"]);
+  assert.equal(FRT.t("core.untranslated"), FR_STRINGS["core.untranslated"]);
+  assert.equal(FRT.num(1000), "1 000"); assert.equal(TRK.num(1000), "1,000");
+  assert.equal(FRT.t("no.such.key"), "no.such.key", "a missing key shows itself");
+});
+test("edition: the French loader refuses what isn't in French yet, without a request (FR.md 5.3); English loads as before", async () => {
+  const frIndex = { version: "v1", levels: [{ id: "a1", cefr: "A1", title: "Premiers pas", ready: false, units: [{ id: "a1-u01", title: "Lettres et sons", status: "ready", lessons: [{ id: "a1-u01-l01", title: "x", exercises: 1 }] }, { id: "a1-u02", title: "y", status: "planned" }] }],
+    points: {}, flashcards: { files: [], count: 0 }, counts: {}, dialogues: [] };
+  const asked = [];
+  const fetch = url => { asked.push(url); const ok = url.startsWith("/assets/data/turkish/fr/index.json") || url.startsWith("/assets/data/turkish/fr/lessons/a1-u01-l01.json") || url.startsWith("/assets/data/turkish/index.json") || url.startsWith("/assets/data/turkish/lessons/");
+    return Promise.resolve({ ok, status: ok ? 200 : 404, json: () => Promise.resolve(url.includes("index.json") ? (url.includes("/fr/") ? frIndex : INDEX) : { id: "a1-u01-l01" }) }); };
+  const F = editionTRK("fr", { fetch }), E = editionTRK("en", { fetch });
+  const code = p => p.then(() => "loaded", e => e.code || e.message);
+  assert.equal(await code(F.data.get("a1-u01-l01")), "loaded", "a lesson the French index lists");
+  for (const id of ["a1-u02-l01", "a1-u01-grammar".replace("a1-u01", "a1-u02"), "dlg-cafe", "flashcards/fc-0001-0200", "a1"]) assert.equal(await code(F.data.get(id)), "untranslated", id);
+  assert.equal(await code(F.data.get("tys-1")), "untranslated", "the TYS file: a 404 on the French file is « Bientôt disponible »");
+  assert.ok(asked.every(u => u.startsWith("/assets/data/turkish/fr/")), "nothing English is asked for: " + asked.join(" "));
+  assert.ok(!asked.some(u => /a1-u02|dlg-cafe|fc-0001/.test(u)), "an untranslated ID costs no request");
+  eqJ([F.data.ready(frIndex, "a1-u01"), F.data.ready(frIndex, "a1-u02"), E.data.ready(frIndex, "a1-u02"), F.data.cardReady(frIndex, "fc-0001"), E.data.cardReady(frIndex, "fc-0001")], [true, false, true, false, true]);
+  assert.equal(await code(E.data.get("a1-u01-l01")), "loaded");
+});
+test("flashcards: the French pair is scheduled apart; fr-tr waits for tr-fr; the settings keep both pairs (FR.md 8.1, 8.2)", () => {
+  const deck = deckOf(3), cards = FRT.progress.defaults("cards", NOW), S0 = SETTINGS();
+  cards.cards["fc-0001:tr-en"] = reviewState(40, at(2026, 11, 20, 4), { last: at(2026, 10, 10) });   // mature in English
+  cards.cards["fc-0002:tr-fr"] = reviewState(4, at(2026, 10, 20, 4), { last: at(2026, 10, 10) });    // graduated in French
+  eqJ(FRT.srs.queue({ deck, cards, settings: S0 }, NOW).news, ["fc-0001:tr-fr", "fc-0002:fr-tr", "fc-0003:tr-fr"], "the English card doesn't count; fr-tr once tr-fr has graduated");
+  eqJ(TRK.srs.queue({ deck, cards: JSON.parse(JSON.stringify(cards)), settings: S0 }, NOW).news, ["fc-0001:en-tr", "fc-0002:tr-en", "fc-0003:tr-en"], "the French cards don't count in English");
+  eqJ([FRT.srs.sibling("fc-0042:tr-fr"), FRT.srs.sibling("fc-0042:fr-tr"), TRK.srs.sibling("fc-0042:tr-en"), TRK.srs.sibling("fc-0042:en-tr")], ["fc-0042:fr-tr", "fc-0042:tr-fr", "fc-0042:en-tr", "fc-0042:tr-en"]);
+  eqJ([FRT.srs.directions({ directions: ["tr-en"] }), FRT.srs.directions({ directions: ["tr-en"], directionsFr: ["fr-tr"] }), TRK.srs.directions({ directions: ["en-tr"], directionsFr: ["tr-fr"] })], [["tr-fr", "fr-tr"], ["fr-tr"], ["en-tr"]]);
+  const only = FRT.srs.queue({ deck, cards: FRT.progress.defaults("cards", NOW), settings: { ...S0, directions: ["en-tr"], directionsFr: ["fr-tr"] } }, NOW);
+  eqJ(only.news, ["fc-0001:fr-tr", "fc-0002:fr-tr", "fc-0003:fr-tr"], "the French pair as directionsFr says, the English list ignored");
+  eqJ(TRK.progress.validate({ app: TRK.C.APP, schema: 1, exported: TRK.iso(NOW), course: TRK.progress.defaults("course", NOW), cards, settings: { ...S0, directionsFr: ["tr-fr"] } }), [], "four directions and directionsFr are valid in both editions");
+});
+test("flashcards: a French answer today buries its French sibling only", () => {
+  const deck = deckOf(1), cards = FRT.progress.defaults("cards", NOW);
+  cards.cards["fc-0001:tr-fr"] = reviewState(9, at(2026, 10, 23, 4), { last: NOW - MIN });
+  cards.cards["fc-0001:fr-tr"] = reviewState(4, at(2026, 10, 12, 4));
+  cards.cards["fc-0001:en-tr"] = reviewState(4, at(2026, 10, 12, 4));
+  eqJ(FRT.srs.queue({ deck, cards, settings: SETTINGS() }, NOW).reviews, []);
+  eqJ(TRK.srs.queue({ deck, cards: JSON.parse(JSON.stringify(cards)), settings: { ...SETTINGS(), directions: ["en-tr"] } }, NOW).reviews, ["fc-0001:en-tr"], "the English pair isn't buried by a French answer");
+});
+test("export and import across editions: one file with both pairs, validate.mjs --lang fr --progress, and the fixture progress-web-fr.json", () => {
+  const fr = FRT.createStore(fakeStorage());
+  fr.setSettings({ directionsFr: ["tr-fr", "fr-tr"] });
+  const deck = deckOf(20), sess = fr.cardSession(deck, { now: NOW, rng: rngMid });
+  for (let i = 0; i < 6; i++) { const it = sess.next(NOW + i * 1000); if (it.done) break; sess.answer(it.key, "good", NOW + i * 1000); }
+  const file = JSON.parse(JSON.stringify(fr.exportData(NOW + 60000)));
+  assert.ok(Object.keys(file.cards.cards).length === 6 && Object.keys(file.cards.cards).every(k => /:tr-fr$/.test(k)), Object.keys(file.cards.cards).join(" "));
+  eqJ([file.settings.directions, file.settings.directionsFr], [["tr-en", "en-tr"], ["tr-fr", "fr-tr"]], "directions keeps the English pair (app 1.2 reads it)");
+  eqJ(TRK.progress.validate(file, { strict: true }), [], "the English page takes the file");
+  const en = TRK.createStore(fakeStorage());
+  assert.equal(en.importData(file).ok, true);
+  eqJ([Object.keys(en.cards().cards).length, TRK.srs.directions(en.settings()), FRT.srs.directions(en.settings())], [6, ["tr-en", "en-tr"], ["tr-fr", "fr-tr"]]);
+  const tmp = path.join(os.tmpdir(), `trk-progress-fr-${process.pid}.json`);
+  fs.writeFileSync(tmp, JSON.stringify(file, null, 2));
+  const run = spawnSync(process.execPath, [path.join(ROOT, "scripts/turkish/validate.mjs"), "--lang", "fr", "--progress", tmp], { encoding: "utf8" });
+  fs.unlinkSync(tmp);
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.match(run.stdout, /French: \d+ of 60 units translated/);
+  const bad = JSON.parse(JSON.stringify(file)); bad.cards.cards["fc-0001:tr-de"] = bad.cards.cards[Object.keys(bad.cards.cards)[0]];
+  assert.ok(TRK.progress.validate(bad).length > 0, "an unknown direction is refused");
+  const fx = readJson(path.join(ROOT, "scripts/turkish/fixtures/progress-web-fr.json"));
+  assert.ok(Object.keys(fx.cards.cards).some(k => /:tr-fr$/.test(k)) && Object.keys(fx.cards.cards).some(k => /:tr-en$/.test(k)) && fx.settings.directionsFr, "the fixture has both pairs");
+  for (const T of [TRK, FRT]) { const s = T.createStore(fakeStorage()), r = s.importData(JSON.parse(JSON.stringify(fx))); eqJ([r.ok, r.skipped, Object.keys(s.cards().cards).length], [true, 0, Object.keys(fx.cards.cards).length], T.EDITION); }
+});
+test("account: the French schedules are split into cards_fr and joined back (FR.md 8.2)", () => {
+  const A = accountOf(TRK);
+  const cards = { schema: 1, updated: "2026-12-01T10:00:00.000Z", cards: { "fc-0001:tr-en": { s: "review" }, "fc-0001:tr-fr": { s: "learning" }, "fc-0002:fr-tr": { s: "review" } }, days: { "2026-12-01": { new: 1, reviews: 2, again: 0 } } };
+  const parts = A.splitCards(cards);
+  eqJ(Object.keys(parts.en.cards), ["fc-0001:tr-en"]); eqJ(parts.en.days, cards.days); eqJ(Object.keys(parts.en), Object.keys(cards), "the cards column keeps every field, in order");
+  eqJ(parts.fr, { schema: 1, updated: cards.updated, cards: { "fc-0001:tr-fr": { s: "learning" }, "fc-0002:fr-tr": { s: "review" } } });
+  eqJ(A.joinCards(parts.en, parts.fr, false), cards, "split then join gives the same copy");
+  eqJ(Object.keys(A.joinCards({ ...parts.en, cards: { ...parts.en.cards, "fc-0009:tr-fr": {} } }, parts.fr).cards), ["fc-0001:tr-en", "fc-0001:tr-fr", "fc-0002:fr-tr"], "a French key in the cards column (an old copy) is dropped for cards_fr's");
+  assert.equal(A.joinCards(parts.en, { ...parts.fr, updated: "2026-12-05T00:00:00.000Z" }, true).updated, "2026-12-05T00:00:00.000Z", "the French copy's time counts when it came from the row");
+});
+test("account: a sync with a stand-in Supabase writes the French pair to cards_fr, and leaves it in the browser without that column", async () => {
+  for (const withCol of [true, false]) {
+    const local = fakeStorage(), T = editionTRK("fr", { localStorage: local, fetch: () => Promise.reject(new Error("offline")) });
+    const st = T.store;
+    st.setSettings({ directionsFr: ["tr-fr"] });
+    const sess = st.cardSession(deckOf(3), { now: NOW, rng: rngMid });
+    const it = sess.next(NOW); sess.answer(it.key, "good", NOW);
+    const row = { user_id: "u1", lang: "tr", rev: 3, course: TRK.progress.defaults("course", NOW - 1e9), settings: SETTINGS(),
+      cards: { schema: 1, updated: TRK.iso(NOW - 1e9), cards: { "fc-0005:tr-en": reviewState(4, NOW + 864e5) }, days: {} } };
+    if (withCol) row.cards_fr = null;
+    const db = { profiles: [{ user_id: "u1", display_name: "Ada", avatar: null, timezone: "Europe/Paris", ui_locale: "fr" }], enrollments: [row] }, writes = [];
+    const A = await syncedAccount(T, local, db, writes);
+    const upd = writes.find(w => w.table === "enrollments" && w.op === "update");
+    assert.ok(upd, `${withCol}: the row is written back`);
+    eqJ(Object.keys(upd.payload.cards.cards), ["fc-0005:tr-en"], "the cards column keeps the English pair only");
+    if (withCol) eqJ(Object.keys(upd.payload.cards_fr.cards), [it.key], "the French pair goes to cards_fr");
+    else assert.ok(!("cards_fr" in upd.payload), "no cards_fr column: nothing sent, the French schedules stay in the browser");
+    eqJ(Object.keys(st.cards().cards).sort(), [it.key, "fc-0005:tr-en"].sort(), "the browser holds both");
+    assert.equal(A.status, "signed-in");
+  }
+});
+test("dialogue simulator: each reply's Turkish, and its accept list, is judged as that reply in both editions (6.9); French typed is a miss", () => {
+  // the page's dMatch (turkishlesson.html): the first correct reply, else the first almost
+  const dMatch = (T, turn, text) => {
+    let best = null;
+    for (let i = 0; i < turn.replies.length; i++) {
+      const c = T.check(text, [turn.replies[i].tr].concat(turn.replies[i].accept || []), [], "tr", "lenient");
+      if (c.verdict === "correct") return i;
+      if (c.verdict === "almost" && best === null) best = i;
+    }
+    return best;
+  };
+  let n = 0;
+  for (const d of DIALOGUES) for (const node of d.nodes) if (node.turn) node.turn.replies.forEach((r, i) => {
+    for (const said of [r.tr, ...(r.accept || []).flatMap(a => TRK.expand(a).list || [])]) {
+      const a = dMatch(TRK, node.turn, said), b = dMatch(FRT, node.turn, said);
+      assert.equal(a, i, `${d.id} ${node.id}: “${said}”`); assert.equal(b, a, `${d.id} ${node.id}: the French page judges “${said}” the same`);
+      n++;
+    }
+    assert.equal(dMatch(FRT, node.turn, r.en), null, `${d.id} ${node.id}: the English (or French) meaning isn't a Turkish reply`);
+  });
+  assert.ok(n > 100, `${n} replies judged`);
+  for (const k of ["dlg.fb.slip", "dlg.fb.natural", "dlg.fb.youSaid.html", "dlg.miss.h", "dlg.end.sensiz.html"]) assert.ok(FR_STRINGS[k] && FR_STRINGS[k] !== EN_STRINGS[k], `${k} is in French`);
+  for (const d of FR_DIALOGUES) for (const node of d.nodes) for (const r of node.turn ? node.turn.replies : []) assert.ok(typeof r.fr === "string", `${d.id}: fr/ replies carry fr`);
+});
+test("pages.mjs --check: every page matches en.json; the French render fills every marked text from fr.json", () => {
+  const run = spawnSync(process.execPath, [path.join(ROOT, "scripts/turkish/pages.mjs"), "--check"], { encoding: "utf8" });
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  for (const page of Object.keys(PAGES_MJS.PAGES)) {
+    const src = fs.readFileSync(path.join(ROOT, page), "utf8"), out = PAGES_MJS.render(page, src, "fr");
+    assert.match(out, /<html lang="fr">/, page);
+    for (const k of PAGES_MJS.markupKeys(src, page).keys()) {
+      const v = FR_STRINGS[k];
+      if (typeof v === "string" && !k.endsWith(".html") && !/[<&"]/.test(v)) assert.ok(out.includes(v), `${page}: ${k} is not in French`);
+    }
+    assert.ok(out.includes(JSON.stringify(FR_STRINGS["common.tryAgain"]).slice(1, -1)), `${page}: the inlined strings are French`);
+    assert.ok(!/href="\/turkish(?:lesson|guide|cards|culture)?\.html[^"]*"(?! hreflang="en")/.test(out.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "")), `${page}: the course's links go to /fr/ (but the switch to English)`);
+    assert.equal(PAGES_MJS.render(page, src, "en"), src, `${page}: the English render is the page as it is`);
+  }
+});
+test("French content: every accepted answer is correct, every rejected answer wrong with its feedback (fr/lessons)", () => {
+  for (const l of FR_LESSONS) for (const e of l.exercises) {
+    const specs = e.type === "translate" ? [[0, FRT.answerSpec(e)]] : e.type === "cloze" ? e.blanks.map((b, i) => [i, b.accept ? FRT.answerSpec(e, i) : null]) : e.type === "conjugate" ? e.cells.map((c, i) => [i, FRT.answerSpec(e, i)]) : [];
+    for (const [, spec] of specs) {
+      if (!spec) continue;
+      for (const a of spec.accept) for (const x of FRT.expand(a).list) assert.equal(FRT.check(x, spec.accept, spec.reject, spec.lang, spec.mode).verdict, "correct", `${e.id}: “${x}”`);
+      for (const r of spec.reject) { const c = FRT.check(r.answer, spec.accept, spec.reject, spec.lang, spec.mode); eqJ([c.verdict, c.why], ["wrong", r.why], `${e.id}: “${r.answer}”`); }
+    }
+  }
+});
+
+// turkish-account.js on a page of the given edition, without a session (its split and join)
+function accountOf(T, extra = {}) {
+  const box = { TRK: T, window: null, addEventListener() {}, removeEventListener() {}, document: { addEventListener() {}, getElementById: () => null, querySelector: () => null, head: { appendChild() {} }, createElement: () => ({ setAttribute() {}, style: {} }) },
+    location: { hash: "", search: "", hostname: "localhost", href: "http://localhost/" }, navigator: { onLine: true, language: "fr-FR" }, history: { replaceState() {} },
+    setTimeout, clearTimeout, Promise, Intl, JSON, Date, Math, Object, Array, String, Number, Error, RegExp, encodeURIComponent, ...extra };
+  box.window = box;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "assets/js/turkish-account.js"), "utf8"), box);
+  return T.account;
+}
+// the same with a signed-in session and a stand-in Supabase client over db ({ profiles, enrollments }); writes logs each write
+async function syncedAccount(T, local, db, writes) {
+  const run = q => {
+    const rows = db[q.table] || (db[q.table] = []), match = r => Object.entries(q.eq).every(([k, v]) => r[k] === v);
+    if (q.op === "select") { const hit = rows.filter(match); return { data: q.single ? hit[0] || null : hit, error: null }; }
+    writes.push({ table: q.table, op: q.op, payload: JSON.parse(JSON.stringify(q.payload || null)) });
+    if (q.op === "insert") { rows.push(q.payload); return { data: [q.payload], error: null }; }
+    if (q.op === "update") { const hit = rows.filter(match); hit.forEach(r => Object.assign(r, q.payload)); return { data: hit.map(r => ({ rev: r.rev })), error: null }; }
+    return { data: null, error: null };
+  };
+  const from = table => {
+    const q = { table, op: "select", eq: {}, payload: null, single: false }, b = {};
+    for (const m of ["order", "limit", "gte", "lte", "in", "neq", "range"]) b[m] = () => b;
+    b.select = () => b; b.eq = (k, v) => { q.eq[k] = v; return b; };
+    b.insert = p => { q.op = "insert"; q.payload = p; return b; }; b.update = p => { q.op = "update"; q.payload = p; return b; };
+    b.upsert = p => { q.op = "upsert"; q.payload = p; return b; }; b.delete = () => { q.op = "delete"; return b; };
+    b.maybeSingle = () => { q.single = true; return b; }; b.single = b.maybeSingle;
+    b.then = (ok, ko) => Promise.resolve(run(q)).then(ok, ko);
+    return b;
+  };
+  let onAuth = null;
+  const client = { from, rpc: () => Promise.resolve({ data: null, error: null }), functions: { invoke: () => Promise.resolve({ data: null, error: null }) },
+    auth: { onAuthStateChange: cb => { onAuth = cb; return { data: { subscription: { unsubscribe() {} } } }; }, getSession: () => Promise.resolve({ data: { session: null } }), signOut: () => Promise.resolve({}) } };
+  local.setItem("sb-xmbwayxoqlvhqenmiyzr-auth-token", "{}");
+  const A = accountOf(T, { localStorage: local, supabase: { createClient: () => client } });
+  await A.ensure();
+  onAuth("SIGNED_IN", { user: { id: "u1", email: "ada@example.com" } });
+  for (let i = 0; i < 50 && !writes.some(w => w.table === "enrollments"); i++) await new Promise(r => setTimeout(r, 20));
+  await new Promise(r => setTimeout(r, 50));
+  return A;
+}
+
 // ─────────────────────────── run ───────────────────────────
 const run = tests.filter(t => !CHILD || t.tz);
 let failed = 0;
 for (const t of run) {
-  try { t.fn(); if (VERBOSE) console.log(`ok     ${t.name}`); }
+  try { await t.fn(); if (VERBOSE) console.log(`ok     ${t.name}`); }
   catch (e) { failed++; console.log(`FAIL   ${t.name}\n       ${String(e.message).split("\n").join("\n       ")}`); }
 }
 if (CHILD) {

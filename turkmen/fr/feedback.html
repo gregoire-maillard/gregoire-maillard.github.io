@@ -1,0 +1,141 @@
+<!doctype html>
+<!-- © 2026 Grégoire Maillard. All rights reserved. Not open source: see /LICENSE.txt -->
+<!-- The feedback page (FEEDBACK-1, 2026-12-09), linked from the footer's "Send feedback" box. Website only: the iPhone
+     app drops the footer. The form posts to FormSubmit (formsubmit.co), which emails the message to gregoire.maillard@yahoo.fr;
+     the very first message sends an activation email to that address instead, which must be confirmed once. -->
+<html lang="fr">
+  <head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HT8J8ZFYTB"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HT8J8ZFYTB');
+</script>
+    <meta charset="utf-8">
+    <title>Donner mon avis · Daily Turkmen</title>
+    <meta name="description" content="Dis à Grégoire ce qu’il faut corriger ou améliorer dans Daily Turkmen.">
+    <meta name="robots" content="noindex">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" sizes="64x64" href="/assets/img/daily-turkmen-favicon.png">
+    <link rel="icon" type="image/svg+xml" href="/assets/img/daily-turkmen-favicon.svg">
+    <link rel="apple-touch-icon" href="/assets/img/daily-turkmen-apple-touch-icon.png">
+    <style>
+      @font-face { font-family: "Inter Fleet"; src: url("/assets/fonts/inter-fleet.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+      :root { --blue: #287a9e; --blue-dark: #155b7c; --ink: #151a23; --body: #3a4150; --muted: #5b6272; --line: #e4e3df; --accent: #167a55; --wash: #f2f8f5; --wash-line: #cfe5da; --danger: #a3261b; }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body { margin: 0; background: #fff; color: var(--body); font: 16px/1.6 "Inter Fleet", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+      main { max-width: 36rem; margin: 0 auto; padding: 40px 16px 64px; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 650; min-height: 44px; }
+      .brand img { width: 32px; height: 32px; border-radius: 8px; }
+      h1 { color: var(--ink); font-size: clamp(28px, 6vw, 36px); line-height: 1.2; letter-spacing: -0.02em; margin: 24px 0 8px; }
+      .lede { margin: 0 0 28px; font-size: 17px; }
+      a { color: var(--blue); text-underline-offset: 3px; }
+      form { display: grid; gap: 22px; }
+      fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+      legend, label { display: block; color: var(--ink); font-weight: 600; margin: 0 0 8px; padding: 0; }
+      .opt { color: var(--muted); font-weight: 400; }
+      .moods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .moods input { position: absolute; opacity: 0; pointer-events: none; }
+      .moods label { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; min-height: 64px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; font-weight: 500; font-size: 13px; color: var(--body); text-align: center; transition: border-color .15s, background .15s, transform .15s; }
+      .moods label span { font-size: 24px; line-height: 1.2; }
+      .moods label:hover { border-color: var(--wash-line); background: var(--wash); }
+      .moods input:checked + label { border-color: var(--accent); background: var(--wash); color: var(--ink); transform: translateY(-1px); }
+      .moods input:focus-visible + label { outline: 2px solid var(--blue); outline-offset: 2px; }
+      textarea, input[type=email] { width: 100%; font: inherit; color: var(--ink); border: 1px solid #cfd4da; border-radius: 10px; padding: 12px 14px; background: #fff; }
+      textarea { min-height: 160px; resize: vertical; }
+      textarea:focus, input[type=email]:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+      .hint { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
+      .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+      button { justify-self: start; font: inherit; font-weight: 650; color: #fff; background: var(--blue); border: 0; border-radius: 999px; min-height: 48px; padding: 0 28px; cursor: pointer; }
+      button:hover { background: var(--blue-dark); }
+      button[disabled] { opacity: .6; cursor: default; }
+      .status { margin: 0; min-height: 1.6em; }
+      .status.err { color: var(--danger); }
+      .done { background: var(--wash); border: 1px solid var(--wash-line); border-radius: 14px; padding: 22px 22px 18px; color: var(--ink); }
+      .done h2 { margin: 0 0 6px; font-size: 21px; }
+      .done p { margin: 0 0 12px; }
+      .small { color: var(--muted); font-size: 13.5px; margin: 28px 0 0; }
+      @media (prefers-reduced-motion: reduce) { .moods label { transition: none; } .moods input:checked + label { transform: none; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="index.html"><img src="/assets/img/daily-turkmen-favicon.svg" alt="" width="32" height="32">Daily Turkmen</a>
+      <h1>Donner mon avis</h1>
+      <p class="lede">Une erreur, un blocage, une idée pour Daily Turkmen ? Je lis tous les messages. — Grégoire</p>
+
+      <form id="fb" novalidate>
+        <fieldset>
+          <legend>Comment se passe Daily Turkmen pour toi ? <span class="opt">(facultatif)</span></legend>
+          <div class="moods">
+            <input type="radio" name="rating" id="m1" value="1 · Bof"><label for="m1"><span aria-hidden="true">😕</span>Bof</label>
+            <input type="radio" name="rating" id="m2" value="2 · Correct"><label for="m2"><span aria-hidden="true">🙂</span>Correct</label>
+            <input type="radio" name="rating" id="m3" value="3 · Bien"><label for="m3"><span aria-hidden="true">😃</span>Bien</label>
+            <input type="radio" name="rating" id="m4" value="4 · J’adore"><label for="m4"><span aria-hidden="true">🤩</span>J’adore</label>
+          </div>
+        </fieldset>
+        <div>
+          <label for="msg">Ton message</label>
+          <textarea id="msg" name="message" required maxlength="5000" placeholder="Une bonne réponse refusée, une explication pas claire, quelque chose que tu aimerais voir…"></textarea>
+        </div>
+        <div>
+          <label for="email">Ton adresse courriel <span class="opt">(facultatif)</span></label>
+          <input type="email" id="email" name="email" autocomplete="email" inputmode="email">
+          <p class="hint">Seulement si tu veux une réponse. Elle ne sert à rien d’autre.</p>
+        </div>
+        <div class="hp" aria-hidden="true"><label for="hp">Leave this empty</label><input type="text" id="hp" name="_honey" tabindex="-1" autocomplete="off"></div>
+        <button type="submit" id="send">Envoyer</button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="done" id="done" hidden tabindex="-1">
+        <h2>Merci !</h2>
+        <p>Ton message est bien parti. Si tu as laissé ton adresse, je te réponds.</p>
+        <p><a href="index.html">Retour à Daily Turkmen</a></p>
+      </div>
+
+      <p class="small">Ton message m’est envoyé par courriel via <a href="https://formsubmit.co/" rel="noopener">FormSubmit</a>, avec la page d’où tu viens. Il sert seulement à améliorer Daily Turkmen et à te répondre : voir la <a href="privacy.html">politique de confidentialité</a>.</p>
+    </main>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        var ENDPOINT = "https://formsubmit.co/ajax/gregoire.maillard@yahoo.fr";
+        var f = document.getElementById("fb"), btn = document.getElementById("send"), st = document.getElementById("status");
+        var msg = document.getElementById("msg"), em = document.getElementById("email");
+        // where the visitor came from (same site only), so the email says which page the feedback is about
+        var from = "";
+        try { var r = new URL(document.referrer); if (r.host === location.host) from = r.pathname + r.search + r.hash; } catch (e) {}
+        var say = function (t, err) { st.textContent = t; st.className = "status" + (err ? " err" : ""); };
+        var mailto = function () {
+          return "mailto:gregoire.maillard@yahoo.fr?subject=" + encodeURIComponent("Avis sur Daily Turkmen (FR)") + "&body=" + encodeURIComponent(msg.value);
+        };
+        f.addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (f._honey.value) return;
+          var text = msg.value.trim();
+          if (!text) { say("Écris d’abord un message.", true); msg.focus(); return; }
+          if (em.value && !em.checkValidity()) { say("Cette adresse courriel ne semble pas valide.", true); em.focus(); return; }
+          var rating = (f.querySelector("input[name=rating]:checked") || {}).value || "—";
+          var data = { _subject: "Avis sur Daily Turkmen (FR)" + (rating !== "—" ? " (" + rating.split(" · ")[0] + "/4)" : ""), _template: "table", _captcha: "false",
+            course: "Daily Turkmen (FR)", rating: rating, message: text, email: em.value || "—", page: from || "—" };
+          if (em.value) data._replyto = em.value;
+          btn.disabled = true; say("Envoi…");
+          fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) })
+            .then(function (r) { return r.json().then(function (j) { if (!r.ok || String(j.success) !== "true") throw new Error(j.message || r.status); }); })
+            .then(function () {
+              f.hidden = true; var d = document.getElementById("done"); d.hidden = false; d.focus();
+              if (window.gtag) gtag("event", "feedback_sent", { course: "Daily Turkmen (FR)" });
+            })
+            .catch(function () {
+              btn.disabled = false; say("");
+              st.className = "status err";
+              st.innerHTML = "Le message n’a pas pu partir. Réessaie, ou écris-moi à <a href=\"" + mailto().replace(/"/g, "&quot;") + "\">gregoire.maillard@yahoo.fr</a>.";
+            });
+        });
+      });
+    </script>
+  </body>
+</html>

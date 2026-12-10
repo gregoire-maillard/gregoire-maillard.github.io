@@ -220,20 +220,21 @@
       return (A.avatar && A.avatar()) || A.START || "tekir";
     },
     buddy: function (size) { var id = C.buddyId(); return id ? T.account.avatarSvg(id, size) : ""; },
-    // What the companion says: short, everyday Turkish with its English, picked at random within a kind.
+    // What the companion says: short, everyday Turkish with its translation in the learner's language (cast.cheer.<kind>.<n>
+    // in the string files, FR.md 9.4), picked at random within a kind.
     cheer: function (kind, n) {
       var S = {
-        streak: [["Aferin!", "Well done!"], ["Çok iyi!", "Very good!"], ["Harika!", "Wonderful!"], ["Süpersin!", "You're great!"], ["Bravo!", "Bravo!"]],
-        hot: [["Muhteşem!", "Magnificent!"], ["Durdurulamıyorsun!", "You're unstoppable!"], ["Devam, devam!", "Keep going!"]],
-        oops: [["Olsun!", "Never mind!"], ["Olsun, devam!", "Never mind, keep going!"], ["Bir dahakine!", "Next time!"]],
-        perfect: [["Mükemmel!", "Perfect!"], ["Kusursuz!", "Flawless!"]],
-        done: [["Tebrikler!", "Congratulations!"], ["Aferin sana!", "Good for you!"], ["Helal olsun!", "Hats off!"]],
-        retry: [["Bir daha deneyelim!", "Let's try again!"], ["Pes etmek yok!", "No giving up!"]],
-        talked: [["Ne güzel konuştun!", "You spoke so well!"], ["Tebrikler!", "Congratulations!"]]
+        streak: ["Aferin!", "Çok iyi!", "Harika!", "Süpersin!", "Bravo!"],
+        hot: ["Muhteşem!", "Durdurulamıyorsun!", "Devam, devam!"],
+        oops: ["Olsun!", "Olsun, devam!", "Bir dahakine!"],
+        perfect: ["Mükemmel!", "Kusursuz!"],
+        done: ["Tebrikler!", "Aferin sana!", "Helal olsun!"],
+        retry: ["Bir daha deneyelim!", "Pes etmek yok!"],
+        talked: ["Ne güzel konuştun!", "Tebrikler!"]
       };
-      var list = kind === "streak" && n >= 10 ? S.hot : S[kind] || S.done;
-      var x = list[Math.floor(Math.random() * list.length)];
-      return { tr: x[0], en: x[1] };
+      var k = kind === "streak" && n >= 10 ? "hot" : S[kind] ? kind : "done", list = S[k];
+      var i = Math.floor(Math.random() * list.length);
+      return { tr: list[i], en: T.t("cast.cheer." + k + "." + i) };
     }
   };
 })(typeof window !== "undefined" ? window : this);

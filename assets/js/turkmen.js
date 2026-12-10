@@ -39,12 +39,13 @@
   "use strict";
 
   // ───────────────────────────── 1. constants ─────────────────────────────
+  // What both courses' editions share is in assets/js/course-i18n.js (turkish/FR.md 4.5), loaded before this script on
+  // every page (window.CourseI18n); in Node, require() finds it beside this file.
+  var CI = (root && root.CourseI18n) || (typeof require === "function" && typeof module === "object" ? require("./course-i18n.js") : null);
+  if (!CI) throw new Error("turkmen.js needs /assets/js/course-i18n.js, loaded before it");
   // The edition (TM-FR.md 4.3): the learner's language, from <html lang>. A French page (turkmen/fr/*.html, written by
   // scripts/turkmen/pages.mjs) says lang="fr"; every other page, and Node, is the English edition.
-  var EDITION = (function () {
-    try { var el = root && root.document && root.document.documentElement; return el && /^fr(?:-|$)/i.test(el.getAttribute("lang") || "") ? "fr" : "en"; }
-    catch (e) { return "en"; }
-  })();
+  var EDITION = CI.edition();
   var FR = EDITION === "fr";
   var C = {
     EDITION: EDITION,      // "en" or "fr": the learner's language
@@ -131,40 +132,15 @@
   // The checker's fold for "almost" (6.4): the eight Turkmen letters to their base.
   function fold(s) { return s.replace(/ä/g, "a").replace(/ç/g, "c").replace(/ž/g, "z").replace(/ň/g, "n").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/ý/g, "y"); }
 
-  // Interface strings (TM-FR.md 4.4): one flat object of keys. A page gets the keys its scripts read inlined as
-  // window.TKM_STRINGS (pages.mjs; a French page has the English string wherever fr.json lacks a key). In Node the
-  // files themselves are read, the French over the English for a French edition.
-  var STR = (function () {
-    if (root && root.TKM_STRINGS && typeof root.TKM_STRINGS === "object") return root.TKM_STRINGS;
-    if (typeof require === "function" && typeof module === "object") {
-      try {
-        var en = require("../data/turkmen/i18n/en.json"), out = {};
-        Object.keys(en).forEach(function (k) { out[k] = en[k]; });
-        if (FR) { var fr = require("../data/turkmen/i18n/fr.json"); Object.keys(fr).forEach(function (k) { if (k.charAt(0) !== "_") out[k] = fr[k]; }); }
-        return out;
-      } catch (e) { /* no string files: keys are shown */ }
-    }
-    return {};
-  })();
-  var PLURALS = typeof Intl === "object" && typeof Intl.PluralRules === "function" ? new Intl.PluralRules(EDITION) : null;
-  // t("common.lessons", { n: 3 }) → "3 lessons". A count is an object { one, other }, chosen with the edition's plural rules
-  // from vars.count, or vars.n when it's a number (in French 0 and 1 are "one"). {name} placeholders are filled as given:
-  // the caller escapes them for HTML, except in a key ending in .html, whose value is markup.
-  function t(key, vars) {
-    var v = has(STR, key) ? STR[key] : null;
-    if (isObj(v)) {
-      var n = vars ? (typeof vars.count === "number" ? vars.count : Number(vars.n)) : NaN;
-      var form = !isFinite(n) ? "other" : PLURALS ? PLURALS.select(n) : n === 1 ? "one" : "other";
-      v = has(v, form) ? v[form] : v.other;
-    }
-    if (typeof v !== "string") return key;
-    return vars ? v.replace(/\{(\w+)\}/g, function (m, k) { return has(vars, k) ? String(vars[k]) : m; }) : v;
-  }
-  // Numbers and dates in the edition's language (TM-FR.md 4.3): 1,000 and 2.5 in English, 1 000 and 2,5 in French.
-  function num(n, opts) { return Number(n).toLocaleString(C.LOCALE, opts); }
-  function asDate(d) { return d instanceof Date ? d : new Date(d); }
-  function date(d, opts) { return asDate(d).toLocaleDateString(C.LOCALE, opts); }
-  function time(d, opts) { return asDate(d).toLocaleTimeString(C.LOCALE, opts); }
+  // Interface strings (TM-FR.md 4.4), through the shared helper (course-i18n.js): one flat object of keys. A page gets
+  // the keys its scripts read inlined as window.TKM_STRINGS (pages.mjs; a French page has the English string wherever
+  // fr.json lacks a key). In Node the files themselves are read, the French over the English for a French edition.
+  // t("common.lessons", { n: 3 }) → "3 lessons"; num(), date() and time() in the edition's language (TM-FR.md 4.3).
+  var I18N = CI.strings({
+    edition: EDITION, locale: C.LOCALE, inline: root && root.TKM_STRINGS,
+    load: typeof require === "function" && typeof module === "object" ? function (lang) { return lang === "fr" ? require("../data/turkmen/i18n/fr.json") : require("../data/turkmen/i18n/en.json"); } : null
+  });
+  var t = I18N.t, num = I18N.num, date = I18N.date, time = I18N.time;
 
   // ───────────────────────────── 3. inline markup (PROJECT.md 5.1) ─────────────────────────────
   // Rich:   *Turkmen*  **bold**  `code`  [label](ref)  \* for a literal asterisk. Everything else is escaped.
@@ -373,87 +349,11 @@
   }
 
   // ── French answers (TM-FR.md 7.2) ──
-  // Question forms, read before hyphens become spaces: a leading est-ce que is dropped, and a subject inverted with a
-  // hyphen is put back (es-tu → tu es, a-t-il → il a, allez-vous → vous allez), so the three ways of asking are one answer.
-  var FR_SUBJECTS = "je|tu|il|elle|on|nous|vous|ils|elles";
-  var FR_INVERTED = new RegExp("(^|[\\s(¿¡])([a-zà-öø-ÿœæ']+)-(?:t-)?(" + FR_SUBJECTS + ")(?=$|[\\s.,;:!?…)])", "g");
-  // est-ce que after a question word goes too (FR-QA-1): où est-ce que tu vas → où tu vas, d'où est-ce que vous venez →
-  // d'où vous venez, quel temps est-ce qu'il fait → quel temps il fait, qu'est-ce que tu manges → que tu manges (= que manges-tu)
-  var FR_WH_ESTCE = /(^|[\s(¿¡,;:—–])((?:d'|jusqu')?(?:où|quand|comment|pourquoi|combien|qui|quoi|que|qu'|quel|quelle|quels|quelles|lequel|laquelle|lesquels|lesquelles)(?:\s+[^\s.,;:!?…]*[^\s.,;:!?…']){0,2}?)(?:\s+|(?<='))est[- ]ce qu(?:e(?=\s)|')\s*/g;
-  function frQuestion(s) {
-    s = s.replace(/^[\s(¿¡]*est[- ]ce qu(?:e(?=\s)|')\s*/, "");
-    s = s.replace(FR_WH_ESTCE, "$1$2 ");
-    return s.replace(FR_INVERTED, "$1$3 $2");
-  }
-  // Ligatures, î and û (the 1990 spellings: connaitre, aout), the Turkmen letters French doesn't write (Aýna = Ayna; ç
-  // stays), elision undone, typed with or without the apostrophe (l'école, l école → le école; s'il → si il), and the
-  // articles inside au and aux (au marché → à le marché).
-  var FR_ELIDED = { l: "le", d: "de", j: "je", m: "me", n: "ne", s: "se", t: "te", c: "ce", qu: "que", jusqu: "jusque", lorsqu: "lorsque", puisqu: "puisque" };
-  function frWords(s) {
-    s = s.replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/î/g, "i").replace(/û/g, "u");
-    s = s.replace(/ä/g, "a").replace(/ž/g, "z").replace(/ň/g, "n").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/ý/g, "y");
-    s = s.replace(/(^|\s)(?<!(?:^|\s)tu\s)t'?\s*(es|as|[ée]tais|avais)(?=\s|$)/g, "$1tu $2");   // spoken t'es, t'as for tu es, tu as (FR-QA-1), not the te of tu t'es, tu t'étais (FR-QA-2)
-    s = s.replace(/(^|\s)(jusqu|lorsqu|puisqu|qu|[ldjmnstc])'\s*/g, function (m, a, w) { return a + FR_ELIDED[w] + " "; });
-    s = s.replace(/(^|\s)(qu|[ldjmnstc])(?=\s|$)/g, function (m, a, w) { return a + FR_ELIDED[w]; });
-    s = s.replace(/(^|\s)se (ils?)(?=\s|$)/g, "$1si $2");
-    s = s.replace(/(^|\s)au(?=\s|$)/g, "$1à le").replace(/(^|\s)aux(?=\s|$)/g, "$1à les");
-    return s.replace(/\s+/g, " ").trim();
-  }
-  // The "almost" folds (step 5): accents and the cedilla; then also the ne of a negation (je sais pas).
-  function frAccents(s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC"); }
-  function frNoNe(s) { return frAccents(s).replace(/(^|\s)ne(?=\s|$)/g, "$1").replace(/\s+/g, " ").trim(); }
-  // Articles (step 4b): le, la, les, un, une, des, du, de la, de l' (and the le, les of au, aux); le and la count as one
-  // article, un and une as one. le, la, les are pronouns, not articles, after a subject pronoun, ne or another object
-  // pronoun, before y, en, moi, toi, lui, leur, and as the last word (je le vois, je ne la vois pas, prends-le).
-  var FR_ARTICLE = { le: "le", la: "le", les: "les", un: "un", une: "un", des: "des", du: "du" };
-  var FR_BEFORE_PRONOUN = { je: 1, tu: 1, il: 1, elle: 1, on: 1, nous: 1, vous: 1, ils: 1, elles: 1, ne: 1, me: 1, te: 1, se: 1, le: 1, la: 1, les: 1, lui: 1, leur: 1 };
-  var FR_AFTER_PRONOUN = { y: 1, en: 1, moi: 1, toi: 1, lui: 1, leur: 1 };
-  function frArticleAt(w, i) {
-    var x = w[i];
-    if (!has(FR_ARTICLE, x)) return null;
-    if (x === "le" || x === "la" || x === "les") {
-      if (i === w.length - 1 || (i > 0 && has(FR_BEFORE_PRONOUN, w[i - 1])) || has(FR_AFTER_PRONOUN, w[i + 1] || "")) return null;
-    }
-    return FR_ARTICLE[x];
-  }
-  // A normalized answer as its words, each with the articles in front of it ("de le" for de la and de l').
-  function frParse(s) {
-    var w = s ? s.split(" ") : [], art = [], words = [], groups = [], cur = [], i;
-    for (i = 0; i < w.length; i++) art[i] = frArticleAt(w, i);
-    for (i = 0; i < w.length - 1; i++) if (w[i] === "de" && art[i + 1] === "le") art[i] = "de";
-    for (i = 0; i < w.length; i++) {
-      if (art[i]) { cur.push(art[i]); continue; }
-      words.push(w[i]); groups.push(cur.join(" ")); cur = [];
-    }
-    if (cur.length) { words.push(""); groups.push(cur.join(" ")); }
-    return { words: words, groups: groups };
-  }
-    // One letter that changes a verb's tense is not a typo (FR-QA-2): an r before -ais, -ait, -aient (imparfait ↔ conditionnel:
-  // mangeais, mangerais) or an i before -ons, -ez (présent or futur ↔ imparfait or conditionnel: irons, irions; devons, devions).
-  function frTense(x, y) {
-    var s = x.length < y.length ? x : y, l = x.length < y.length ? y : x, m;
-    if (l.length !== s.length + 1) return false;
-    m = /^(.{2,})r(ais|ait|aient)$/.exec(l);
-    if (m && s === m[1] + m[2]) return true;
-    m = /^(.{2,})i(ons|ez)$/.exec(l);
-    return !!(m && s === m[1] + m[2]);
-  }
-  // Two normalized answers the same give or take articles left out or added in front of a word, never one article changed
-  // for another (J'achète un pain is not J'achète le pain); with typo, also one typo in one word of five letters or more.
-  function frSame(a, b, typo) {
-    if (a === b) return true;
-    var p = frParse(a), q = frParse(b), typos = 0;
-    if (p.words.length !== q.words.length) return false;
-    for (var i = 0; i < p.words.length; i++) {
-      var x = p.words[i], y = q.words[i];
-      if (x !== y) {
-        if (!typo || typos || y.replace(/'/g, "").length < C.TYPO_MIN || distance(x, y) !== 1 || frTense(x, y)) return false;
-        typos += 1;
-      }
-      if (p.groups[i] && q.groups[i] && p.groups[i] !== q.groups[i]) return false;
-    }
-    return true;
-  }
+  // The French checker is shared with the Turkish course (course-i18n.js, turkish/FR.md 4.5): question forms, ligatures,
+  // î and û, elision, au and aux, articles, accents, the ne of a negation, the tense rule and typos. What it folds of
+  // this course is the Turkmen letters French doesn't write (Aýna = Ayna); ç stays.
+  var FRC = CI.frChecker({ typoMin: C.TYPO_MIN, fold: function (s) { return s.replace(/ä/g, "a").replace(/ž/g, "z").replace(/ň/g, "n").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/ý/g, "y"); } });
+  var frQuestion = FRC.question, frWords = FRC.words, frAccents = FRC.accents, frNoNe = FRC.noNe, frParse = FRC.parse, frSame = FRC.same;
   // A normalized answer with the question particle typed apart joined back to its word: talyp my → talypmy,
   // talyp mydyň → talypmydyň.
   function joinParticle(s) { return s.replace(/(\S) (m[yi](?:d[yi]\S*)?)(?= |$)/g, "$1$2"); }
@@ -570,25 +470,9 @@
     return { verdict: "wrong", canonical: canonical };                                        // 8.
   }
 
-  // Steps 4b to 7 for a French answer (TM-FR.md 7.2): articles → correct; accents, then the ne of a negation → almost;
-  // a rejected answer give or take the same → wrong with its feedback; one typo → almost; otherwise wrong. As in English,
-  // a known mistake is recognized before a typo is forgiven.
-  function checkFr(a, exps, rejected, canonical) {
-    var i, r, steps = [[null, function (x) { return x; }], ["accents", frAccents], ["negation", frNoNe]];
-    for (var k = 0; k < steps.length; k++) {
-      var key = steps[k][1], ka = key(a);
-      for (i = 0; i < exps.length; i++) if (frSame(ka, key(exps[i].n))) {
-        return steps[k][0] ? { verdict: "almost", note: steps[k][0], matched: exps[i].text, canonical: canonical } : { verdict: "correct", matched: exps[i].text, canonical: canonical };
-      }
-    }
-    var na = frNoNe(a);
-    for (i = 0; i < rejected.length; i++) {
-      r = rejected[i];
-      if (frSame(na, frNoNe(norm(r.answer, "fr")))) return { verdict: "wrong", why: r.why, rejected: r.answer, canonical: canonical };
-    }
-    for (i = 0; i < exps.length; i++) if (frSame(na, frNoNe(exps[i].n), true)) return { verdict: "almost", note: "typo", matched: exps[i].text, canonical: canonical };
-    return { verdict: "wrong", canonical: canonical };
-  }
+  // Steps 4b to 7 for a French answer (TM-FR.md 7.2), in the shared checker: articles → correct; accents, then the ne of a
+  // negation → almost; a rejected answer give or take the same → wrong with its feedback; one typo → almost; otherwise wrong.
+  function checkFr(a, exps, rejected, canonical) { return FRC.check(a, exps, rejected, canonical, function (x) { return norm(x, "fr"); }); }
 
   // What a typed answer is checked against, for the exercise types that take text (6.4 defaults; no listen).
   // learner: the language of answers that aren't Turkmen ("en" or "fr"), the edition's unless given.
@@ -1657,42 +1541,11 @@
   var APP = (root && root.document && root.document.documentElement && root.document.documentElement.getAttribute("data-app")) || null;
 
   // The language switch and the French-browser notice (TM-FR.md 3.3), which scripts/turkmen/pages.mjs writes into the
-  // pages (data-tkm-ed): the switch opens the same page, query and hash in the other edition, and stores the choice in
-  // localStorage tkm:v1:edition first ("en" or "fr", outside the progress and its export), so the English hub's
-  // redirect, which reads it, never bounces; the notice shows on an English page to a browser whose first language is
-  // French, until it is closed (tkm:v1:edition-note) or a choice is stored. Nothing happens on a page without them.
-  var ED_KEY = "tkm:v1:edition", ED_NOTE = "tkm:v1:edition-note";
-  function lsGet(k) { try { return root.localStorage.getItem(k); } catch (e) { return null; } }
-  function lsSet(k, v) { try { root.localStorage.setItem(k, v); } catch (e) { /* storage blocked: the switch still works */ } }
-  function editionLinks() {
-    var d = root && root.document;
-    if (!d || !d.querySelectorAll) return;
-    var links = d.querySelectorAll("a[data-tkm-ed]");
-    if (!links.length) return;
-    var target = function (a) { return a.getAttribute("href").replace(/[?#].*$/, "") + root.location.search + root.location.hash; };
-    var refresh = function () { for (var i = 0; i < links.length; i++) links[i].setAttribute("href", target(links[i])); };
-    refresh();
-    root.addEventListener("hashchange", refresh);
-    root.addEventListener("popstate", refresh);
-    for (var i = 0; i < links.length; i++) links[i].addEventListener("click", function (e) {
-      var a = e.currentTarget;
-      lsSet(ED_KEY, a.getAttribute("data-tkm-ed"));
-      a.setAttribute("href", target(a));
-    });
-    var note = d.querySelector('[data-tkm-ed="note"]');
-    if (note && !FR && !lsGet(ED_KEY) && !lsGet(ED_NOTE)) {
-      var langs = (root.navigator && (root.navigator.languages && root.navigator.languages.length ? root.navigator.languages : [root.navigator.language])) || [];
-      if (/^fr(?:-|$)/i.test(String(langs[0] || ""))) {
-        note.hidden = false;
-        var x = note.querySelector("[data-tkm-ed-x]");
-        if (x) x.addEventListener("click", function () { lsSet(ED_NOTE, "closed"); note.hidden = true; });
-      }
-    }
-  }
-  if (root && root.document) {
-    if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", editionLinks);
-    else editionLinks();
-  }
+  // pages (data-tkm-ed): the shared helper (course-i18n.js) makes the switch open the same page, query and hash in the
+  // other edition, and store the choice in localStorage tkm:v1:edition first ("en" or "fr", outside the progress and its
+  // export), so the English hub's redirect, which reads it, never bounces; the notice shows on an English page to a
+  // browser whose first language is French, until it is closed (tkm:v1:edition-note) or a choice is stored.
+  CI.installEditionLinks({ attr: "data-tkm-ed", key: "tkm:v1:edition", note: "tkm:v1:edition-note", fr: FR });
 
   var TKM = {
     C: C, RE: RE, app: APP,

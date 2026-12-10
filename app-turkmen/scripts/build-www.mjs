@@ -49,7 +49,7 @@ const PAGES = ["index.html", "cards.html", "guide.html", "lesson.html", "privacy
 const COURSE_PAGES = ["index.html", "cards.html", "guide.html", "lesson.html"];   // the ones with the course scripts
 const EDITIONS = [{ fr: false, src: "turkmen/", out: "" }, { fr: true, src: "turkmen/fr/", out: "fr/" }];
 const FILES = [
-  "assets/js/turkmen.js", "assets/js/turkmen-account.js",
+  "assets/js/course-i18n.js", "assets/js/turkmen.js", "assets/js/turkmen-account.js",
   "assets/data/turkmen", "assets/fonts",
   "assets/img/favicon.png",
   "assets/img/daily-turkmen-favicon.svg", "assets/img/daily-turkmen-favicon.png",

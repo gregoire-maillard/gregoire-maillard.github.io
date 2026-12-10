@@ -122,7 +122,9 @@ function headerUp(src, what) {
 // gregoiremaillard.com serves the course without them). `up` is "../" one folder down.
 const footerLinks = (up) => `<p style="margin-bottom:6px"><a href="${up}words/">1,000 Turkmen words</a> · <a href="${up}verbs/">100 verbs conjugated</a> · ` +
   `<a href="${up}grammar-cheat-sheet.html">Grammar cheat sheet</a></p>`;
-const addFooterLinks = (src, up, what) => swap(src, /<footer class="dt-foot">/, `<footer class="dt-foot">${footerLinks(up)}`, `footer of ${what}`);
+// FEEDBACK-1: the footer's "Send feedback" button links feedback.html relatively; one folder down it goes up with `up`.
+const feedbackUp = (src, up) => up ? src.replace(/href="feedback\.html"/g, `href="${up}feedback.html"`) : src;
+const addFooterLinks = (src, up, what) => feedbackUp(swap(src, /<footer class="dt-foot">/, `<footer class="dt-foot">${footerLinks(up)}`, `footer of ${what}`), up);
 function one(src, re, what) {
   const m = src.match(new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g")) || [];
   if (m.length !== 1) throw new Error(`template: expected one ${what}, found ${m.length}`);
@@ -390,7 +392,7 @@ try {
       if (!noindex) t = addLd(t, crumbs(trail), id ? "fr/" + id : "turkmen/fr/guide.html");
       return t;
     };
-    const guideSrcFr = headerUp(withFlags(readFileSync(join(FR, "guide.html"), "utf8"), "../", "turkmen/fr/guide.html"), "turkmen/fr/guide.html");
+    const guideSrcFr = feedbackUp(headerUp(withFlags(readFileSync(join(FR, "guide.html"), "utf8"), "../", "turkmen/fr/guide.html"), "turkmen/fr/guide.html"), "../");
     mkdirSync(join(FR, "guides"), { recursive: true });
     for (const u of unitsFr) {
       for (const kind of ["grammar", "culture"]) {

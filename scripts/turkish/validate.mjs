@@ -8,6 +8,11 @@
 //   node scripts/turkish/validate.mjs --examples         validate the JSON examples in turkish/PROJECT.md
 //   node scripts/turkish/validate.mjs --vocab            list the words taught so far, unit by unit
 //   node scripts/turkish/validate.mjs --progress f.json  validate an exported progress file
+//   node scripts/turkish/validate.mjs --lang fr          the French edition (turkish/FR.md 14): assets/data/turkish/fr/
+//                                                        and i18n/fr.json, their parity with the English files, French typography
+//   node scripts/turkish/validate.mjs --lang fr --sync   copy the Turkish of the English files into the French ones
+//   node scripts/turkish/validate.mjs --lang fr --fix    French typography: ’, spaces before ; : ! ? and inside « », œ
+//   --lang all: both editions; --batch (the French batch names, FR-A1-1…), --index, --vocab and --progress also take --lang fr
 //   options: --strict (warnings count as errors), --quiet (hide warnings)
 //
 // The schema definitions below mirror PROJECT.md section 5; change both together and run --examples.
@@ -20,6 +25,7 @@ import path from "path";
 import crypto from "crypto";
 import { fileURLToPath } from "url";
 import { createRequire } from "module";
+import { makeFrText } from "../courses/fr-text.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const DATA = path.join(ROOT, "assets/data/turkish");
@@ -29,7 +35,7 @@ const WORDLIST = path.join(ROOT, "scripts/turkish/wordlist.tsv");
 const rel = p => path.relative(ROOT, p).split(path.sep).join("/");
 
 // ─────────────────────────── command line ───────────────────────────
-const opt = { batch: null, index: false, examples: false, vocab: false, progress: null, strict: false, quiet: false };
+const opt = { batch: null, index: false, examples: false, vocab: false, progress: null, strict: false, quiet: false, lang: "en", sync: false, fix: false };
 {
   const a = process.argv.slice(2);
   for (let i = 0; i < a.length; i++) {
@@ -41,10 +47,15 @@ const opt = { batch: null, index: false, examples: false, vocab: false, progress
     else if (k === "--vocab") opt.vocab = true;
     else if (k === "--strict") opt.strict = true;
     else if (k === "--quiet") opt.quiet = true;
-    else if (k === "-h" || k === "--help") { console.log(fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 12).map(l => l.replace(/^\/\/ ?/, "")).join("\n")); process.exit(0); }
+    else if (k === "--lang") opt.lang = a[++i];
+    else if (k === "--sync") opt.sync = true;
+    else if (k === "--fix") opt.fix = true;
+    else if (k === "-h" || k === "--help") { console.log(fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 17).map(l => l.replace(/^\/\/ ?/, "")).join("\n")); process.exit(0); }
     else { console.error(`Unknown option ${k} (try --help)`); process.exit(2); }
   }
   if ((opt.batch === undefined) || (opt.progress === undefined)) { console.error("--batch and --progress need a value"); process.exit(2); }
+  if (!["en", "fr", "all"].includes(opt.lang)) { console.error("--lang takes en, fr or all"); process.exit(2); }
+  if ((opt.sync || opt.fix) && opt.lang === "en") { console.error("--sync and --fix work on the French edition: add --lang fr"); process.exit(2); }
 }
 
 // ─────────────────────────── reporting ───────────────────────────
@@ -93,6 +104,12 @@ const DOTLESS_OK = ["ırak", "ırk", "ırmak", "ırgat", "ısı", "ısır", "ıs
 // ─────────────────────────── text checks ───────────────────────────
 const trLower = s => s.replace(/İ/g, "i").replace(/I/g, "ı").toLowerCase();
 const fold = s => s.replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u");
+// French answers (FR.md 7.2): the checker the pages use, shared with the Turkmen course (course-i18n.js, loaded with
+// createRequire as the pages load it), with the Turkish letters French doesn't write folded (ç stays)
+const CI = createRequire(import.meta.url)(path.join(ROOT, "assets/js/course-i18n.js"));
+const TYPO_MIN = 5;   // turkish.js C.TYPO_MIN
+const FRC = CI.frChecker({ typoMin: TYPO_MIN, fold: s => s.replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u") });
+const { question: frQuestion, words: frWords, accents: frAccents, noNe: frNoNe, same: frSame } = FRC;
 
 function hygiene(s, where, { multiline = false, spaces = false } = {}) {
   if (s !== s.normalize("NFC")) err(where, "text is not NFC-normalized");
@@ -134,6 +151,7 @@ function checkTr(s, where, { sentence = true, quotes = true } = {}) {
 }
 
 function checkEnText(s, where) { sentenceCase(s, where, "en"); bareId(s, where); }
+function checkFrText(s, where) { sentenceCase(s, where, "fr"); bareId(s, where); }
 
 // Markup (PROJECT.md 5.1) is rendered only in Rich and TrRich fields; in plain fields (Tr, En, prompts, options,
 // accept lists, table cells of type tr and en) an asterisk, a backtick or a link shows as raw characters (QA-2).
@@ -268,7 +286,9 @@ const HAS_BEEN = /(^|\s)(it|that|there|here|what|who|where|how|he|she)'?s been(?
 function norm(s, lang, had) {
   s = s.normalize("NFC").replace(/[’‘ʼ´`]/g, "'").replace(/[“”„"«»]/g, " ");
   s = lang === "tr" ? trLower(s) : s.toLowerCase();
+  if (lang === "fr") s = frQuestion(s);
   s = s.replace(/̇/g, "").replace(/[.,!?;:()…¿¡]/g, " ").replace(/[-–—/]/g, " ");
+  if (lang === "fr") return frWords(s.replace(/\s+/g, " ").trim());   // the shared French checker's (FR.md 7.2)
   s = s.replace(/â/g, "a").replace(/î/g, "i").replace(/û/g, "u").replace(/\s+/g, " ").trim();
   if (lang === "en") {
     s = s.replace(HAS_BEEN, "$1$2 has been");
@@ -410,162 +430,172 @@ const S = {
   when: (test, a, b) => (v, p, cx) => (test(v) ? a : b)(v, p, cx),
 };
 const T = {
-  tr: S.str({ text: "tr" }), en: S.str({ text: "en" }), rich: S.str({ text: "rich" }), trRich: S.str({ text: "trRich" }),
+  tr: S.str({ text: "tr" }), en: S.str({ text: "en" }), fr: S.str({ text: "fr" }), rich: S.str({ text: "rich" }), trRich: S.str({ text: "trRich" }),
   seg: S.str({ text: "seg" }), plain: S.str({ text: "plain" }), cell: S.str({ empty: true, text: "cell" }),
   mono: S.str({ text: "mono" }), // rule lines: aligned with spaces
   opt: S.str({ text: "cell" }),   // mcq, reading and interlude options: checked with their optionsLang (checkOption)
 };
-const lang = S.oneOfLit(["tr", "en"]);
-const dia = S.oneOfLit(["strict", "lenient"]);
-const person = S.oneOfLit(PERSONS);
-const gpId = S.str({ re: RE.gp });
-const gloss = S.obj({ tr: T.tr, en: T.en });
-const reject = S.obj({ answer: T.plain, why: T.rich });
-const isoTime = S.str({ re: RE.iso });
-
-const BLOCK = S.union("type", {
-  p: S.obj({ type: S.lit("p"), text: T.rich }),
-  list: S.obj({ type: S.lit("list"), items: S.arr(T.rich, { min: 1 }), "ordered?": S.bool() }),
-  rule: S.obj({ type: S.lit("rule"), "label?": T.en, lines: S.arr(T.mono, { min: 1 }) }),
-  table: S.obj({ type: S.lit("table"), "caption?": T.rich, head: S.arr(T.rich, { min: 1 }), cols: S.arr(S.oneOfLit(["tr", "seg", "en", "rich"]), { min: 1 }), rows: S.arr(S.arr(T.cell, { min: 1 }), { min: 1 }) }),
-  examples: S.obj({ type: S.lit("examples"), items: S.arr(S.obj({ tr: T.tr, "seg?": S.str(), "gloss?": T.plain, en: T.en, "note?": T.rich }), { min: 1 }) }),
-  paradigm: S.obj({ type: S.lit("paradigm"), "title?": T.rich, rows: S.arr(S.obj({ p: person, tr: T.seg, "en?": T.en }), { min: 2, max: 6 }) }),
-  dialogue: S.obj({ type: S.lit("dialogue"), lines: S.arr(S.obj({ who: T.tr, tr: T.tr, en: T.en }), { min: 2 }) }),
-  callout: S.obj({ type: S.lit("callout"), kind: S.oneOfLit(["tip", "pitfall", "compare", "culture", "history"]), "title?": T.en, text: T.rich }),
-  parallel: S.obj({ type: S.lit("parallel"), tr: T.trRich, en: T.en }),
-  passage: S.obj({ type: S.lit("passage"), tr: T.trRich, "glossary?": S.arr(gloss, { min: 1 }) }),
-  quote: S.obj({ type: S.lit("quote"), tr: T.tr, en: T.en, source: T.en, pd: S.lit(true) }),
-  image: S.obj({ type: S.lit("image"), src: S.str({ re: /^\/assets\/img\/\S+\.(?:webp|png|jpe?g|svg)$/ }), alt: T.en, "caption?": T.rich, "credit?": T.en }),
-  see: S.obj({ type: S.lit("see"), refs: S.arr(S.str(), { min: 1 }), "text?": T.rich }),
-});
-
-const EX_BASE = { id: S.str({ re: RE.exercise }), type: S.oneOfLit(TYPES), "points?": S.arr(gpId, { min: 1, unique: true }), "hint?": T.rich, "explain?": T.rich };
-const mcqQ = S.obj({ q: T.rich, options: S.arr(T.opt, { min: 2, max: 6 }), optionsLang: lang, answer: S.int({ min: 0 }), "explain?": T.rich });
-const EXERCISE = S.union("type", {
-  mcq: S.obj({ ...EX_BASE, question: T.rich, "context?": S.arr(S.obj({ "who?": T.tr, tr: T.tr, "en?": T.en }), { min: 1 }), options: S.arr(T.opt, { min: 2, max: 6 }), optionsLang: lang, answer: S.int({ min: 0 }), "why?": S.map(/^\d+$/, T.rich) }),
-  cloze: S.obj({ ...EX_BASE, text: T.plain, en: T.en, blanks: S.arr(S.when(b => b && typeof b === "object" && "options" in b, S.obj({ options: S.arr(T.tr, { min: 2, max: 6 }), answer: S.int({ min: 0 }) }), S.obj({ accept: S.arr(T.plain, { min: 1 }), "reject?": S.arr(reject, { min: 1 }) })), { min: 1, max: 4 }), "diacritics?": dia }),
-  translate: S.obj({ ...EX_BASE, from: lang, prompt: T.plain, accept: S.arr(T.plain, { min: 1 }), "reject?": S.arr(reject, { min: 1 }), "diacritics?": dia }),
-  wordbank: S.obj({ ...EX_BASE, from: lang, prompt: T.plain, text: T.plain, answer: S.arr(T.plain, { min: 1 }), distractors: S.arr(T.plain, { max: 6 }), "accept?": S.arr(T.plain, { min: 1 }) }),
-  match: S.obj({ ...EX_BASE, pairs: S.arr(S.tuple([T.tr, T.en]), { min: 4, max: 6 }) }),
-  listen: S.obj({ ...EX_BASE, mode: S.oneOfLit(["type", "choose"]), tr: T.tr, en: T.en, "accept?": S.arr(T.plain, { min: 1 }), "options?": S.arr(T.tr, { min: 2, max: 4 }), "answer?": S.int({ min: 0 }), "diacritics?": dia }),
-  conjugate: S.obj({ ...EX_BASE, base: T.tr, form: S.str({ re: RE.slug }), label: T.rich, cells: S.arr(S.obj({ p: person, accept: S.arr(T.plain, { min: 1 }) }), { min: 2, max: 6 }), "diacritics?": dia }),
-  morph: S.obj({ ...EX_BASE, base: T.tr, gloss: T.en, parts: S.arr(T.plain, { min: 2 }), distractors: S.arr(T.plain, { min: 2, max: 6 }), result: T.tr }),
-  reading: S.obj({ ...EX_BASE, "title?": T.tr, passage: T.trRich, "glossary?": S.arr(gloss, { min: 1 }), "translation?": T.en, questions: S.arr(mcqQ, { min: 1, max: 5 }) }),
-  open: S.obj({ ...EX_BASE, task: T.rich, "source?": T.plain, "sourceLang?": lang, models: S.arr(T.plain, { min: 1, max: 3 }), modelsLang: lang, checklist: S.arr(T.rich, { min: 2, max: 6 }) }),
-});
-
-const SCHEMA = {
-  level: S.obj({ id: S.str({ re: RE.level }), cefr: S.oneOfLit(Object.values(CEFR)), title: T.en, summary: T.rich, canDo: S.arr(T.en, { min: 3, max: 6 }), units: S.arr(S.str({ re: RE.unit }), { min: 1, unique: true }) }),
-  unit: S.obj({ id: S.str({ re: RE.unit }), level: S.oneOfLit(LEVELS), order: S.int({ min: 1 }), title: T.en, titleTr: T.tr, summary: T.rich, canDo: S.arr(T.en, { min: 2, max: 5 }), grammarPoints: S.arr(gpId, { min: 1, unique: true }), vocabThemes: S.arr(T.en, { min: 1, max: 6 }), lessons: S.arr(S.str({ re: RE.lesson }), { min: 3, max: 6, unique: true }), grammar: S.str({ re: RE.grammar }), culture: S.str({ re: RE.culture }) }),
-  lesson: S.obj({ id: S.str({ re: RE.lesson }), unit: S.str({ re: RE.unit }), order: S.int({ min: 1 }), title: T.en, goal: T.en, points: S.arr(gpId, { min: 1, unique: true }), "intro?": S.obj({ text: T.rich, "see?": gpId }), vocab: S.arr(S.obj({ tr: T.tr, en: T.en, "pos?": S.oneOfLit(POS), "card?": S.str({ re: RE.card }) }), { max: 12 }), exercises: S.arr(EXERCISE, { min: 1 }) }),
-  exercise: EXERCISE,
-  grammar: S.obj({ id: S.str({ re: RE.grammar }), unit: S.str({ re: RE.unit }), title: T.en, "seoTitle?": S.str({ text: "en", re: /^(?=.*\bTurkish\b).{10,48}$/u }), intro: T.rich, sections: S.arr(S.obj({ point: gpId, title: T.en, blocks: S.arr(BLOCK, { min: 1 }) }), { min: 1 }), summary: S.arr(T.rich, { min: 3, max: 8 }) }),
-  culture: S.obj({ id: S.str({ re: RE.culture }), unit: S.str({ re: RE.unit }), title: T.en, kicker: T.en, format: S.oneOfLit(["en", "parallel", "tr"]), minutes: S.int({ min: 2, max: 10 }), blocks: S.arr(BLOCK, { min: 1 }), vocab: S.arr(gloss, { min: 4, max: 15 }), "questions?": S.arr(mcqQ, { max: 3 }), sources: S.arr(S.obj({ title: T.en, "publisher?": T.en, "url?": S.str({ re: /^https?:\/\/\S+$/ }), "note?": T.en }), { min: 1 }) }),
-  flashcards: S.obj({
-    deck: S.lit("core-1000"), range: S.tuple([S.int({ min: 1, max: 1000 }), S.int({ min: 1, max: 1000 })]), source: T.en,
-    cards: S.arr(S.obj({
-      id: S.str({ re: RE.card }), rank: S.int({ min: 1, max: 1000 }), tr: T.tr, pos: S.oneOfLit(POS), "sense?": S.int({ min: 1, max: 9 }),
-      en: S.arr(T.en, { min: 1, max: 4 }), ex: S.obj({ tr: T.tr, en: T.en }),
-      "forms?": S.obj({ "acc?": T.tr, "poss3?": T.tr, "pl?": T.tr, "aor?": T.tr, "prog?": T.tr, "past?": T.tr, "fut?": T.tr }),
-      "note?": T.rich, "tags?": S.arr(S.str({ re: RE.slug }), { min: 1, unique: true }), "level?": S.oneOfLit(LEVELS), "unit?": S.str({ re: RE.unit }),
-    }), { min: 1 }),
-  }),
-};
-const COURSE_PROGRESS = S.obj({
-  schema: S.lit(1), updated: isoTime,
-  lessons: S.map(RE.lesson, S.obj({ first: S.str({ re: RE.day }), last: isoTime, runs: S.int({ min: 1 }), best: S.num({ min: 0, max: 1 }), xp: S.int({ min: 0 }), "via?": S.lit("test") })),
-  units: S.map(RE.unit, S.obj({ "reviewed?": isoTime, "reviewBest?": S.num({ min: 0, max: 1 }), "tested?": isoTime, "guide?": isoTime, "culture?": isoTime })),
-  mistakes: S.map(RE.exercise, S.obj({ n: S.int({ min: 0 }), ok: S.int({ min: 0 }), last: isoTime })),
-  xp: S.obj({ total: S.int({ min: 0 }), days: S.map(RE.day, S.int({ min: 0 })) }),
-  streak: S.obj({ current: S.int({ min: 0 }), best: S.int({ min: 0 }), last: (v, p, cx) => (v === null ? undefined : S.str({ re: RE.day })(v, p, cx)) }),
-});
-const CARD_STATE = S.obj({ s: S.oneOfLit(["learning", "review", "relearning", "suspended"]), due: S.int({ min: 0 }), ivl: S.num({ min: 0, max: 36500 }), ease: S.num({ min: 1.3, max: 10 }), step: S.int({ min: 0 }), reps: S.int({ min: 0 }), lapses: S.int({ min: 0 }), last: S.int({ min: 0 }), "leech?": S.lit(true), "was?": S.oneOfLit(["learning", "review", "relearning"]) });
-const CARDS_PROGRESS = S.obj({ schema: S.lit(1), updated: isoTime, cards: S.map(/^fc-\d{4}:(?:tr-en|en-tr)$/, CARD_STATE), days: S.map(RE.day, S.obj({ new: S.int({ min: 0 }), reviews: S.int({ min: 0 }), again: S.int({ min: 0 }), "lapses?": S.int({ min: 0 }), "mature?": S.int({ min: 0 }), "matureLapses?": S.int({ min: 0 }), "xp?": S.int({ min: 0 }) })) });
-const SETTINGS = S.obj({ schema: S.lit(1), dailyGoal: S.oneOfLit([10, 20, 30, 50]), newPerDay: S.int({ min: 0, max: 100 }), reviewsPerDay: S.int({ min: 10, max: 9999 }), directions: S.arr(S.oneOfLit(["tr-en", "en-tr"]), { min: 1, max: 2, unique: true }), dayStartHour: S.int({ min: 0, max: 23 }), tts: S.bool(), ttsRate: S.num({ min: 0.5, max: 1.2 }), keyboardBar: S.bool(), unlockAll: S.bool(), onlyTaughtWords: S.bool() });
-SCHEMA.progress = S.obj({ app: S.lit("gregoiremaillard.com/turkish"), schema: S.lit(1), exported: isoTime, course: COURSE_PROGRESS, cards: CARDS_PROGRESS, settings: SETTINGS });
-
-// The Culture page (PROJECT.md 5.11 timeline.json, 5.12 regions.json)
 const REGION_IDS = ["marmara", "aegean", "mediterranean", "central-anatolia", "black-sea", "eastern-anatolia", "southeastern-anatolia"];
 const PROVINCE = /^TR-\d{2}$/;
 const nullable = spec => (v, p, cx) => (v === null ? undefined : spec(v, p, cx));
 const lonLat = S.tuple([S.num({ min: -180, max: 180 }), S.num({ min: -90, max: 90 })]);
 const SHAPE = S.arr(S.arr(S.arr(lonLat, { min: 4 }), { min: 1 }), { min: 1 });
-SCHEMA.timeline = S.obj({
-  eras: S.arr(S.obj({ id: S.str({ re: RE.slug }), title: T.en, dates: T.en, from: nullable(S.int()), to: nullable(S.int()), intro: T.rich }), { min: 1 }),
-  events: S.arr(S.obj({
-    id: S.str({ re: RE.culture }), year: nullable(S.int()), "end?": S.int(), date: T.en, text: T.rich, "legend?": S.lit(true),
-    provinces: S.arr(S.str({ re: PROVINCE }), { unique: true }), "abroad?": T.en,
-    "place?": S.obj({ name: T.en, lat: S.num({ min: -90, max: 90 }), lon: S.num({ min: -180, max: 180 }) }),
-  }), { min: 1 }),
-});
-SCHEMA.regions = S.obj({
-  source: S.obj({ title: T.en, publisher: T.en, version: T.plain, url: S.str({ re: RE.url }), file: S.str({ re: RE.url }), licence: T.en, credit: T.en }),
-  grouping: S.obj({ title: T.en, publisher: T.en, url: S.str({ re: RE.url }), note: T.en }),
-  method: T.en,
-  bbox: S.tuple([S.num({ min: -180, max: 180 }), S.num({ min: -90, max: 90 }), S.num({ min: -180, max: 180 }), S.num({ min: -90, max: 90 })]),
-  regions: S.arr(S.obj({ id: S.oneOfLit(REGION_IDS), en: T.en, tr: T.tr, provinces: S.arr(S.str({ re: PROVINCE }), { min: 1, unique: true }), shape: SHAPE }), { min: 1, max: 7 }),
-  provinces: S.arr(S.obj({ id: S.str({ re: PROVINCE }), name: T.tr, region: S.oneOfLit(REGION_IDS), shape: SHAPE }), { min: 1, max: 81 }),
-});
-
-// The TYS practice test (PROJECT.md 5.13, 6.8, 7.9). TYS: the official test's minutes per section, points and task
-// points, which the practice keeps in proportion.
 const SKILLS = ["reading", "listening", "writing", "speaking"];
 const TYS = { minutes: { reading: 60, listening: 45, writing: 60, speaking: 15 }, total: 180, points: 25, items: { reading: 40, listening: 30 }, tasks: { writing: [10, 15], speaking: [15, 10] } };
-const studyRef = S.str({ re: /^(?:(?:a1|a2|b1|b2|c1|c2)-u\d{2}|gp-[a-z0-9]+(?:-[a-z0-9]+)*)$/ });
-const trCell = S.str({ empty: true, text: "trCell" });
-const EXAM_ITEM = S.obj({
-  type: S.oneOfLit(["tf", "mcq", "gap", "match"]), "q?": T.tr, "options?": S.arr(T.tr, { min: 3, max: 5 }),
-  answer: (v, p, cx) => { if (typeof v !== "boolean" && !(Number.isInteger(v) && v >= 0)) cx.err(p, "expected true, false or an option index"); },
-  explain: T.rich, "review?": S.arr(studyRef, { min: 1, max: 3, unique: true }),
-});
-const EXAM_TEXT = S.obj({
-  kind: T.en, task: T.rich, "title?": T.tr, "text?": T.trRich, "lines?": S.arr(S.obj({ who: T.tr, tr: T.tr }), { min: 2 }),
-  "prep?": S.int({ min: 10, max: 60 }), "choices?": S.arr(T.tr, { min: 3, max: 6 }), items: S.arr(EXAM_ITEM, { min: 1, max: 6 }),
-});
-const EXAM_TASK = S.obj({
-  kind: T.en, points: S.int({ min: 1, max: 25 }), task: T.rich, "prompt?": T.trRich,
-  "table?": S.obj({ caption: T.tr, head: S.arr(trCell, { min: 2 }), rows: S.arr(S.arr(trCell, { min: 2 }), { min: 1 }) }),
-  "questions?": S.arr(T.tr, { min: 1, max: 4 }), "words?": S.tuple([S.int({ min: 10, max: 500 }), S.int({ min: 10, max: 500 })]),
-  "prep?": S.int({ min: 5, max: 120 }), "speak?": S.int({ min: 10, max: 300 }), models: S.arr(T.trRich, { min: 1, max: 4 }),
-});
-SCHEMA.exam = S.obj({
-  id: S.str({ re: /^tys-\d+$/ }), exam: S.lit("tys"), title: T.en, intro: T.rich, minutes: S.num({ min: 5, max: 180 }),
-  format: S.obj({ source: T.en, url: S.str({ re: RE.url }), checked: S.str({ re: RE.day }) }),
-  scale: S.obj({ source: T.en, url: S.str({ re: RE.url }), skillMin: S.num({ min: 0, max: 25 }), bands: S.arr(S.obj({ level: S.oneOfLit(["B2", "C1", "C2"]), min: S.num({ min: 0, max: 100 }) }), { min: 1, max: 3 }) }),
-  sections: S.arr(S.obj({
-    skill: S.oneOfLit(SKILLS), minutes: S.num({ min: 1, max: 60 }), points: S.int({ min: 1, max: 100 }), intro: T.rich,
-    review: S.arr(studyRef, { min: 1, max: 6, unique: true }),
-    parts: S.arr(S.when(x => x && typeof x === "object" && "items" in x, EXAM_TEXT, EXAM_TASK), { min: 1, max: 4 }),
-    "rubric?": S.arr(S.obj({ name: T.en, bands: S.arr(T.rich, { min: 4, max: 4 }) }), { min: 3, max: 5 }),
-  }), { min: 4, max: 4 }),
-});
-
-// The dialogue simulator (PROJECT.md 5.14, 6.9, 7.10)
 const DLG_LEVELS = ["a1", "a2", "b1", "b2"];
-const register = S.oneOfLit(["sen", "siz"]);
-const dlgId = S.str({ re: RE.slug });
-const DLG_REPLY = S.obj({
-  tr: T.tr, en: T.en, "accept?": S.arr(T.plain, { min: 1 }), "register?": register, ok: S.bool(), "why?": T.rich,
-  "next?": dlgId, "react?": S.obj({ tr: T.tr, en: T.en }),
-});
-SCHEMA.dialogue = S.obj({
-  id: S.str({ re: RE.dialogue }), level: S.oneOfLit(DLG_LEVELS), order: S.int({ min: 1, max: 20 }), after: S.str({ re: RE.unit }),
-  title: T.en, titleTr: T.tr, setting: T.rich, goal: T.en, minutes: S.int({ min: 2, max: 8 }),
-  cast: S.arr(S.obj({ id: dlgId, name: T.tr, role: T.en, register, why: T.rich, "pitch?": S.num({ min: 0.6, max: 1.4 }) }), { min: 1, max: 4 }),
-  start: dlgId,
-  nodes: S.arr(S.obj({
-    id: dlgId, who: dlgId, tr: T.tr, en: T.en, "note?": T.rich,
-    "turn?": S.obj({ prompt: T.en, "to?": dlgId, replies: S.arr(DLG_REPLY, { min: 2, max: 4 }) }), "next?": dlgId, "end?": T.en,
-  }), { min: 2 }),
-  phrases: S.arr(S.obj({ tr: T.tr, en: T.en, "note?": T.rich }), { min: 4, max: 8 }),
-  review: S.arr(studyRef, { min: 1, max: 4, unique: true }),
-});
+
+// The schemas, for the English files (L "en") and for the French tree (L "fr", FR.md 5.2: the learner's language is in
+// the "fr" key, and a language value "en" is "fr"). Progress files are the same in both editions.
+const SEO_TITLE = { en: /^(?=.*\bTurkish\b).{10,48}$/u, fr: /^(?=.*(?<![\p{L}])turc(?![\p{L}])).{10,48}$/iu };
+function schemaSet(L) {
+  const TL = T[L];
+  const lang = S.oneOfLit(["tr", L]);
+  const dia = S.oneOfLit(["strict", "lenient"]);
+  const person = S.oneOfLit(PERSONS);
+  const gpId = S.str({ re: RE.gp });
+  const gloss = S.obj({ tr: T.tr, [L]: TL });
+  const reject = S.obj({ answer: T.plain, why: T.rich });
+  const isoTime = S.str({ re: RE.iso });
+
+  const BLOCK = S.union("type", {
+    p: S.obj({ type: S.lit("p"), text: T.rich }),
+    list: S.obj({ type: S.lit("list"), items: S.arr(T.rich, { min: 1 }), "ordered?": S.bool() }),
+    rule: S.obj({ type: S.lit("rule"), "label?": TL, lines: S.arr(T.mono, { min: 1 }) }),
+    table: S.obj({ type: S.lit("table"), "caption?": T.rich, head: S.arr(T.rich, { min: 1 }), cols: S.arr(S.oneOfLit(["tr", "seg", L, "rich"]), { min: 1 }), rows: S.arr(S.arr(T.cell, { min: 1 }), { min: 1 }) }),
+    examples: S.obj({ type: S.lit("examples"), items: S.arr(S.obj({ tr: T.tr, "seg?": S.str(), "gloss?": T.plain, [L]: TL, "note?": T.rich }), { min: 1 }) }),
+    paradigm: S.obj({ type: S.lit("paradigm"), "title?": T.rich, rows: S.arr(S.obj({ p: person, tr: T.seg, [L + "?"]: TL }), { min: 2, max: 6 }) }),
+    dialogue: S.obj({ type: S.lit("dialogue"), lines: S.arr(S.obj({ who: T.tr, tr: T.tr, [L]: TL }), { min: 2 }) }),
+    callout: S.obj({ type: S.lit("callout"), kind: S.oneOfLit(["tip", "pitfall", "compare", "culture", "history"]), "title?": TL, text: T.rich }),
+    parallel: S.obj({ type: S.lit("parallel"), tr: T.trRich, [L]: TL }),
+    passage: S.obj({ type: S.lit("passage"), tr: T.trRich, "glossary?": S.arr(gloss, { min: 1 }) }),
+    quote: S.obj({ type: S.lit("quote"), tr: T.tr, [L]: TL, source: TL, pd: S.lit(true) }),
+    image: S.obj({ type: S.lit("image"), src: S.str({ re: /^\/assets\/img\/\S+\.(?:webp|png|jpe?g|svg)$/ }), alt: TL, "caption?": T.rich, "credit?": TL }),
+    see: S.obj({ type: S.lit("see"), refs: S.arr(S.str(), { min: 1 }), "text?": T.rich }),
+  });
+
+  const EX_BASE = { id: S.str({ re: RE.exercise }), type: S.oneOfLit(TYPES), "points?": S.arr(gpId, { min: 1, unique: true }), "hint?": T.rich, "explain?": T.rich };
+  const mcqQ = S.obj({ q: T.rich, options: S.arr(T.opt, { min: 2, max: 6 }), optionsLang: lang, answer: S.int({ min: 0 }), "explain?": T.rich });
+  const EXERCISE = S.union("type", {
+    mcq: S.obj({ ...EX_BASE, question: T.rich, "context?": S.arr(S.obj({ "who?": T.tr, tr: T.tr, [L + "?"]: TL }), { min: 1 }), options: S.arr(T.opt, { min: 2, max: 6 }), optionsLang: lang, answer: S.int({ min: 0 }), "why?": S.map(/^\d+$/, T.rich) }),
+    cloze: S.obj({ ...EX_BASE, text: T.plain, [L]: TL, blanks: S.arr(S.when(b => b && typeof b === "object" && "options" in b, S.obj({ options: S.arr(T.tr, { min: 2, max: 6 }), answer: S.int({ min: 0 }) }), S.obj({ accept: S.arr(T.plain, { min: 1 }), "reject?": S.arr(reject, { min: 1 }) })), { min: 1, max: 4 }), "diacritics?": dia }),
+    translate: S.obj({ ...EX_BASE, from: lang, prompt: T.plain, accept: S.arr(T.plain, { min: 1 }), "reject?": S.arr(reject, { min: 1 }), "diacritics?": dia }),
+    wordbank: S.obj({ ...EX_BASE, from: lang, prompt: T.plain, text: T.plain, answer: S.arr(T.plain, { min: 1 }), distractors: S.arr(T.plain, { max: 6 }), "accept?": S.arr(T.plain, { min: 1 }) }),
+    match: S.obj({ ...EX_BASE, pairs: S.arr(S.tuple([T.tr, TL]), { min: 4, max: 6 }) }),
+    listen: S.obj({ ...EX_BASE, mode: S.oneOfLit(["type", "choose"]), tr: T.tr, [L]: TL, "accept?": S.arr(T.plain, { min: 1 }), "options?": S.arr(T.tr, { min: 2, max: 4 }), "answer?": S.int({ min: 0 }), "diacritics?": dia }),
+    conjugate: S.obj({ ...EX_BASE, base: T.tr, form: S.str({ re: RE.slug }), label: T.rich, cells: S.arr(S.obj({ p: person, accept: S.arr(T.plain, { min: 1 }) }), { min: 2, max: 6 }), "diacritics?": dia }),
+    morph: S.obj({ ...EX_BASE, base: T.tr, gloss: TL, parts: S.arr(T.plain, { min: 2 }), distractors: S.arr(T.plain, { min: 2, max: 6 }), result: T.tr }),
+    reading: S.obj({ ...EX_BASE, "title?": T.tr, passage: T.trRich, "glossary?": S.arr(gloss, { min: 1 }), "translation?": TL, questions: S.arr(mcqQ, { min: 1, max: 5 }) }),
+    open: S.obj({ ...EX_BASE, task: T.rich, "source?": T.plain, "sourceLang?": lang, models: S.arr(T.plain, { min: 1, max: 3 }), modelsLang: lang, checklist: S.arr(T.rich, { min: 2, max: 6 }) }),
+  });
+
+  const SCHEMA = {
+    level: S.obj({ id: S.str({ re: RE.level }), cefr: S.oneOfLit(Object.values(CEFR)), title: TL, summary: T.rich, canDo: S.arr(TL, { min: 3, max: 6 }), units: S.arr(S.str({ re: RE.unit }), { min: 1, unique: true }) }),
+    unit: S.obj({ id: S.str({ re: RE.unit }), level: S.oneOfLit(LEVELS), order: S.int({ min: 1 }), title: TL, titleTr: T.tr, summary: T.rich, canDo: S.arr(TL, { min: 2, max: 5 }), grammarPoints: S.arr(gpId, { min: 1, unique: true }), vocabThemes: S.arr(TL, { min: 1, max: 6 }), lessons: S.arr(S.str({ re: RE.lesson }), { min: 3, max: 6, unique: true }), grammar: S.str({ re: RE.grammar }), culture: S.str({ re: RE.culture }) }),
+    lesson: S.obj({ id: S.str({ re: RE.lesson }), unit: S.str({ re: RE.unit }), order: S.int({ min: 1 }), title: TL, goal: TL, points: S.arr(gpId, { min: 1, unique: true }), "intro?": S.obj({ text: T.rich, "see?": gpId }), vocab: S.arr(S.obj({ tr: T.tr, [L]: TL, "pos?": S.oneOfLit(POS), "card?": S.str({ re: RE.card }) }), { max: 12 }), exercises: S.arr(EXERCISE, { min: 1 }) }),
+    exercise: EXERCISE,
+    grammar: S.obj({ id: S.str({ re: RE.grammar }), unit: S.str({ re: RE.unit }), title: TL, "seoTitle?": S.str({ text: L, re: SEO_TITLE[L] }), intro: T.rich, sections: S.arr(S.obj({ point: gpId, title: TL, blocks: S.arr(BLOCK, { min: 1 }) }), { min: 1 }), summary: S.arr(T.rich, { min: 3, max: 8 }) }),
+    culture: S.obj({ id: S.str({ re: RE.culture }), unit: S.str({ re: RE.unit }), title: TL, kicker: TL, format: S.oneOfLit([L, "parallel", "tr"]), minutes: S.int({ min: 2, max: 10 }), blocks: S.arr(BLOCK, { min: 1 }), vocab: S.arr(gloss, { min: 4, max: 15 }), "questions?": S.arr(mcqQ, { max: 3 }), sources: S.arr(S.obj({ title: TL, "publisher?": TL, "url?": S.str({ re: /^https?:\/\/\S+$/ }), "note?": TL }), { min: 1 }) }),
+    flashcards: S.obj({
+      deck: S.lit("core-1000"), range: S.tuple([S.int({ min: 1, max: 1000 }), S.int({ min: 1, max: 1000 })]), source: TL,
+      cards: S.arr(S.obj({
+        id: S.str({ re: RE.card }), rank: S.int({ min: 1, max: 1000 }), tr: T.tr, pos: S.oneOfLit(POS), "sense?": S.int({ min: 1, max: 9 }),
+        [L]: S.arr(TL, { min: 1, max: 4 }), ex: S.obj({ tr: T.tr, [L]: TL }),
+        "forms?": S.obj({ "acc?": T.tr, "poss3?": T.tr, "pl?": T.tr, "aor?": T.tr, "prog?": T.tr, "past?": T.tr, "fut?": T.tr }),
+        "note?": T.rich, "tags?": S.arr(S.str({ re: RE.slug }), { min: 1, unique: true }), "level?": S.oneOfLit(LEVELS), "unit?": S.str({ re: RE.unit }),
+      }), { min: 1 }),
+    }),
+  };
+  const COURSE_PROGRESS = S.obj({
+    schema: S.lit(1), updated: isoTime,
+    lessons: S.map(RE.lesson, S.obj({ first: S.str({ re: RE.day }), last: isoTime, runs: S.int({ min: 1 }), best: S.num({ min: 0, max: 1 }), xp: S.int({ min: 0 }), "via?": S.lit("test") })),
+    units: S.map(RE.unit, S.obj({ "reviewed?": isoTime, "reviewBest?": S.num({ min: 0, max: 1 }), "tested?": isoTime, "guide?": isoTime, "culture?": isoTime })),
+    mistakes: S.map(RE.exercise, S.obj({ n: S.int({ min: 0 }), ok: S.int({ min: 0 }), last: isoTime })),
+    xp: S.obj({ total: S.int({ min: 0 }), days: S.map(RE.day, S.int({ min: 0 })) }),
+    streak: S.obj({ current: S.int({ min: 0 }), best: S.int({ min: 0 }), last: (v, p, cx) => (v === null ? undefined : S.str({ re: RE.day })(v, p, cx)) }),
+  });
+  const CARD_STATE = S.obj({ s: S.oneOfLit(["learning", "review", "relearning", "suspended"]), due: S.int({ min: 0 }), ivl: S.num({ min: 0, max: 36500 }), ease: S.num({ min: 1.3, max: 10 }), step: S.int({ min: 0 }), reps: S.int({ min: 0 }), lapses: S.int({ min: 0 }), last: S.int({ min: 0 }), "leech?": S.lit(true), "was?": S.oneOfLit(["learning", "review", "relearning"]) });
+  const CARDS_PROGRESS = S.obj({ schema: S.lit(1), updated: isoTime, cards: S.map(/^fc-\d{4}:(?:tr-en|en-tr|tr-fr|fr-tr)$/, CARD_STATE), days: S.map(RE.day, S.obj({ new: S.int({ min: 0 }), reviews: S.int({ min: 0 }), again: S.int({ min: 0 }), "lapses?": S.int({ min: 0 }), "mature?": S.int({ min: 0 }), "matureLapses?": S.int({ min: 0 }), "xp?": S.int({ min: 0 }) })) });
+  const SETTINGS = S.obj({ schema: S.lit(1), dailyGoal: S.oneOfLit([10, 20, 30, 50]), newPerDay: S.int({ min: 0, max: 100 }), reviewsPerDay: S.int({ min: 10, max: 9999 }), directions: S.arr(S.oneOfLit(["tr-en", "en-tr"]), { min: 1, max: 2, unique: true }), "directionsFr?": S.arr(S.oneOfLit(["tr-fr", "fr-tr"]), { min: 1, max: 2, unique: true }), dayStartHour: S.int({ min: 0, max: 23 }), tts: S.bool(), ttsRate: S.num({ min: 0.5, max: 1.2 }), keyboardBar: S.bool(), unlockAll: S.bool(), onlyTaughtWords: S.bool() });
+  SCHEMA.progress = S.obj({ app: S.lit("gregoiremaillard.com/turkish"), schema: S.lit(1), exported: isoTime, course: COURSE_PROGRESS, cards: CARDS_PROGRESS, settings: SETTINGS });
+
+  // The Culture page (PROJECT.md 5.11 timeline.json, 5.12 regions.json)
+  SCHEMA.timeline = S.obj({
+    eras: S.arr(S.obj({ id: S.str({ re: RE.slug }), title: TL, dates: TL, from: nullable(S.int()), to: nullable(S.int()), intro: T.rich }), { min: 1 }),
+    events: S.arr(S.obj({
+      id: S.str({ re: RE.culture }), year: nullable(S.int()), "end?": S.int(), date: TL, text: T.rich, "legend?": S.lit(true),
+      provinces: S.arr(S.str({ re: PROVINCE }), { unique: true }), "abroad?": TL,
+      "place?": S.obj({ name: TL, lat: S.num({ min: -90, max: 90 }), lon: S.num({ min: -180, max: 180 }) }),
+    }), { min: 1 }),
+  });
+  SCHEMA.regions = S.obj({
+    source: S.obj({ title: TL, publisher: TL, version: T.plain, url: S.str({ re: RE.url }), file: S.str({ re: RE.url }), licence: TL, credit: TL }),
+    grouping: S.obj({ title: TL, publisher: TL, url: S.str({ re: RE.url }), note: TL }),
+    method: TL,
+    bbox: S.tuple([S.num({ min: -180, max: 180 }), S.num({ min: -90, max: 90 }), S.num({ min: -180, max: 180 }), S.num({ min: -90, max: 90 })]),
+    regions: S.arr(S.obj({ id: S.oneOfLit(REGION_IDS), [L]: TL, tr: T.tr, provinces: S.arr(S.str({ re: PROVINCE }), { min: 1, unique: true }), shape: SHAPE }), { min: 1, max: 7 }),
+    provinces: S.arr(S.obj({ id: S.str({ re: PROVINCE }), name: T.tr, region: S.oneOfLit(REGION_IDS), shape: SHAPE }), { min: 1, max: 81 }),
+  });
+
+  // The TYS practice test (PROJECT.md 5.13, 6.8, 7.9). TYS: the official test's minutes per section, points and task
+  // points, which the practice keeps in proportion.
+  const studyRef = S.str({ re: /^(?:(?:a1|a2|b1|b2|c1|c2)-u\d{2}|gp-[a-z0-9]+(?:-[a-z0-9]+)*)$/ });
+  const trCell = S.str({ empty: true, text: "trCell" });
+  const EXAM_ITEM = S.obj({
+    type: S.oneOfLit(["tf", "mcq", "gap", "match"]), "q?": T.tr, "options?": S.arr(T.tr, { min: 3, max: 5 }),
+    answer: (v, p, cx) => { if (typeof v !== "boolean" && !(Number.isInteger(v) && v >= 0)) cx.err(p, "expected true, false or an option index"); },
+    explain: T.rich, "review?": S.arr(studyRef, { min: 1, max: 3, unique: true }),
+  });
+  const EXAM_TEXT = S.obj({
+    kind: TL, task: T.rich, "title?": T.tr, "text?": T.trRich, "lines?": S.arr(S.obj({ who: T.tr, tr: T.tr }), { min: 2 }),
+    "prep?": S.int({ min: 10, max: 60 }), "choices?": S.arr(T.tr, { min: 3, max: 6 }), items: S.arr(EXAM_ITEM, { min: 1, max: 6 }),
+  });
+  const EXAM_TASK = S.obj({
+    kind: TL, points: S.int({ min: 1, max: 25 }), task: T.rich, "prompt?": T.trRich,
+    "table?": S.obj({ caption: T.tr, head: S.arr(trCell, { min: 2 }), rows: S.arr(S.arr(trCell, { min: 2 }), { min: 1 }) }),
+    "questions?": S.arr(T.tr, { min: 1, max: 4 }), "words?": S.tuple([S.int({ min: 10, max: 500 }), S.int({ min: 10, max: 500 })]),
+    "prep?": S.int({ min: 5, max: 120 }), "speak?": S.int({ min: 10, max: 300 }), models: S.arr(T.trRich, { min: 1, max: 4 }),
+  });
+  SCHEMA.exam = S.obj({
+    id: S.str({ re: /^tys-\d+$/ }), exam: S.lit("tys"), title: TL, intro: T.rich, minutes: S.num({ min: 5, max: 180 }),
+    format: S.obj({ source: TL, url: S.str({ re: RE.url }), checked: S.str({ re: RE.day }) }),
+    scale: S.obj({ source: TL, url: S.str({ re: RE.url }), skillMin: S.num({ min: 0, max: 25 }), bands: S.arr(S.obj({ level: S.oneOfLit(["B2", "C1", "C2"]), min: S.num({ min: 0, max: 100 }) }), { min: 1, max: 3 }) }),
+    sections: S.arr(S.obj({
+      skill: S.oneOfLit(SKILLS), minutes: S.num({ min: 1, max: 60 }), points: S.int({ min: 1, max: 100 }), intro: T.rich,
+      review: S.arr(studyRef, { min: 1, max: 6, unique: true }),
+      parts: S.arr(S.when(x => x && typeof x === "object" && "items" in x, EXAM_TEXT, EXAM_TASK), { min: 1, max: 4 }),
+      "rubric?": S.arr(S.obj({ name: TL, bands: S.arr(T.rich, { min: 4, max: 4 }) }), { min: 3, max: 5 }),
+    }), { min: 4, max: 4 }),
+  });
+
+  // The dialogue simulator (PROJECT.md 5.14, 6.9, 7.10)
+  const register = S.oneOfLit(["sen", "siz"]);
+  const dlgId = S.str({ re: RE.slug });
+  const DLG_REPLY = S.obj({
+    tr: T.tr, [L]: TL, "accept?": S.arr(T.plain, { min: 1 }), "register?": register, ok: S.bool(), "why?": T.rich,
+    "next?": dlgId, "react?": S.obj({ tr: T.tr, [L]: TL }),
+  });
+  SCHEMA.dialogue = S.obj({
+    id: S.str({ re: RE.dialogue }), level: S.oneOfLit(DLG_LEVELS), order: S.int({ min: 1, max: 20 }), after: S.str({ re: RE.unit }),
+    title: TL, titleTr: T.tr, setting: T.rich, goal: TL, minutes: S.int({ min: 2, max: 8 }),
+    cast: S.arr(S.obj({ id: dlgId, name: T.tr, role: TL, register, why: T.rich, "pitch?": S.num({ min: 0.6, max: 1.4 }) }), { min: 1, max: 4 }),
+    start: dlgId,
+    nodes: S.arr(S.obj({
+      id: dlgId, who: dlgId, tr: T.tr, [L]: TL, "note?": T.rich,
+      "turn?": S.obj({ prompt: TL, "to?": dlgId, replies: S.arr(DLG_REPLY, { min: 2, max: 4 }) }), "next?": dlgId, "end?": TL,
+    }), { min: 2 }),
+    phrases: S.arr(S.obj({ tr: T.tr, [L]: TL, "note?": T.rich }), { min: 4, max: 8 }),
+    review: S.arr(studyRef, { min: 1, max: 4, unique: true }),
+  });
+
+  return SCHEMA;
+}
+const SCHEMA = schemaSet("en"), SCHEMA_FR = schemaSet("fr");
 
 // Runs a schema, then the text checks it collected. Returns true when the structure is valid.
 function validate(kind, value, file, cx0 = {}) {
   let ok = true;
-  const cx = { file, examples: !!cx0.examples, text: [], err: (p, m) => { ok = false; err(at(cx, p), m); } };
-  SCHEMA[kind](value, "", cx);
+  const cx = { file, examples: !!cx0.examples, lang: cx0.lang || "en", text: [], err: (p, m) => { ok = false; err(at(cx, p), m); } };
+  (cx0.schema || SCHEMA)[kind](value, "", cx);
   for (const [k, s, p] of cx.text) {
     const w = at(cx, p);
     if (k === "plain") { hygiene(s, w); rawMarkup(s, w); }
@@ -573,6 +603,7 @@ function validate(kind, value, file, cx0 = {}) {
     else if (k === "mono") hygiene(s, w, { spaces: true });
     else if (k === "tr") { hygiene(s, w); checkTr(s, w); rawMarkup(s, w); }
     else if (k === "en") { hygiene(s, w); checkEnText(s, w); rawMarkup(s, w); }
+    else if (k === "fr") { hygiene(s, w); checkFrText(s, w); rawMarkup(s, w); }
     else if (k === "rich") { hygiene(s, w); checkRich(s, w, cx); }
     else if (k === "trRich") { hygiene(s, w, { multiline: true }); checkTrRich(s, w, cx); }
     else if (k === "seg") { hygiene(s, w); checkSeg(s, w); }
@@ -680,6 +711,7 @@ function loadContent() {
     if (name.startsWith(".")) continue;
     const full = path.join(DATA, name);
     if (fs.statSync(full).isDirectory()) {
+      if (name === "fr" || name === "i18n") continue;   // the French tree and the interface strings: --lang fr (FR.md 4.4, 5.1)
       if (!(name in DIRS)) { err(rel(full), "unexpected folder"); continue; }
       for (const f of fs.readdirSync(full).sort()) {
         if (f.startsWith(".")) continue;
@@ -1567,6 +1599,698 @@ function pretty(v) {
   });
 }
 
+// ─────────────────────────── the French edition (turkish/FR.md 14) ───────────────────────────
+// --lang fr: the French tree assets/data/turkish/fr/ with the schema rules above (its learner-language key is fr, FR.md
+// 5.2), then its parity with the English files (14.2: the same IDs, types and counts, identical Turkish, the French
+// registry's titles), the interface strings (i18n/fr.json against en.json) and French typography (14.3, warnings).
+// --sync copies the Turkish of the English files into the French ones; --fix applies the typography of the style guide
+// (FR.md 15) to the French text. The checks common to both courses are in scripts/courses/fr-text.mjs (FR.md 4.5).
+const FR_DATA = path.join(DATA, "fr"), I18N = path.join(DATA, "i18n"), FR_SPEC = path.join(ROOT, "turkish/FR.md");
+const APP_CARDS = path.join(ROOT, "app/content/fc-1001-1015.json"), APP_CARDS_FR = path.join(ROOT, "app/content/fr/fc-1001-1015.json");
+const CF = { levels: new Map(), units: new Map(), lessons: new Map(), grammar: new Map(), culture: new Map(), cardFiles: new Map(), cards: new Map(), exams: new Map(), dialogues: new Map(), files: [], timeline: null, regions: null, app: null };
+const FREG = { levels: new Map(), units: new Map(), batches: new Map() };   // FR.md 17.1 titles, 17.2 batches
+const FSTAT = { keys: 0, strings: 0, synced: [], unplaced: [], fixed: [] };
+const isFr = where => /^(?:assets\/data\/turkish\/(?:fr|i18n)\/|app\/content\/fr\/|turkish\/FR\.md|French batch|--batch)/.test(where);
+const LANG_FR = x => (x === "en" ? "fr" : x);   // a language value of an English file, as its French file has it
+const short = v => { const s = JSON.stringify(v); return s === undefined ? "nothing" : s.length > 70 ? s.slice(0, 67) + "…" : s; };
+const nfc = v => JSON.stringify(v === undefined ? null : v).normalize("NFC");
+const FT = makeFrText({ err, warn, hygiene, same, words, expand, norm, frSame, frAccents, frNoNe, FSTAT, rel,
+  lang: "tr", units: "livres?|TL|kuruş", unitsExample: "8 h 30, 50 TL, 25 km", spec: "FR.md", live: "3.5", article: "7.3" });
+const { FR_MASK, frFix, frTypo, untranslated, checkAcceptFr } = FT;
+
+function parseFrRegistry() {
+  FT.parseRegistry({ file: FR_SPEC, from: /^### 17\.1 /m, to: /^### 17\.2 /m, heading: "### 17.1 Titles", section: "17.1", levels: LEVELS, reg: REG, curriculum: "CURRICULUM.md", freg: FREG });
+  // 17.2: | FR-A1-1 | a1-u01, a1-u02, a1-u03, levels/a1 |
+  if (!fs.existsSync(FR_SPEC)) return;
+  const text = fs.readFileSync(FR_SPEC, "utf8"), a = text.search(/^### 17\.2 /m), b = text.search(/^## 18\. /m);
+  if (a < 0) { err(rel(FR_SPEC), "no section “### 17.2 French batches”"); return; }
+  for (const line of text.slice(a, b > a ? b : undefined).split("\n")) {
+    const m = line.match(/^\| (FR-[A-Z0-9-]+) \| ([^|]+?) \|\s*$/);
+    if (m) FREG.batches.set(m[1], m[2].trim());
+  }
+}
+
+// 14.3: Turkish letters in French text outside *…*, lang="tr" and the people's names of the English edition (Ayşe,
+// Işıl…): French writes Istanbul, Izmir, and a Turkish keyboard's ı in a French word is a typo the learner would copy
+let TR_NAMES = null;
+function trNames() {
+  if (TR_NAMES) return TR_NAMES;
+  TR_NAMES = new Set();
+  const take = s => { for (const w of String(s).match(/[\p{L}]+/gu) || []) if (/^\p{Lu}/u.test(w) && /[ğışİçöüĞŞÇÖÜ]/.test(w)) TR_NAMES.add(w); };
+  for (const r of C.dialogues.values()) if (r.ok) for (const p of r.v.cast) take(p.name);
+  for (const r of C.lessons.values()) if (r.ok) for (const e of r.v.exercises) {
+    if ((e.type === "translate" || e.type === "wordbank") && e.from === "tr") (e.accept || []).forEach(take);
+    if (e.type === "listen") take(e.en);
+  }
+  return TR_NAMES;
+}
+function trLetters(s, where) {
+  const plain = String(s).replace(FR_MASK, " ");
+  for (const w of plain.match(/[\p{L}’'-]*[ığşİ][\p{L}’'-]*/gu) || []) {
+    const bare = w.replace(/^[’'-]+|[’'-]+$/g, "").split(/[’']/).find(x => /[ığşİ]/.test(x)) || w;
+    if (trNames().has(bare)) continue;
+    warn(where, `“${w}”: Turkish letters in French text (FR.md 14.3); French writes Istanbul, Izmir, and an ı for i is a typo; Turkish goes in *…*`);
+    return;
+  }
+}
+// 14.3: no new Turkish in French explanations: a *…* span is Turkish of the English edition, or a form the engine builds
+let TR_WORDS = null;
+function englishWords() {
+  if (TR_WORDS) return TR_WORDS;
+  TR_WORDS = new Set();
+  const walk = v => { if (typeof v === "string") for (const x of trLower(v).match(/[\p{L}-]+/gu) || []) TR_WORDS.add(x); else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === "object") Object.values(v).forEach(walk); };
+  for (const m of [C.levels, C.units, C.lessons, C.grammar, C.culture, C.cardFiles, C.exams, C.dialogues]) for (const r of m.values()) walk(r.v);
+  for (const r of [C.timeline, C.regions]) if (r) walk(r.v);
+  return TR_WORDS;
+}
+// a word the engine builds from one of the deck's words (FR.md 14.3: form() for every slug and person, decline()); only
+// the cards whose stem starts the word are tried
+const ENGINE_FORMS = new Map();
+const CASES = [null, "acc", "dat", "loc", "abl", "gen", "ins"];
+function engineBuilds(word) {
+  const w = trLower(word);
+  for (const { c } of C.cards.values()) {
+    const lemma = trLower(c.tr).split(" ")[0], stem = c.pos === "verb" ? lemma.replace(/m[ae]k$/, "") : lemma;
+    if (!w.startsWith(stem.slice(0, Math.max(2, Math.min(3, stem.length - 1))))) continue;
+    if (!ENGINE_FORMS.has(c.id)) {
+      const set = new Set(), add = t => { for (const x of trLower(t).match(/[\p{L}-]+/gu) || []) set.add(x); };
+      if (c.pos === "verb") for (const f of MORPH.forms()) for (const p of PERSONS) {
+        let r = null;
+        try { r = MORPH.form(f.slug, c.tr, p); } catch (e) { r = null; }
+        if (r && r.variants) r.variants.forEach(add);
+      } else for (const pl of [false, true]) for (const poss of [null, ...PERSONS]) for (const cs of CASES) {
+        try { add(MORPH.decline(lemma, { pl, poss, case: cs }).text); } catch (e) { /* not modelled */ }
+      }
+      ENGINE_FORMS.set(c.id, set);
+    }
+    if (ENGINE_FORMS.get(c.id).has(w)) return true;
+  }
+  return false;
+}
+function newTurkish(s, where) {
+  for (const m of String(s).matchAll(/(?<!\*)\*([^*\n]+)\*(?!\*)/g)) {
+    const ws = (trLower(m[1]).match(/[\p{L}-]+/gu) || []).filter(x => !/^-/.test(x));
+    const odd = ws.filter(x => !englishWords().has(x));
+    if (odd.length && odd.some(x => !engineBuilds(x))) warn(where, `*${m[1]}*: Turkish that the English edition doesn't have; quote its Turkish rather than adding to it (FR.md 14.3)`);
+  }
+}
+
+// ── the French tree ──
+function loadFrench() {
+  if (fs.existsSync(FR_DATA)) for (const name of fs.readdirSync(FR_DATA).sort()) {
+    if (name.startsWith(".")) continue;
+    const full = path.join(FR_DATA, name);
+    if (fs.statSync(full).isDirectory()) {
+      if (!(name in DIRS)) { err(rel(full), "unexpected folder"); continue; }
+      for (const f of fs.readdirSync(full).sort()) {
+        if (f.startsWith(".")) continue;
+        const fp = path.join(full, f);
+        if (!f.endsWith(".json") || fs.statSync(fp).isDirectory()) { err(rel(fp), "unexpected file"); continue; }
+        if (!fs.existsSync(path.join(DATA, name, f))) { err(rel(fp), `has no English file (${rel(path.join(DATA, name, f))}): the French tree has the English file names (FR.md 5.1)`); continue; }
+        loadFrFile(DIRS[name], fp);
+      }
+    } else if (name in ROOT_FILES) loadFrFile(ROOT_FILES[name], full);
+    else if (name !== "index.json") err(rel(full), "unexpected file");
+  }
+  // the app's 15 extra cards in French (FR.md 13.2, 14.2): a card file of its own
+  if (fs.existsSync(APP_CARDS_FR)) loadFrFile("flashcards", APP_CARDS_FR, APP_CARDS);
+}
+function loadFrFile(kind, fp, enPath) {
+  const label = rel(fp), raw = fs.readFileSync(fp, "utf8");
+  if (!enPath) CF.files.push([label, raw]);
+  if (raw.charCodeAt(0) === 0xfeff) err(label, "starts with a byte-order mark");
+  let v;
+  try { v = JSON.parse(raw); } catch (e) { err(label, `invalid JSON: ${e.message}`); return; }
+  const base = path.basename(fp, ".json"), ok = validate(kind, v, label, { schema: SCHEMA_FR, lang: "fr" });
+  const expect = { level: base, unit: base, lesson: base, grammar: `${base}-grammar`, culture: `${base}-culture`, exam: base, dialogue: base }[kind];
+  if (expect && v && v.id !== expect) { err(label, `id “${v.id}” should be “${expect}” to match the file name`); return; }
+  const rec = { v, file: label, ok, fp, en: enPath || path.join(DATA, path.relative(FR_DATA, fp)) };
+  if (enPath) { CF.app = rec; if (ok) for (const c of v.cards) CF.cards.set(c.id, { c, file: label, app: true }); return; }
+  if (kind === "timeline" || kind === "regions") { CF[kind] = rec; return; }
+  const id = v && v.id, map = { level: CF.levels, unit: CF.units, lesson: CF.lessons, grammar: CF.grammar, culture: CF.culture, exam: CF.exams, dialogue: CF.dialogues }[kind];
+  if (kind === "flashcards") { CF.cardFiles.set(label, rec); if (ok) for (const c of v.cards) CF.cards.set(c.id, { c, file: label }); }
+  else if (map) map.set(kind === "grammar" || kind === "culture" ? base : id || base, rec);
+}
+
+// A walker over a French file and its English file: eq (the same value), tr (Turkish, identical after NFC; --sync
+// copies it), fr (French text: typography, untranslated, Turkish letters, new Turkish; --fix rewrites it), len (the
+// same number of items).
+function frWalker(file, mode) {
+  const W = { dirty: false };
+  const at2 = p => (p ? `${file} › ${p}` : file);
+  W.eq = (a, b, p, what) => {
+    if (same(a, b)) return true;
+    if (mode.sync) FSTAT.unplaced.push(`${at2(p)}: ${what || "value"} ${short(b)}, English ${short(a)}`);
+    else err(at2(p), `${what || "value"} ${short(b)} differs from the English file's ${short(a)}`);
+    return false;
+  };
+  W.len = (a, b, p) => W.eq((a || []).length, (b || []).length, p, "number of items") && !!a;
+  W.tr = (eo, fo, k, p) => {
+    const a = eo ? eo[k] : undefined, b = fo ? fo[k] : undefined;
+    if (nfc(a) === nfc(b)) return;
+    if (mode.sync && fo && a !== undefined) { fo[k] = JSON.parse(JSON.stringify(a)); W.dirty = true; FSTAT.synced.push(at2(p)); return; }
+    if (mode.sync) { FSTAT.unplaced.push(`${at2(p)}: ${a === undefined ? "Turkish the English file doesn't have" : "no place for the English Turkish"}`); return; }
+    err(at2(p), a === undefined ? `Turkish ${short(b)} that the English file doesn't have` : b === undefined ? `missing: the English file has ${short(a)} (run --sync)` : `Turkish differs from the English file: ${short(b)}, English ${short(a)} (run --sync)`);
+  };
+  // o.rich: Rich text (new Turkish checked); o.need: the English counterpart is required here too
+  W.fr = (fo, k, ea, p, o = {}) => {
+    const b = fo ? fo[k] : undefined;
+    if (b === undefined) { if (o.need && ea !== undefined && !mode.sync && !mode.fix) err(at2(p), "missing: the English file has it"); return; }
+    const list = Array.isArray(b) ? b : [b];
+    list.forEach((s, i) => {
+      if (typeof s !== "string") return;
+      const pi = Array.isArray(b) ? `${p}[${i}]` : p, e = Array.isArray(ea) ? ea[i] : Array.isArray(b) ? undefined : ea;
+      if (mode.fix) {
+        const f = frFix(s);
+        if (f !== s) { if (Array.isArray(b)) b[i] = f; else fo[k] = f; W.dirty = true; FSTAT.fixed.push(at2(pi)); }
+        return;
+      }
+      if (mode.sync) return;
+      frTypo(s, at2(pi)); untranslated(s, e, at2(pi)); trLetters(s, at2(pi));
+      if (o.rich) newTurkish(s, at2(pi));
+    });
+  };
+  return W;
+}
+
+// options and answers on the side of their language: Turkish identical, French translated and all different
+function frOptions(e, f, k, lang, p, W) {
+  if (lang === "tr") { W.tr(e, f, k, p); return; }
+  if (W.len(e[k], f[k], p)) W.fr(f, k, e[k], p, { rich: true });
+  if (!W.mode) dupes((f[k] || []).map(o => norm(o, "fr")), `${W.file} › ${p}`);
+}
+function frRejects(e, f, side, p, W) {
+  if (side === "tr") {
+    if ((e.reject || f.reject) && W.len(e.reject, f.reject, `${p}.reject`)) e.reject.forEach((r, i) => { W.tr(r, f.reject[i], "answer", `${p}.reject[${i}].answer`); W.fr(f.reject[i], "why", r.why, `${p}.reject[${i}].why`, { rich: true }); });
+  } else (f.reject || []).forEach((r, i) => { W.fr(r, "answer", undefined, `${p}.reject[${i}].answer`); W.fr(r, "why", undefined, `${p}.reject[${i}].why`, { rich: true }); });
+}
+
+function parityExercise(e, f, p, W) {
+  if (!W.eq(e.type, f.type, `${p}.type`, "type")) return;
+  W.eq(e.points, f.points, `${p}.points`, "points"); W.eq(e.diacritics, f.diacritics, `${p}.diacritics`, "diacritics");
+  W.fr(f, "hint", e.hint, `${p}.hint`, { rich: true });
+  W.fr(f, "explain", e.explain, `${p}.explain`, { rich: true, need: true });
+  const w = `${W.file} › ${p}`;
+  switch (e.type) {
+    case "mcq": {
+      W.fr(f, "question", e.question, `${p}.question`, { rich: true });
+      W.eq(LANG_FR(e.optionsLang), f.optionsLang, `${p}.optionsLang`, "optionsLang");
+      frOptions(e, f, "options", e.optionsLang, `${p}.options`, W);
+      W.eq(e.answer, f.answer, `${p}.answer`, "answer");
+      if (W.eq(!!e.context, !!f.context, `${p}.context`, "context") && e.context && W.len(e.context, f.context, `${p}.context`))
+        e.context.forEach((c, i) => { const q = `${p}.context[${i}]`, g = f.context[i]; W.tr(c, g, "who", `${q}.who`); W.tr(c, g, "tr", `${q}.tr`); W.fr(g, "fr", c.en, `${q}.fr`, { need: true }); });
+      for (const k of Object.keys(f.why || {})) {
+        if (Number(k) >= (f.options || []).length) err(`${w}.why.${k}`, "no such option");
+        if (Number(k) === f.answer) err(`${w}.why.${k}`, "why is for wrong options; use explain for the right one");
+        W.fr(f.why, k, (e.why || {})[k], `${p}.why.${k}`, { rich: true });
+      }
+      break;
+    }
+    case "cloze": {
+      W.tr(e, f, "text", `${p}.text`); W.fr(f, "fr", e.en, `${p}.fr`);
+      if (W.len(e.blanks, f.blanks, `${p}.blanks`)) e.blanks.forEach((b, i) => {
+        const q = `${p}.blanks[${i}]`, g = f.blanks[i];
+        if (!W.eq("options" in b, "options" in g, q, "kind of blank (options or typed)")) return;
+        if ("options" in b) { W.tr(b, g, "options", `${q}.options`); W.eq(b.answer, g.answer, `${q}.answer`, "answer"); }
+        else { W.tr(b, g, "accept", `${q}.accept`); frRejects(b, g, "tr", q, W); }
+      });
+      break;
+    }
+    case "translate": {
+      W.eq(LANG_FR(e.from), f.from, `${p}.from`, "from");
+      if (e.from === "tr") { W.tr(e, f, "prompt", `${p}.prompt`); W.fr(f, "accept", e.accept, `${p}.accept`); frRejects(e, f, "fr", p, W); if (!W.mode) checkAcceptFr(f.accept, w, f.reject); }
+      else { W.fr(f, "prompt", e.prompt, `${p}.prompt`); W.tr(e, f, "accept", `${p}.accept`); frRejects(e, f, "tr", p, W); }
+      break;
+    }
+    case "wordbank": {
+      W.eq(LANG_FR(e.from), f.from, `${p}.from`, "from");
+      if (e.from !== "tr") { W.fr(f, "prompt", e.prompt, `${p}.prompt`); for (const k of ["text", "answer", "distractors", "accept"]) W.tr(e, f, k, `${p}.${k}`); break; }
+      W.tr(e, f, "prompt", `${p}.prompt`);
+      for (const k of ["text", "answer", "distractors", "accept"]) W.fr(f, k, e[k] === undefined ? undefined : null, `${p}.${k}`);
+      if (W.mode || !Array.isArray(f.answer) || !Array.isArray(f.distractors) || typeof f.text !== "string") break;
+      [...f.answer, ...f.distractors].forEach(t => {
+        if (/\s/.test(t)) warn(`${w}.tiles`, `tile “${t}” contains a space; tiles are single words`);
+        if (/[.,!?;:…"“”«»]/.test(t)) warn(`${w}.tiles`, `tile “${t}” contains punctuation`);
+      });
+      if (norm(f.text, "fr") !== norm(f.answer.join(" "), "fr")) err(`${w}.answer`, `tiles “${f.answer.join(" ")}” do not spell the text “${f.text}”`);
+      const answerTiles = new Set(f.answer.map(t => norm(t, "fr")));
+      for (const d of f.distractors) if (answerTiles.has(norm(d, "fr"))) err(`${w}.distractors`, `distractor “${d}” is also an answer tile`);
+      const pool = [...f.answer, ...f.distractors].flatMap(t => norm(t, "fr").split(" "));   // « au » is à + le
+      (f.accept || []).forEach((a, i) => {
+        const left = [...pool];
+        for (const tok of norm(a, "fr").split(" ")) { const j = left.indexOf(tok); if (j < 0) { err(`${w}.accept[${i}]`, `“${a}” uses “${tok}”, which is not a tile`); break; } left.splice(j, 1); }
+      });
+      break;
+    }
+    case "match": {
+      if (W.len(e.pairs, f.pairs, `${p}.pairs`)) e.pairs.forEach((x, i) => { W.tr(x, f.pairs[i], 0, `${p}.pairs[${i}][0]`); W.fr(f.pairs[i], 1, x[1], `${p}.pairs[${i}][1]`); });
+      if (!W.mode) dupes((f.pairs || []).map(x => norm(String(x[1]), "fr")), `${w}.pairs (French side)`);
+      break;
+    }
+    case "listen": {   // 14.2: every field but fr identical
+      for (const k of ["mode", "tr", "accept", "options", "answer"]) (k === "mode" || k === "answer" ? W.eq(e[k], f[k], `${p}.${k}`, k) : W.tr(e, f, k, `${p}.${k}`));
+      W.fr(f, "fr", e.en, `${p}.fr`, { need: true });
+      break;
+    }
+    case "conjugate": {
+      W.tr(e, f, "base", `${p}.base`); W.eq(e.form, f.form, `${p}.form`, "form"); W.fr(f, "label", e.label, `${p}.label`, { rich: true });
+      if (W.len(e.cells, f.cells, `${p}.cells`)) e.cells.forEach((c, i) => { W.eq(c.p, f.cells[i].p, `${p}.cells[${i}].p`, "person"); W.tr(c, f.cells[i], "accept", `${p}.cells[${i}].accept`); });
+      break;
+    }
+    case "morph": {
+      for (const k of ["base", "parts", "distractors", "result"]) W.tr(e, f, k, `${p}.${k}`);
+      W.fr(f, "gloss", e.gloss, `${p}.gloss`);
+      break;
+    }
+    case "reading": {
+      W.tr(e, f, "title", `${p}.title`); W.tr(e, f, "passage", `${p}.passage`);
+      frGlossary(e.glossary, f.glossary, `${p}.glossary`, W);
+      W.fr(f, "translation", e.translation, `${p}.translation`, { need: true });
+      if (W.len(e.questions, f.questions, `${p}.questions`)) e.questions.forEach((q, i) => parityQuestion(q, f.questions[i], `${p}.questions[${i}]`, W));
+      break;
+    }
+    case "open": {   // 14.2: sourceLang and modelsLang follow the English ("tr" stays, "en" becomes "fr")
+      W.fr(f, "task", e.task, `${p}.task`, { rich: true }); W.fr(f, "checklist", e.checklist, `${p}.checklist`, { rich: true });
+      for (const [k, l] of [["source", "sourceLang"], ["models", "modelsLang"]]) {
+        W.eq(LANG_FR(e[l]), f[l], `${p}.${l}`, l);
+        if (e[l] === "tr") W.tr(e, f, k, `${p}.${k}`); else W.fr(f, k, e[k], `${p}.${k}`);
+      }
+      break;
+    }
+  }
+}
+function parityQuestion(q, g, p, W) {
+  W.fr(g, "q", q.q, `${p}.q`, { rich: true }); W.fr(g, "explain", q.explain, `${p}.explain`, { rich: true, need: true });
+  W.eq(LANG_FR(q.optionsLang), g.optionsLang, `${p}.optionsLang`, "optionsLang");
+  frOptions(q, g, "options", q.optionsLang, `${p}.options`, W);
+  W.eq(q.answer, g.answer, `${p}.answer`, "answer");
+}
+function frGlossary(a, b, p, W) {
+  if (!W.eq(!!a, !!b, p, "glossary") || !a || !W.len(a, b, p)) return;
+  a.forEach((x, i) => { W.tr(x, b[i], "tr", `${p}[${i}].tr`); W.fr(b[i], "fr", x.en, `${p}[${i}].fr`); });
+  if (!W.mode) dupes(b.map(x => norm(String(x.fr), "fr")), `${W.file} › ${p} (French side)`);
+}
+
+// Guides and interludes (FR.md 6): the blocks with Turkish in them are kept, in their section and in the English order,
+// with identical Turkish; the other blocks are written in French, and may be added, dropped or reordered.
+const TR_BLOCKS = new Set(["examples", "paradigm", "dialogue", "parallel", "passage", "quote"]);
+const trBlock = b => !!b && (TR_BLOCKS.has(b.type) || (b.type === "table" && Array.isArray(b.cols) && b.cols.some(c => c === "tr" || c === "seg")));
+function parityBlocks(eb, fb, p, W) {
+  const E = (eb || []).map((b, i) => [b, i]).filter(([b]) => trBlock(b)), F = (fb || []).map((b, i) => [b, i]).filter(([b]) => trBlock(b));
+  W.eq(E.map(([b]) => b.type), F.map(([b]) => b.type), p, "the blocks with Turkish (examples, paradigm, dialogue, parallel, passage, quote, tables with Turkish), in order:");
+  E.forEach(([b], j) => {
+    if (!F[j] || F[j][0].type !== b.type) return;
+    const [f, fi] = F[j], q = `${p}[${fi}]`;
+    switch (b.type) {
+      case "examples":
+        if (W.len(b.items, f.items, `${q}.items`)) b.items.forEach((x, k) => {
+          const r = `${q}.items[${k}]`, y = f.items[k];
+          W.tr(x, y, "tr", `${r}.tr`); W.tr(x, y, "seg", `${r}.seg`); W.fr(y, "fr", x.en, `${r}.fr`);
+          W.fr(y, "gloss", x.gloss, `${r}.gloss`); W.fr(y, "note", x.note, `${r}.note`, { rich: true });
+        });
+        break;
+      case "paradigm":
+        W.fr(f, "title", b.title, `${q}.title`, { rich: true });
+        if (W.len(b.rows, f.rows, `${q}.rows`)) b.rows.forEach((x, k) => { W.eq(x.p, f.rows[k].p, `${q}.rows[${k}].p`, "person"); W.tr(x, f.rows[k], "tr", `${q}.rows[${k}].tr`); W.fr(f.rows[k], "fr", x.en, `${q}.rows[${k}].fr`, { need: true }); });
+        break;
+      case "dialogue":
+        if (W.len(b.lines, f.lines, `${q}.lines`)) b.lines.forEach((x, k) => { W.tr(x, f.lines[k], "who", `${q}.lines[${k}].who`); W.tr(x, f.lines[k], "tr", `${q}.lines[${k}].tr`); W.fr(f.lines[k], "fr", x.en, `${q}.lines[${k}].fr`); });
+        break;
+      case "parallel": W.tr(b, f, "tr", `${q}.tr`); W.fr(f, "fr", b.en, `${q}.fr`); break;
+      case "passage": W.tr(b, f, "tr", `${q}.tr`); frGlossary(b.glossary, f.glossary, `${q}.glossary`, W); break;
+      case "quote": W.tr(b, f, "tr", `${q}.tr`); W.fr(f, "fr", b.en, `${q}.fr`); W.fr(f, "source", b.source, `${q}.source`); W.eq(b.pd, f.pd, `${q}.pd`, "pd"); break;
+      case "table": {
+        if (!W.eq(b.cols.map(LANG_FR), f.cols, `${q}.cols`, "cols")) break;
+        W.fr(f, "caption", b.caption, `${q}.caption`, { rich: true }); W.fr(f, "head", b.head, `${q}.head`, { rich: true });
+        if (W.len(b.rows, f.rows, `${q}.rows`)) b.rows.forEach((row, r) => b.cols.forEach((c, k) => {
+          const cp = `${q}.rows[${r}][${k}]`;
+          if (c === "tr" || c === "seg") W.tr(row, f.rows[r], k, cp); else W.fr(f.rows[r], k, row[k], cp, { rich: c === "rich" });
+        }));
+        break;
+      }
+    }
+  });
+  (fb || []).forEach((f, i) => { if (!trBlock(f)) proseBlock(f, `${p}[${i}]`, W); });
+}
+function proseBlock(b, q, W) {
+  if (!b || typeof b !== "object") return;
+  if (b.type === "p" || b.type === "callout" || b.type === "see") W.fr(b, "text", undefined, `${q}.text`, { rich: true });
+  if (b.type === "callout" || b.type === "rule") W.fr(b, b.type === "rule" ? "label" : "title", undefined, `${q}.${b.type === "rule" ? "label" : "title"}`);
+  if (b.type === "list") W.fr(b, "items", undefined, `${q}.items`, { rich: true });
+  if (b.type === "image") { W.fr(b, "alt", undefined, `${q}.alt`); W.fr(b, "caption", undefined, `${q}.caption`, { rich: true }); W.fr(b, "credit", undefined, `${q}.credit`); }
+  if (b.type === "table") { W.fr(b, "caption", undefined, `${q}.caption`, { rich: true }); W.fr(b, "head", undefined, `${q}.head`, { rich: true }); }
+}
+
+// 14.3: a reply's French addresses with tu while its register is siz, or with vous while it is sen
+const FR_TU = /(?<![\p{L}])(?:tu|te|t’|t'|toi|ton|ta|tes)(?![\p{L}])/iu, FR_VOUS = /(?<![\p{L}])(?:vous|votre|vos)(?![\p{L}])/iu;
+function frRegister(s, register, where) {
+  if (!register || typeof s !== "string") return;
+  const plain = s.replace(FR_MASK, " ");
+  if (register === "siz" && FR_TU.test(plain) && !FR_VOUS.test(plain)) warn(where, `its French says tu, but its register is siz: say vous (FR.md 14.3)`);
+  if (register === "sen" && FR_VOUS.test(plain) && !FR_TU.test(plain)) warn(where, `its French says vous, but its register is sen: say tu (FR.md 14.3)`);
+}
+// 14.3: the French shapes of a timeline date (1928, vers 660 av. J.-C., années 1550, XVIe siècle, début du IIe siècle,
+// XVe–XVIe siècle, 1919–1923, Aujourd’hui): its years, as dateParts gives them for the English
+const ROMAN = { I: 1, V: 5, X: 10, L: 50, C: 100 };
+const roman = r => { let n = 0; for (let i = 0; i < r.length; i++) { const a = ROMAN[r[i]], b = ROMAN[r[i + 1]] || 0; n += a < b ? -a : a; } return n; };
+function frDateParts(date) {
+  const bce = /\s*av\. J\.-C\.$/.test(date);
+  const parts = date.replace(/\s*av\. J\.-C\.$/, "").split("–");
+  if (parts.length > 2) return null;
+  const centuryWord = /\bsiècle$/.test(parts[parts.length - 1]);
+  const out = [];
+  for (const raw of parts) {
+    const t = raw.replace(/^(?:vers|début du|fin du|milieu du|à partir du|à partir de)\s+/, "").replace(/\s*siècle$/, "").trim();
+    let m, lo, hi, tokens;
+    if ((m = t.match(/^([IVXLC]+)(?:e|er)$/)) && centuryWord) {
+      const c = roman(m[1]);
+      if (!c || (m[0].endsWith("er") !== (c === 1))) return null;
+      [lo, hi] = [(c - 1) * 100 + 1, c * 100]; tokens = [m[0]];
+    } else if ((m = t.match(/^années (\d{3,4})$/))) { [lo, hi] = [Number(m[1]), Number(m[1]) + 9]; tokens = [m[1]]; }
+    else if ((m = t.match(/^(\d{1,5})$/))) { [lo, hi] = [Number(m[1]), Number(m[1])]; tokens = [m[1]]; }
+    else return null;
+    if (bce) [lo, hi] = [-hi, -lo];
+    out.push({ lo, hi, tokens });
+  }
+  return out;
+}
+
+function parityFile(kind, en, fr, file, mode) {
+  const W = frWalker(file, mode);
+  W.file = file; W.mode = mode.sync || mode.fix;
+  switch (kind) {
+    case "level":
+      for (const k of ["id", "cefr", "units"]) W.eq(en[k], fr[k], k, k);
+      W.fr(fr, "title", en.title, "title"); W.fr(fr, "summary", en.summary, "summary", { rich: true }); W.fr(fr, "canDo", en.canDo, "canDo");
+      break;
+    case "unit":
+      for (const k of ["id", "level", "order", "grammarPoints", "lessons", "grammar", "culture"]) W.eq(en[k], fr[k], k, k);
+      W.tr(en, fr, "titleTr", "titleTr");
+      W.fr(fr, "title", en.title, "title"); W.fr(fr, "summary", en.summary, "summary", { rich: true });
+      W.fr(fr, "canDo", en.canDo, "canDo"); W.fr(fr, "vocabThemes", en.vocabThemes, "vocabThemes");
+      break;
+    case "lesson":
+      for (const k of ["id", "unit", "order", "points"]) W.eq(en[k], fr[k], k, k);
+      W.fr(fr, "title", en.title, "title"); W.fr(fr, "goal", en.goal, "goal");
+      if (W.eq(!!en.intro, !!fr.intro, "intro", "intro") && en.intro) { W.eq(en.intro.see, fr.intro.see, "intro.see", "intro.see"); W.fr(fr.intro, "text", en.intro.text, "intro.text", { rich: true }); }
+      if (W.len(en.vocab, fr.vocab, "vocab")) en.vocab.forEach((v, i) => {
+        const g = fr.vocab[i]; W.tr(v, g, "tr", `vocab[${i}].tr`); W.eq(v.pos, g.pos, `vocab[${i}].pos`, "pos"); W.eq(v.card, g.card, `vocab[${i}].card`, "card"); W.fr(g, "fr", v.en, `vocab[${i}].fr`);
+      });
+      if (W.len(en.exercises, fr.exercises, "exercises")) en.exercises.forEach((e, i) => { if (W.eq(e.id, fr.exercises[i].id, `exercises[${i}].id`, "id")) parityExercise(e, fr.exercises[i], `exercises[${i}]`, W); });
+      break;
+    case "grammar":
+      W.eq(en.id, fr.id, "id", "id"); W.eq(en.unit, fr.unit, "unit", "unit");
+      W.fr(fr, "title", en.title, "title"); W.fr(fr, "seoTitle", en.seoTitle, "seoTitle");
+      if (en.seoTitle && !fr.seoTitle && !W.mode) warn(file, "the English guide has a seoTitle: give the French one its own (with « turc », 10–48 characters)");
+      W.fr(fr, "intro", en.intro, "intro", { rich: true }); W.fr(fr, "summary", undefined, "summary", { rich: true });
+      if (W.len(en.sections, fr.sections, "sections")) en.sections.forEach((s, i) => {
+        const g = fr.sections[i];
+        W.eq(s.point, g.point, `sections[${i}].point`, "point"); W.fr(g, "title", s.title, `sections[${i}].title`);
+        parityBlocks(s.blocks, g.blocks, `sections[${i}].blocks`, W);
+      });
+      break;
+    case "culture":
+      W.eq(en.id, fr.id, "id", "id"); W.eq(en.unit, fr.unit, "unit", "unit"); W.eq(LANG_FR(en.format), fr.format, "format", "format");
+      W.fr(fr, "title", en.title, "title"); W.fr(fr, "kicker", en.kicker, "kicker");
+      parityBlocks(en.blocks, fr.blocks, "blocks", W);
+      frGlossary(en.vocab, fr.vocab, "vocab", W);
+      if (W.len(en.questions || [], fr.questions || [], "questions")) (en.questions || []).forEach((q, i) => parityQuestion(q, fr.questions[i], `questions[${i}]`, W));
+      (fr.sources || []).forEach((s, i) => { W.fr(s, "note", undefined, `sources[${i}].note`); });
+      if (!W.mode) for (const s of en.sources || []) if (s.url && !(fr.sources || []).some(x => x.url === s.url)) err(file, `sources: the English source ${s.url} is missing (keep every English source, FR.md 6)`);
+      break;
+    case "flashcards": {
+      W.eq(en.deck, fr.deck, "deck", "deck"); W.eq(en.range, fr.range, "range", "range"); W.fr(fr, "source", en.source, "source");
+      if (!W.eq((en.cards || []).map(c => c.id), (fr.cards || []).map(c => c.id), "cards", "the cards, in order:")) break;
+      en.cards.forEach((c, i) => {
+        const g = fr.cards[i], q = `cards[${i}]`;
+        for (const k of ["rank", "pos", "sense", "tags", "level", "unit"]) W.eq(c[k], g[k], `${q}.${k}`, k);
+        W.tr(c, g, "tr", `${q}.tr`); W.tr(c, g, "forms", `${q}.forms`); W.fr(g, "fr", c.en, `${q}.fr`);
+        if (c.ex && g.ex) { W.tr(c.ex, g.ex, "tr", `${q}.ex.tr`); W.fr(g.ex, "fr", c.ex.en, `${q}.ex.fr`); }
+        W.fr(g, "note", undefined, `${q}.note`, { rich: true });
+        if (!W.mode && Array.isArray(g.fr)) dupes(g.fr.map(x => norm(x, "fr")), `${file} › ${q}.fr`);
+      });
+      break;
+    }
+    case "exam": {   // 14.2: sections, parts, items, answers, numbers and every Turkish field identical
+      for (const k of ["id", "exam", "minutes"]) W.eq(en[k], fr[k], k, k);
+      W.fr(fr, "title", en.title, "title"); W.fr(fr, "intro", en.intro, "intro", { rich: true });
+      for (const k of ["format", "scale"]) if (en[k] && fr[k]) {
+        for (const x of Object.keys(en[k])) if (x !== "source") W.eq(en[k][x], fr[k][x], `${k}.${x}`, `${k}.${x}`);
+        W.fr(fr[k], "source", en[k].source, `${k}.source`);
+      }
+      if (W.len(en.sections, fr.sections, "sections")) en.sections.forEach((s, i) => {
+        const g = fr.sections[i], q = `sections[${i}]`;
+        for (const k of ["skill", "minutes", "points", "review"]) W.eq(s[k], g[k], `${q}.${k}`, k);
+        W.fr(g, "intro", s.intro, `${q}.intro`, { rich: true });
+        if (W.len(s.parts, g.parts, `${q}.parts`)) s.parts.forEach((x, j) => {
+          const y = g.parts[j], r = `${q}.parts[${j}]`;
+          W.fr(y, "kind", x.kind, `${r}.kind`); W.fr(y, "task", x.task, `${r}.task`, { rich: true });
+          for (const k of ["title", "text", "lines", "choices", "prompt", "table", "questions", "models"]) W.tr(x, y, k, `${r}.${k}`);
+          for (const k of ["prep", "points", "words", "speak"]) W.eq(x[k], y[k], `${r}.${k}`, k);
+          if (W.len(x.items, y.items, `${r}.items`)) (x.items || []).forEach((it, k) => {
+            const z = y.items[k], s2 = `${r}.items[${k}]`;
+            for (const f of ["type", "answer", "review"]) W.eq(it[f], z[f], `${s2}.${f}`, f);
+            W.tr(it, z, "q", `${s2}.q`); W.tr(it, z, "options", `${s2}.options`); W.fr(z, "explain", it.explain, `${s2}.explain`, { rich: true, need: true });
+          });
+        });
+        if (W.eq(!!s.rubric, !!g.rubric, `${q}.rubric`, "rubric") && s.rubric && W.len(s.rubric, g.rubric, `${q}.rubric`))
+          s.rubric.forEach((c, k) => { W.fr(g.rubric[k], "name", c.name, `${q}.rubric[${k}].name`); if (W.len(c.bands, g.rubric[k].bands, `${q}.rubric[${k}].bands`)) W.fr(g.rubric[k], "bands", c.bands, `${q}.rubric[${k}].bands`, { rich: true }); });
+      });
+      break;
+    }
+    case "dialogue": {   // 14.2: the graph identical, cast IDs and pitch, Turkish fields identical
+      for (const k of ["id", "level", "order", "after", "start", "minutes", "review"]) W.eq(en[k], fr[k], k, k);
+      W.tr(en, fr, "titleTr", "titleTr");
+      W.fr(fr, "title", en.title, "title"); W.fr(fr, "setting", en.setting, "setting", { rich: true }); W.fr(fr, "goal", en.goal, "goal");
+      const reg = new Map();
+      if (W.len(en.cast, fr.cast, "cast")) en.cast.forEach((c, i) => {
+        const g = fr.cast[i], q = `cast[${i}]`;
+        for (const k of ["id", "register", "pitch"]) W.eq(c[k], g[k], `${q}.${k}`, k);
+        W.tr(c, g, "name", `${q}.name`); W.fr(g, "role", c.role, `${q}.role`); W.fr(g, "why", c.why, `${q}.why`, { rich: true });
+        reg.set(c.id, c.register);
+      });
+      if (W.len(en.nodes, fr.nodes, "nodes")) en.nodes.forEach((n, i) => {
+        const g = fr.nodes[i], q = `nodes[${i}]`;
+        for (const k of ["id", "who", "next"]) W.eq(n[k], g[k], `${q}.${k}`, k);
+        W.eq(n.turn !== undefined, g.turn !== undefined, `${q}.turn`, "turn"); W.eq(n.end !== undefined, g.end !== undefined, `${q}.end`, "end");
+        W.tr(n, g, "tr", `${q}.tr`); W.fr(g, "fr", n.en, `${q}.fr`, { need: true }); W.fr(g, "note", n.note, `${q}.note`, { rich: true }); W.fr(g, "end", n.end, `${q}.end`);
+        if (!n.turn || !g.turn) return;
+        W.eq(n.turn.to, g.turn.to, `${q}.turn.to`, "to"); W.fr(g.turn, "prompt", n.turn.prompt, `${q}.turn.prompt`);
+        if (W.len(n.turn.replies, g.turn.replies, `${q}.turn.replies`)) n.turn.replies.forEach((r, k) => {
+          const y = g.turn.replies[k], s = `${q}.turn.replies[${k}]`;
+          for (const f of ["register", "ok", "next"]) W.eq(r[f], y[f], `${s}.${f}`, f);
+          W.eq(r.react !== undefined, y.react !== undefined, `${s}.react`, "react");
+          W.tr(r, y, "tr", `${s}.tr`); W.tr(r, y, "accept", `${s}.accept`);
+          W.fr(y, "fr", r.en, `${s}.fr`, { need: true }); W.fr(y, "why", r.why, `${s}.why`, { rich: true });
+          if (r.react && y.react) { W.tr(r.react, y.react, "tr", `${s}.react.tr`); W.fr(y.react, "fr", r.react.en, `${s}.react.fr`, { need: true }); }
+          if (!W.mode) frRegister(y.fr, r.register, `${file} › ${s}.fr`);
+        });
+      });
+      if (W.len(en.phrases, fr.phrases, "phrases")) en.phrases.forEach((x, i) => { W.tr(x, fr.phrases[i], "tr", `phrases[${i}].tr`); W.fr(fr.phrases[i], "fr", x.en, `phrases[${i}].fr`); W.fr(fr.phrases[i], "note", x.note, `phrases[${i}].note`, { rich: true }); });
+      break;
+    }
+    case "timeline": {   // 14.2: eras' IDs and years, events' IDs, order, year, end, legend, provinces and pins identical
+      if (W.len(en.eras, fr.eras, "eras")) en.eras.forEach((e, i) => {
+        const g = fr.eras[i], q = `eras[${i}]`;
+        for (const k of ["id", "from", "to"]) W.eq(e[k], g[k], `${q}.${k}`, k);
+        W.fr(g, "title", e.title, `${q}.title`); W.fr(g, "dates", e.dates, `${q}.dates`); W.fr(g, "intro", e.intro, `${q}.intro`, { rich: true });
+      });
+      if (W.len(en.events, fr.events, "events")) en.events.forEach((e, i) => {
+        const g = fr.events[i], q = `events[${i}]`;
+        for (const k of ["id", "year", "end", "legend", "provinces"]) W.eq(e[k], g[k], `${q}.${k}`, k);
+        W.eq(!!e.place, !!g.place, `${q}.place`, "place");
+        if (e.place && g.place) { W.eq(e.place.lat, g.place.lat, `${q}.place.lat`, "lat"); W.eq(e.place.lon, g.place.lon, `${q}.place.lon`, "lon"); W.fr(g.place, "name", e.place.name, `${q}.place.name`); }
+        W.fr(g, "date", e.date, `${q}.date`); W.fr(g, "text", e.text, `${q}.text`, { rich: true }); W.fr(g, "abroad", e.abroad, `${q}.abroad`);
+        if (W.mode || typeof g.date !== "string") return;
+        const w = `${file} › ${q}.date`;
+        if (g.date === "Aujourd’hui") { if (g.year !== null) err(w, "« Aujourd’hui » goes with year: null"); return; }
+        const parts = frDateParts(g.date);
+        if (!parts) { warn(w, `“${g.date}” is not one of the French shapes of FR.md 14.3 (1928, vers 660 av. J.-C., années 1550, XVIe siècle, 1919–1923, Aujourd’hui)`); return; }
+        const inPart = (y, part) => y >= part.lo && y <= part.hi;
+        if (g.year !== null && !inPart(g.year, parts[0])) err(w, `year ${g.year} is not in “${g.date}”`);
+        if (g.end !== undefined && parts[1] && !inPart(g.end, parts[1])) err(w, `end ${g.end} is not in “${g.date}”`);
+        const cu = CF.culture.get(unitOf(g.id));
+        if (cu && cu.ok) {
+          const said = interludeText(cu.v);
+          for (const t of parts.flatMap(x => x.tokens)) if (!said.includes(t)) warn(w, `“${t}” isn't in the French interlude ${g.id} or its kicker`);
+        }
+      });
+      break;
+    }
+    case "regions": {   // 14.2: everything but the French texts identical, shapes included
+      for (const k of ["bbox", "provinces"]) W.eq(en[k], fr[k], k, k);
+      for (const k of ["source", "grouping"]) if (en[k] && fr[k]) for (const x of Object.keys(en[k])) {
+        if (["title", "publisher", "licence", "credit", "note"].includes(x)) W.fr(fr[k], x, en[k][x], `${k}.${x}`); else W.eq(en[k][x], fr[k][x], `${k}.${x}`, `${k}.${x}`);
+      }
+      W.fr(fr, "method", en.method, "method");
+      if (W.len(en.regions, fr.regions, "regions")) en.regions.forEach((r, i) => {
+        const g = fr.regions[i], q = `regions[${i}]`;
+        for (const k of ["id", "provinces", "shape"]) W.eq(r[k], g[k], `${q}.${k}`, k);
+        W.tr(r, g, "tr", `${q}.tr`); W.fr(g, "fr", r.en, `${q}.fr`);
+      });
+      break;
+    }
+  }
+  return W;
+}
+
+function checkFrench(mode) {
+  parseFrRegistry();
+  loadFrench();
+  const recs = [["level", CF.levels], ["unit", CF.units], ["lesson", CF.lessons], ["grammar", CF.grammar], ["culture", CF.culture], ["flashcards", CF.cardFiles], ["exam", CF.exams], ["dialogue", CF.dialogues],
+    ["timeline", new Map(CF.timeline ? [["timeline", CF.timeline]] : [])], ["regions", new Map(CF.regions ? [["regions", CF.regions]] : [])], ["flashcards", new Map(CF.app ? [["app", CF.app]] : [])]];
+  for (const [kind, map] of recs) for (const rec of map.values()) {
+    if (!rec.ok && !mode.sync && !mode.fix) continue;
+    let en;
+    try { en = JSON.parse(fs.readFileSync(rec.en, "utf8")); } catch (e) { err(rec.file, `the English file ${rel(rec.en)} can't be read`); continue; }
+    let W;
+    try { W = parityFile(kind, en, rec.v, rec.file, mode); } catch (e) { (mode.sync || mode.fix ? FSTAT.unplaced : []).push(`${rec.file}: not walked (${e.message})`); if (!mode.sync && !mode.fix) err(rec.file, `parity not checked: ${e.message}`); continue; }
+    if (W.dirty) fs.writeFileSync(rec.fp, pretty(rec.v) + "\n");
+  }
+  if (mode.sync || mode.fix) return;
+  // titles of the French registry (FR.md 17.1)
+  for (const rec of CF.levels.values()) if (rec.ok && FREG.levels.has(rec.v.id) && rec.v.title !== FREG.levels.get(rec.v.id)) err(rec.file, `title “${rec.v.title}” differs from FR.md 17.1 “${FREG.levels.get(rec.v.id)}”`);
+  for (const rec of CF.units.values()) { const r = rec.ok && FREG.units.get(rec.v.id); if (r && rec.v.title !== r.title) err(rec.file, `title “${rec.v.title}” differs from FR.md 17.1 “${r.title}”`); }
+  for (const rec of CF.grammar.values()) { const r = rec.ok && FREG.units.get(rec.v.unit); if (r && rec.v.title !== r.title) err(rec.file, `title “${rec.v.title}” should be the unit's French title “${r.title}” (FR.md 17.1)`); }
+  for (const rec of CF.culture.values()) { const r = rec.ok && FREG.units.get(rec.v.unit); if (r && rec.v.title !== r.interlude) err(rec.file, `title “${rec.v.title}” differs from FR.md 17.1 “${r.interlude}”`); }
+  // a French unit, once its unit file exists, has its lessons, guide and interlude in French (14.2)
+  for (const rec of CF.units.values()) {
+    if (!rec.ok) continue;
+    const id = rec.v.id;
+    for (const l of rec.v.lessons) if (!CF.lessons.has(l)) err(rec.file, `lesson ${l} is missing in French (fr/lessons/${l}.json)`);
+    if (!CF.grammar.has(id)) err(rec.file, `grammar guide is missing in French (fr/grammar/${id}.json)`);
+    if (!CF.culture.has(id)) err(rec.file, `interlude is missing in French (fr/culture/${id}.json)`);
+  }
+  for (const [, map] of [["lesson", CF.lessons], ["grammar", CF.grammar], ["culture", CF.culture]]) for (const [id, rec] of map) {
+    const u = unitOf(id);
+    if (!CF.units.has(u)) err(rec.file, `the French unit file fr/units/${u}.json is missing`);
+  }
+  for (const rec of CF.levels.values()) if (rec.ok) for (const u of rec.v.units) if (!C.units.has(u)) warn(rec.file, `${u} has no English unit file yet`);
+  // fr-tr prompts: no two cards with the same first French gloss (FR.md 8.4)
+  const first = new Map();
+  for (const { c, file } of CF.cards.values()) {
+    if (!Array.isArray(c.fr) || !c.fr.length) continue;
+    const k = norm(c.fr[0], "fr");
+    if (first.has(k)) warn(`${file} › ${c.id}`, `first gloss “${c.fr[0]}” is also ${first.get(k)}'s: add a hint in brackets for the French → Turkish prompt (FR.md 8.4)`);
+    else first.set(k, c.id);
+  }
+  checkStrings(mode);
+}
+
+// ── interface strings (FR.md 4.4, 14.2): scripts/courses/fr-text.mjs ──
+function checkStrings(mode) { FT.checkStrings(I18N, mode); }
+
+// ── fr/index.json: the English shape, with the French titles, the French dialogues only (FR.md 5.1, 5.3) ──
+function buildIndexFr() {
+  const files = [...CF.files].sort((a, b) => a[0].localeCompare(b[0])), h = crypto.createHash("sha1");
+  for (const [f, raw] of files) h.update(f + "\0" + raw + "\0");
+  let nLessons = 0, nEx = 0;
+  const ok = (m, id) => { const r = m.get(id); return r && r.ok ? r : null; };
+  const levels = LEVELS.filter(id => REG.levels.has(id)).map(id => {
+    const r = REG.levels.get(id);
+    return {
+      id, cefr: r.cefr, title: FREG.levels.get(id) || r.title, ready: !!ok(CF.levels, id),
+      units: r.units.map(uid => {
+        const u = REG.units.get(uid), f = FREG.units.get(uid) || {}, uf = ok(CF.units, uid);
+        const o = { id: uid, title: f.title || u.title, titleTr: u.titleTr, batch: u.batch, status: uf ? "ready" : "planned", interlude: f.interlude || u.interlude, points: u.points };
+        if (uf) o.lessons = uf.v.lessons.map(lid => {
+          const l = ok(CF.lessons, lid), n = l ? l.v.exercises.length : 0;
+          nLessons++; nEx += n;
+          return { id: lid, title: l ? l.v.title : "", exercises: n };
+        });
+        return o;
+      }),
+    };
+  });
+  const points = {};
+  for (const [gp, r] of REG.points) {
+    const g = ok(CF.grammar, r.unit), sec = g && g.v.sections.find(s => s.point === gp);
+    points[gp] = { unit: r.unit, label: sec ? sec.title : "Bientôt disponible", ready: !!(ok(CF.units, r.unit) && sec) };
+  }
+  const cardFiles = [...CF.cardFiles.keys()].filter(f => CF.cardFiles.get(f).ok).sort().map(f => f.replace(/^assets\/data\/turkish\/fr\//, ""));
+  const nCards = [...CF.cards.values()].filter(x => !x.app).length;
+  return {
+    version: h.digest("hex").slice(0, 10), levels, points,
+    flashcards: { files: cardFiles, count: nCards },
+    counts: { units: [...CF.units.values()].filter(u => u.ok).length, lessons: nLessons, exercises: nEx, cards: nCards },
+    dialogues: [...CF.dialogues.values()].filter(r => r.ok)
+      .sort((a, b) => LEVELS.indexOf(a.v.level) - LEVELS.indexOf(b.v.level) || a.v.order - b.v.order)
+      .map(({ v }) => ({ id: v.id, level: v.level, order: v.order, title: v.title, titleTr: v.titleTr, minutes: v.minutes, after: v.after,
+                         cast: v.cast.map(p => ({ role: p.role, register: p.register })) })),
+  };
+}
+
+// --batch with --lang fr: the French batch names of FR.md 17.2 (FR-A1-1 … FR-CULTURE)
+function runBatchFr(name) {
+  const lines = [], what = FREG.batches.get(name);
+  if (!what) { err("--batch", `unknown French batch ${name} (FR.md 17.2: FR-A1-1…FR-C2-3, FR-FC-1, FR-FC-2, FR-DLG-1, FR-DLG-2, FR-TYS, FR-CULTURE)`); return lines; }
+  const miss = (label, have) => { if (!have) err(`French batch ${name}`, `${label} is not in French yet`); lines.push(`  ${label}  ${have ? "in French" : "missing"}`); };
+  for (const part of what.split(/,\s*/)) {
+    let m;
+    if ((m = part.match(/^(?:levels\/)?((?:a1|a2|b1|b2|c1|c2))$/))) miss(`fr/levels/${m[1]}.json`, CF.levels.has(m[1]));
+    else if (RE.unit.test(part)) {
+      const uid = part, missing = [], u = CF.units.get(uid), eu = C.units.get(uid);
+      if (!u) missing.push(`fr/units/${uid}.json`);
+      for (const l of u && u.ok ? u.v.lessons : eu && eu.ok ? eu.v.lessons : []) if (!CF.lessons.has(l)) missing.push(`fr/lessons/${l}.json`);
+      if (!CF.grammar.has(uid)) missing.push(`fr/grammar/${uid}.json`);
+      if (!CF.culture.has(uid)) missing.push(`fr/culture/${uid}.json`);
+      const bad = issues.some(x => x.level === "error" && x.where.includes("/fr/") && x.where.includes(uid));
+      if (missing.length) err(`French batch ${name}`, `${uid} is not all in French yet: missing ${missing.join(", ")}`);
+      lines.push(`  ${uid}  ${missing.length ? `${missing.length} file(s) to write` : bad ? "complete, with errors" : "complete"}`);
+    } else if ((m = part.match(/^(?:flashcards\/)?(fc-\d{4}-\d{4})$/))) {
+      const f = `assets/data/turkish/fr/flashcards/${m[1]}.json`, rec = CF.cardFiles.get(f), [a, z] = m[1].slice(3).split("-").map(Number);
+      if (!rec || !rec.ok) err(`French batch ${name}`, `${f} is missing or invalid`);
+      lines.push(`  ${f}  ${rec && rec.ok ? `${rec.v.cards.length}/${z - a + 1} cards` : "missing"}`);
+    } else if (/^app\/content\/fr\/fc-1001-1015$/.test(part)) miss(rel(APP_CARDS_FR), !!(CF.app && CF.app.ok));
+    else if ((m = part.match(/^the dialogues of levels (\w\d) and (\w\d)$/))) {
+      for (const r of C.dialogues.values()) if (r.ok && [m[1], m[2]].includes(r.v.level)) miss(`fr/dialogues/${r.v.id}.json`, CF.dialogues.has(r.v.id));
+    } else if ((m = part.match(/^exams\/(tys-\d+)$/))) miss(`fr/exams/${m[1]}.json`, CF.exams.has(m[1]));
+    else if (part === "timeline" || part === "regions") miss(`fr/${part}.json`, !!(CF[part] && CF[part].ok));
+    else err(rel(FR_SPEC), `17.2: “${part}” in ${name} is not a unit, level, card file, dialogue level, exam, timeline or regions`);
+  }
+  return lines;
+}
+// --vocab with --lang fr: the French glosses of each lesson's words, and a lesson's gloss among its card's, or each of
+// its glosses separated by « ; » (FR.md 8.4)
+function runVocabFr() {
+  for (const uid of REG.order) {
+    const u = CF.units.get(uid);
+    if (!u || !u.ok) continue;
+    console.log(`\n${uid} · ${u.v.title}`);
+    for (const lid of u.v.lessons) {
+      const l = CF.lessons.get(lid);
+      if (!l || !l.ok) continue;
+      console.log(`  ${lid}: ${l.v.vocab.map(x => `${x.tr} = ${x.fr}`).join(" · ") || "(no new words)"}`);
+      l.v.vocab.forEach((x, i) => {
+        const k = x.card && CF.cards.get(x.card);
+        const cg = k && Array.isArray(k.c.fr) ? k.c.fr.map(g => norm(g, "fr")) : null;
+        if (cg && !cg.includes(norm(x.fr, "fr")) && !x.fr.split(/\s*;\s*/).every(p => cg.includes(norm(p, "fr")))) warn(`${l.file} › vocab[${i}].fr`, `“${x.fr}” is not among the French glosses of ${x.card} (${k.c.fr.join("; ")})`);
+      });
+    }
+  }
+}
+// the counts of the summary line without validating the French tree (for --progress)
+function frCount() {
+  const dir = k => (fs.existsSync(path.join(FR_DATA, k)) ? fs.readdirSync(path.join(FR_DATA, k)).filter(f => f.endsWith(".json")) : []);
+  for (const f of dir("units")) CF.units.set(f.replace(/\.json$/, ""), { ok: true });
+  for (const f of dir("dialogues")) CF.dialogues.set(f.replace(/\.json$/, ""), { ok: true });
+  for (const f of dir("exams")) CF.exams.set(f.replace(/\.json$/, ""), { ok: true });
+  for (const k of ["timeline", "regions"]) if (fs.existsSync(path.join(FR_DATA, k + ".json"))) CF[k] = { ok: true };
+  for (const f of dir("flashcards")) { try { for (const c of JSON.parse(fs.readFileSync(path.join(FR_DATA, "flashcards", f), "utf8")).cards || []) CF.cards.set(c.id, { c }); } catch (e) { /* counted as none */ } }
+  let en = {}, fr = {};
+  try { en = JSON.parse(fs.readFileSync(path.join(I18N, "en.json"), "utf8")); fr = JSON.parse(fs.readFileSync(path.join(I18N, "fr.json"), "utf8")); } catch (e) { /* none */ }
+  for (const k of Object.keys(en)) if (!k.startsWith("_")) { FSTAT.keys++; if (k in fr) FSTAT.strings++; }
+}
+// FR.md 14.1: French: 3 of 60 units, 0 of 1,000 cards, 0 of 12 dialogues, TYS test no, timeline no, regions no; interface strings: n of n
+function frSummary() {
+  const n = x => x.toLocaleString("en-CA");
+  const units = [...CF.units.values()].filter(u => u.ok).length, cards = [...CF.cards.values()].filter(x => !x.app).length;
+  const dlg = [...CF.dialogues.values()].filter(d => d.ok).length, yes = r => (r && r.ok ? "yes" : "no");
+  const dlgDir = path.join(DATA, "dialogues"), enDlg = C.dialogues.size || (fs.existsSync(dlgDir) ? fs.readdirSync(dlgDir).filter(f => f.endsWith(".json")).length : 0);
+  const tys = [...CF.exams.values()].some(r => r.ok);
+  return `French: ${units} of ${REG.units.size} units translated, ${n(cards)} of 1,000 cards, ${dlg} of ${enDlg} dialogues, TYS test ${tys ? "yes" : "no"}, timeline ${yes(CF.timeline)}, regions ${yes(CF.regions)}; interface strings: ${n(FSTAT.strings)} of ${n(FSTAT.keys)}`;
+}
+
 // ─────────────────────────── modes ───────────────────────────
 function runExamples() {
   const label = rel(PROJECT);
@@ -1664,15 +2388,17 @@ function runVocab() {
 
 // ─────────────────────────── main ───────────────────────────
 parseCurriculum();
-let summary = "";
+let summary = "", enHidden = null;
+const french = opt.lang !== "en", english = opt.lang !== "fr";
 if (opt.examples) {
   const n = runExamples();
   summary = `${n} examples in ${rel(PROJECT)}`;
 } else if (opt.progress) {
   runProgress(opt.progress);
   summary = `progress file ${opt.progress}`;
+  if (french) { frCount(); summary += ` · ${frSummary()}`; }
 } else {
-  loadContent();
+  loadContent();   // the English edition, which the French one is checked against
   const cx = { examples: false };
   for (const rec of C.cardFiles.values()) if (rec.ok) checkFlashFile(rec, cx);
   checkCardsGlobal();
@@ -1689,20 +2415,52 @@ if (opt.examples) {
   for (const f of deferred) f();
   const nEx = [...C.lessons.values()].reduce((n, l) => n + (l.ok ? l.v.exercises.length : 0), 0);
   summary = `registry ${REG.levels.size} levels, ${REG.units.size} units, ${REG.points.size} grammar points · content ${C.levels.size} levels, ${C.units.size} units, ${C.lessons.size} lessons (${nEx} exercises), ${C.grammar.size} guides, ${C.culture.size} interludes, ${C.cards.size} cards, ${C.timeline && C.timeline.ok ? C.timeline.v.events.length : 0} timeline events, ${C.regions && C.regions.ok ? C.regions.v.provinces.length : 0} provinces, ${C.exams.size} practice test${C.exams.size === 1 ? "" : "s"}, ${C.dialogues.size} dialogue${C.dialogues.size === 1 ? "" : "s"} · morphology engine: ${MSTAT.cells} cells of ${MSTAT.conjChecked}/${MSTAT.conj} conjugate exercises, ${MSTAT.morphChecked}/${MSTAT.morph} morph exercises`;
-  if (opt.vocab) runVocab();
   let batchLines = [];
-  if (opt.batch) batchLines = runBatch(opt.batch);
-  // index.json
-  const idxPath = path.join(DATA, "index.json");
-  const idx = pretty(buildIndex()) + "\n";
-  const onDisk = fs.existsSync(idxPath) ? fs.readFileSync(idxPath, "utf8") : null;
-  if (opt.index) {
-    if (issues.some(x => x.level === "error")) console.log("index.json not written: fix the errors first.");
-    else if (onDisk === idx) console.log("index.json already up to date.");
-    else { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(idxPath, idx); console.log(`index.json written (version ${JSON.parse(idx).version}).`); }
-  } else if (onDisk !== idx && (C.files.length || onDisk !== null) && !issues.some(x => x.level === "error")) {
-    // only once everything else is clean, since --index refuses to write while there are errors
-    err(rel(idxPath), onDisk === null ? "missing: run with --index" : "out of date: run with --index");
+  if (english) {
+    if (opt.vocab) runVocab();
+    if (opt.batch && !/^FR-/.test(opt.batch)) batchLines = runBatch(opt.batch);
+    // index.json
+    const idxPath = path.join(DATA, "index.json");
+    const idx = pretty(buildIndex()) + "\n";
+    const onDisk = fs.existsSync(idxPath) ? fs.readFileSync(idxPath, "utf8") : null;
+    if (opt.index) {
+      if (issues.some(x => x.level === "error")) console.log("index.json not written: fix the errors first.");
+      else if (onDisk === idx) console.log("index.json already up to date.");
+      else { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(idxPath, idx); console.log(`index.json written (version ${JSON.parse(idx).version}).`); }
+    } else if (onDisk !== idx && (C.files.length || onDisk !== null) && !issues.some(x => x.level === "error")) {
+      // only once everything else is clean, since --index refuses to write while there are errors
+      err(rel(idxPath), onDisk === null ? "missing: run with --index" : "out of date: run with --index");
+    }
+  } else {
+    // --lang fr reports the French edition only; the English issues are counted on one line (run without --lang)
+    enHidden = issues.splice(0).filter(x => !isFr(x.where));
+    MSTAT.notModelled = [];
+  }
+  if (french) {
+    if (opt.sync || opt.fix) {
+      checkFrench({ sync: opt.sync, fix: opt.fix });
+      if (opt.fix) checkStrings({ fix: true });
+      if (opt.sync) {
+        console.log(FSTAT.synced.length ? `--sync copied the English Turkish into ${FSTAT.synced.length} French field(s):\n${FSTAT.synced.map(x => "  " + x).join("\n")}` : "--sync: every Turkish field of the French files is already the English one.");
+        if (FSTAT.unplaced.length) console.log(`Not placed (the structure differs from the English file; fix by hand):\n${FSTAT.unplaced.map(x => "  " + x).join("\n")}`);
+      }
+      if (opt.fix) console.log(FSTAT.fixed.length ? `--fix rewrote the typography of ${FSTAT.fixed.length} French field(s):\n${FSTAT.fixed.map(x => "  " + x).join("\n")}` : "--fix: nothing to change.");
+      console.log("Now run validate.mjs --lang fr.");
+      summary = "French edition";
+    } else {
+      checkFrench({});
+      if (opt.vocab) runVocabFr();
+      if (opt.batch && (/^FR-/.test(opt.batch) || opt.lang === "fr")) batchLines = batchLines.concat(runBatchFr(opt.batch));
+      const frIdx = path.join(FR_DATA, "index.json"), idx = pretty(buildIndexFr()) + "\n";
+      const onDisk = fs.existsSync(frIdx) ? fs.readFileSync(frIdx, "utf8") : null;
+      const frErrors = () => issues.some(x => x.level === "error" && isFr(x.where));
+      if (opt.index) {
+        if (frErrors()) console.log("fr/index.json not written: fix the errors first.");
+        else if (onDisk === idx) console.log("fr/index.json already up to date.");
+        else { fs.mkdirSync(FR_DATA, { recursive: true }); fs.writeFileSync(frIdx, idx); console.log(`fr/index.json written (version ${JSON.parse(idx).version}).`); }
+      } else if (onDisk !== idx && (CF.files.length || onDisk !== null) && !frErrors()) err(rel(frIdx), onDisk === null ? "missing: run with --lang fr --index" : "out of date: run with --lang fr --index");
+      summary = (opt.lang === "fr" ? "" : summary + " · ") + frSummary();
+    }
   }
   if (batchLines.length) console.log(`Batch ${opt.batch}:\n${batchLines.join("\n")}`);
 }
@@ -1711,6 +2469,10 @@ if (MSTAT.notModelled.length && !opt.quiet) console.log(`Not modelled by the mor
 const errors = issues.filter(x => x.level === "error"), warnings = issues.filter(x => x.level === "warn");
 for (const x of errors) console.log(`ERROR  ${x.where}: ${x.msg}`);
 if (!opt.quiet) for (const x of warnings) console.log(`warn   ${x.where}: ${x.msg}`);
+if (enHidden && enHidden.length) {
+  const e = enHidden.filter(x => x.level === "error").length;
+  console.log(`English edition: ${e} error(s), ${enHidden.length - e} warning(s); run without --lang to see them.`);
+}
 console.log(`\nTurkish course · ${summary}`);
 const fail = errors.length || (opt.strict && warnings.length);
 console.log(fail ? `${errors.length} error(s), ${warnings.length} warning(s).` : `All checks passed${warnings.length ? ` (${warnings.length} warning(s)${opt.quiet ? ", hidden" : ""})` : ""}.`);

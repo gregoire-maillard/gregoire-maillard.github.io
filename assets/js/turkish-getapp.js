@@ -2,7 +2,8 @@
 //
 // Daily Turkish · invitations to get the iPhone app (GETAPP-1, turkish/PROJECT.md 3).
 // Website and dailyturkish.app only: app/scripts/build-www.mjs leaves this script out of the app, and it does
-// nothing on a page flagged <html data-app>. A classic script, loaded with defer after turkish.js and
+// nothing on a page flagged <html data-app>, nor on the French edition's pages (<html lang="fr">: the app is in
+// English until FR-APP, FR.md 13.1). A classic script, loaded with defer after turkish.js and
 // turkish-account.js; it needs neither (it reads the streak from TRK when the page has it).
 //
 //   iPhone (Safari or any browser on an iPhone): a banner above the header bar, the app's icon, a line and "Get".
@@ -31,6 +32,8 @@
 
   var doc = document, html = doc.documentElement, w = window;
   if (html.hasAttribute("data-app") || w.Capacitor) { w.TRKGetApp = null; return; }   // the app itself
+  // The French edition (/fr/, FR.md 13.1): the app is in English until FR-APP, so the French pages invite no one to it.
+  if (/^fr(?:-|$)/i.test(html.getAttribute("lang") || "")) { w.TRKGetApp = null; return; }
 
   var GET_URL = "https://dailyturkish.app/get/";      // what the QR code says
   var HIDE_KEY = "trk:getapp:hide", PREVIEW_KEY = "trk:getapp:preview", HIDE_DAYS = 30;

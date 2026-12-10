@@ -24,8 +24,11 @@ import path from "path";
 import crypto from "crypto";
 import { createRequire } from "module";
 import { fileURLToPath } from "url";
+import { makeFrText } from "../courses/fr-text.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+// the shared French checker and strings helper (turkish/FR.md 4.5), the same file the pages load
+const CI = createRequire(import.meta.url)(path.join(ROOT, "assets/js/course-i18n.js"));
 const DATA = path.join(ROOT, "assets/data/turkmen");
 const CURRICULUM = path.join(ROOT, "turkmen/TM-CURRICULUM.md");
 const PROJECT = path.join(ROOT, "turkmen/TM-PROJECT.md");
@@ -308,88 +311,10 @@ function norm(s, lang, had) {
 const joinParticle = s => s.replace(/(\S) (m[yi](?:d[yi]\S*)?)(?= |$)/g, "$1$2");
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const TYPO_MIN = 5;   // C.TYPO_MIN of turkmen.js: a typo is forgiven in a word of five letters or more
-// ── French answers (TM-FR.md 7.2) ──
-// Question forms, read before hyphens become spaces: a leading est-ce que is dropped, and a subject inverted with a
-// hyphen is put back (es-tu → tu es, a-t-il → il a, allez-vous → vous allez), so the three ways of asking are one answer.
-var FR_SUBJECTS = "je|tu|il|elle|on|nous|vous|ils|elles";
-var FR_INVERTED = new RegExp("(^|[\\s(¿¡])([a-zà-öø-ÿœæ']+)-(?:t-)?(" + FR_SUBJECTS + ")(?=$|[\\s.,;:!?…)])", "g");
-// est-ce que after a question word goes too (FR-QA-1): où est-ce que tu vas → où tu vas, d'où est-ce que vous venez →
-// d'où vous venez, quel temps est-ce qu'il fait → quel temps il fait, qu'est-ce que tu manges → que tu manges (= que manges-tu)
-var FR_WH_ESTCE = /(^|[\s(¿¡,;:—–])((?:d'|jusqu')?(?:où|quand|comment|pourquoi|combien|qui|quoi|que|qu'|quel|quelle|quels|quelles|lequel|laquelle|lesquels|lesquelles)(?:\s+[^\s.,;:!?…]*[^\s.,;:!?…']){0,2}?)(?:\s+|(?<='))est[- ]ce qu(?:e(?=\s)|')\s*/g;
-function frQuestion(s) {
-  s = s.replace(/^[\s(¿¡]*est[- ]ce qu(?:e(?=\s)|')\s*/, "");
-  s = s.replace(FR_WH_ESTCE, "$1$2 ");
-  return s.replace(FR_INVERTED, "$1$3 $2");
-}
-// Ligatures, î and û (the 1990 spellings: connaitre, aout), the Turkmen letters French doesn't write (Aýna = Ayna; ç
-// stays), elision undone, typed with or without the apostrophe (l'école, l école → le école; s'il → si il), and the
-// articles inside au and aux (au marché → à le marché).
-var FR_ELIDED = { l: "le", d: "de", j: "je", m: "me", n: "ne", s: "se", t: "te", c: "ce", qu: "que", jusqu: "jusque", lorsqu: "lorsque", puisqu: "puisque" };
-function frWords(s) {
-  s = s.replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/î/g, "i").replace(/û/g, "u");
-  s = s.replace(/ä/g, "a").replace(/ž/g, "z").replace(/ň/g, "n").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/ý/g, "y");
-  s = s.replace(/(^|\s)(?<!(?:^|\s)tu\s)t'?\s*(es|as|[ée]tais|avais)(?=\s|$)/g, "$1tu $2");   // spoken t'es, t'as for tu es, tu as (FR-QA-1), not the te of tu t'es, tu t'étais (FR-QA-2)
-  s = s.replace(/(^|\s)(jusqu|lorsqu|puisqu|qu|[ldjmnstc])'\s*/g, function (m, a, w) { return a + FR_ELIDED[w] + " "; });
-  s = s.replace(/(^|\s)(qu|[ldjmnstc])(?=\s|$)/g, function (m, a, w) { return a + FR_ELIDED[w]; });
-  s = s.replace(/(^|\s)se (ils?)(?=\s|$)/g, "$1si $2");
-  s = s.replace(/(^|\s)au(?=\s|$)/g, "$1à le").replace(/(^|\s)aux(?=\s|$)/g, "$1à les");
-  return s.replace(/\s+/g, " ").trim();
-}
-// The "almost" folds (step 5): accents and the cedilla; then also the ne of a negation (je sais pas).
-function frAccents(s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC"); }
-function frNoNe(s) { return frAccents(s).replace(/(^|\s)ne(?=\s|$)/g, "$1").replace(/\s+/g, " ").trim(); }
-// Articles (step 4b): le, la, les, un, une, des, du, de la, de l' (and the le, les of au, aux); le and la count as one
-// article, un and une as one. le, la, les are pronouns, not articles, after a subject pronoun, ne or another object
-// pronoun, before y, en, moi, toi, lui, leur, and as the last word (je le vois, je ne la vois pas, prends-le).
-var FR_ARTICLE = { le: "le", la: "le", les: "les", un: "un", une: "un", des: "des", du: "du" };
-var FR_BEFORE_PRONOUN = { je: 1, tu: 1, il: 1, elle: 1, on: 1, nous: 1, vous: 1, ils: 1, elles: 1, ne: 1, me: 1, te: 1, se: 1, le: 1, la: 1, les: 1, lui: 1, leur: 1 };
-var FR_AFTER_PRONOUN = { y: 1, en: 1, moi: 1, toi: 1, lui: 1, leur: 1 };
-function frArticleAt(w, i) {
-  var x = w[i];
-  if (!has(FR_ARTICLE, x)) return null;
-  if (x === "le" || x === "la" || x === "les") {
-    if (i === w.length - 1 || (i > 0 && has(FR_BEFORE_PRONOUN, w[i - 1])) || has(FR_AFTER_PRONOUN, w[i + 1] || "")) return null;
-  }
-  return FR_ARTICLE[x];
-}
-// A normalized answer as its words, each with the articles in front of it ("de le" for de la and de l').
-function frParse(s) {
-  var w = s ? s.split(" ") : [], art = [], words = [], groups = [], cur = [], i;
-  for (i = 0; i < w.length; i++) art[i] = frArticleAt(w, i);
-  for (i = 0; i < w.length - 1; i++) if (w[i] === "de" && art[i + 1] === "le") art[i] = "de";
-  for (i = 0; i < w.length; i++) {
-    if (art[i]) { cur.push(art[i]); continue; }
-    words.push(w[i]); groups.push(cur.join(" ")); cur = [];
-  }
-  if (cur.length) { words.push(""); groups.push(cur.join(" ")); }
-  return { words: words, groups: groups };
-}
-// One letter that changes a verb's tense is not a typo (FR-QA-2): an r before -ais, -ait, -aient (imparfait ↔ conditionnel:
-// mangeais, mangerais) or an i before -ons, -ez (présent or futur ↔ imparfait or conditionnel: irons, irions; devons, devions).
-function frTense(x, y) {
-  var s = x.length < y.length ? x : y, l = x.length < y.length ? y : x, m;
-  if (l.length !== s.length + 1) return false;
-  m = /^(.{2,})r(ais|ait|aient)$/.exec(l);
-  if (m && s === m[1] + m[2]) return true;
-  m = /^(.{2,})i(ons|ez)$/.exec(l);
-  return !!(m && s === m[1] + m[2]);
-}
-// Two normalized answers the same give or take articles left out or added in front of a word, never one article changed
-// for another (J'achète un pain is not J'achète le pain); with typo, also one typo in one word of five letters or more.
-function frSame(a, b, typo) {
-  if (a === b) return true;
-  var p = frParse(a), q = frParse(b), typos = 0;
-  if (p.words.length !== q.words.length) return false;
-  for (var i = 0; i < p.words.length; i++) {
-    var x = p.words[i], y = q.words[i];
-    if (x !== y) {
-      if (!typo || typos || y.replace(/'/g, "").length < TYPO_MIN || distance(x, y) !== 1 || frTense(x, y)) return false;
-      typos += 1;
-    }
-    if (p.groups[i] && q.groups[i] && p.groups[i] !== q.groups[i]) return false;
-  }
-  return true;
-}
+// ── French answers (TM-FR.md 7.2): the checker the pages use, shared with the Turkish course (assets/js/course-i18n.js,
+// turkish/FR.md 4.5), with the Turkmen letters French doesn't write folded (ç stays) ──
+const FRC = CI.frChecker({ typoMin: TYPO_MIN, fold: s => s.replace(/ä/g, "a").replace(/ž/g, "z").replace(/ň/g, "n").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u").replace(/ý/g, "y") });
+const { question: frQuestion, words: frWords, accents: frAccents, noNe: frNoNe, same: frSame } = FRC;
 // Edit distance with a swap of two neighbouring letters counted as one edit (optimal string alignment).
 function distance(a, b) {
   if (Math.abs(a.length - b.length) > 1) return 2;
@@ -1299,70 +1224,12 @@ const LANG_FR = x => (x === "en" ? "fr" : x);   // a language value of an Englis
 const short = v => { const s = JSON.stringify(v); return s === undefined ? "nothing" : s.length > 70 ? s.slice(0, 67) + "…" : s; };
 const nfc = v => JSON.stringify(v === undefined ? null : v).normalize("NFC");
 
+// the shared French text checks (turkish/FR.md 4.5): typography, untranslated English, the registry's tables, accept lists, i18n
+const FT = makeFrText({ err, warn, hygiene, same, words, expand, norm, frSame, frAccents, frNoNe, FSTAT, rel,
+  lang: "tk", units: "manats?|teňňe", unitsExample: "8 h 30, 20 manats, 25 km", spec: "TM-FR.md", live: "3.4", article: "7.3" });
+const { FR_MASK, frFix, frTypo, untranslated, checkAcceptFr } = FT;
 function parseFrRegistry() {
-  const label = rel(TM_FR);
-  if (!fs.existsSync(TM_FR)) { err(label, "missing: the French registry is its section 13"); return; }
-  const text = fs.readFileSync(TM_FR, "utf8"), a = text.search(/^## 13\. /m), b = text.search(/^## 14\. /m);
-  if (a < 0) { err(label, "no section “## 13. French registry”"); return; }
-  const lines = text.slice(a, b > a ? b : undefined).split("\n"), base = text.slice(0, a).split("\n").length;
-  lines.forEach((line, i) => {
-    const w = `${label}:${base + i}`;
-    let m;
-    if ((m = line.match(/^\| (a1|a2|b1) \| ([^|]+?) \|\s*$/))) {
-      if (FREG.levels.has(m[1])) err(w, `level ${m[1]} is listed twice`);
-      FREG.levels.set(m[1], m[2].trim());
-    } else if ((m = line.match(/^\| ((?:a1|a2|b1)-u\d\d) \| ([^|]+?) \| ([^|]+?) \|\s*$/))) {
-      if (FREG.units.has(m[1])) err(w, `unit ${m[1]} is listed twice`);
-      if (!REG.units.has(m[1])) err(w, `unit ${m[1]} is not in TM-CURRICULUM.md`);
-      FREG.units.set(m[1], { title: m[2].trim(), interlude: m[3].trim() });
-    }
-  });
-  for (const id of REG.levels.keys()) if (!FREG.levels.has(id)) err(label, `section 13 has no French title for level ${id}`);
-  for (const id of REG.order) if (!FREG.units.has(id)) err(label, `section 13 has no French titles for unit ${id}`);
-  for (const [id, t] of [...FREG.levels].concat([...FREG.units].flatMap(([u, x]) => [[u, x.title], [u + " interlude", x.interlude]]))) {
-    hygiene(t, `${label} (${id})`); frTypo(t, `${label} (${id})`);
-  }
-}
-
-// French typography (TM-FR.md 11.3), on the text outside markup, placeholders, Turkmen (*…*, lang="tk") and code.
-const NNBSP = "\u202f", NBSP = "\u00a0";
-const FR_MASK = /<(i|span|b)\b[^>]*\blang="tk"[^>]*>[\s\S]*?<\/\1>|<[^>]+>|\{\w+\}|&[#\w]+;|`[^`\n]*`|\*\*(?=[^*\n]+\*\*)|(?<!\*)\*[^*\n]+\*(?!\*)|\]\([^)\s]+\)/g;
-function frMasked(s, f) {
-  const saved = [];
-  const t = f(String(s).replace(FR_MASK, m => { saved.push(m); return String.fromCharCode(0xe000 + saved.length - 1); }));
-  return t.replace(/[\ue000-\uf8ff]/g, ch => saved[ch.charCodeAt(0) - 0xe000]);
-}
-const OE_END = "(?:ur|il|uvre|ud|uf|ux|u)s?(?![\\p{L}])";
-const OE_WORDS = new RegExp(`(?<![\\p{L}])((?:c|s|n|b|v|m|ch|man)?oe${OE_END})`, "iu");
-const OE_FIX = new RegExp(`(?<![\\p{L}])((?:[CcSsNnBbVvMm]|[Cc]h|[Mm]an)?)[Oo]e(?=${OE_END})`, "gu");
-// a number and its unit, or the noun of a count French keeps on one line (8 h 30, 20 manats, 84 jours, 25 km), FR-QA-1
-const FR_UNIT_SP = /(?<=\d) (?=(?:h|km²?|m²|kg|°C|manats?|teňňe|ans|jours|heures|minutes|mois|semaines|mètres|kilomètres|siècles)(?![\p{L}\d]))/gu;
-function frFix(s) {
-  return frMasked(s, t => t.replace(/'/g, "’").replace(/\.\.\./g, "…")
-    .replace(/(?<=\S)[ \u00a0\u202f]?([;!?])/g, NNBSP + "$1")
-    .replace(/(?<=\S)[ \u00a0\u202f]?:(?=\s|$)/g, NBSP + ":")
-    .replace(/[ \u00a0\u202f]:(?=[\ue000-\uf8ff])/g, NBSP + ":")
-    .replace(/«[ \u00a0\u202f]*/g, "«" + NNBSP).replace(/[ \u00a0\u202f]*»/g, NNBSP + "»")
-    .replace(/[ \u00a0]%/g, NNBSP + "%")
-    .replace(/(?<=\d)[ \u00a0](?=\d{3}(?!\d))/g, NNBSP)
-    .replace(FR_UNIT_SP, NBSP).replace(/(?<=\d\u00a0h) (?=\d\d(?!\d))/g, NBSP)
-    .replace(OE_FIX, (m, a) => (a || "") + (m.endsWith("Oe") ? "Œ" : "œ")));
-}
-function frTypo(s, where) {
-  if (typeof s !== "string" || !s) return;
-  const plain = String(s).replace(FR_MASK, " ");
-  if (/'/.test(plain)) warn(where, "straight apostrophe: French writes ’ (U+2019); --fix replaces it");
-  if (/"/.test(plain)) warn(where, "straight quotes: French writes « … » (U+202F inside), and “ ” only inside them");
-  if (/\.\.\./.test(plain)) warn(where, "... for …: write the one character (U+2026)");
-  if (/[^\s\u202f;!?(«]([;!?])/u.test(plain)) warn(where, "no space before ; ! or ?: French puts a narrow no-break space (U+202F) there");
-  else if (/[ \u00a0][;!?]/.test(plain)) warn(where, "an ordinary space before ; ! or ?: use a narrow no-break space (U+202F)");
-  if (/[^\s\u00a0\d]:(?=\s|$)/u.test(plain)) warn(where, "no space before a colon: French puts a no-break space (U+00A0) there");
-  else if (/[ \u202f]:(?=\s|$)/.test(plain)) warn(where, "an ordinary space before a colon: use a no-break space (U+00A0)");
-  if (/«(?!\u202f)|(?<!\u202f)»/.test(plain)) warn(where, "« » take a narrow no-break space (U+202F) inside");
-  if (/\d[ ,\u00a0]\d{3}(?!\d)/.test(plain)) warn(where, "thousands: French writes 1 000 with a narrow no-break space (U+202F)");
-  if (new RegExp(FR_UNIT_SP.source, "u").test(plain)) warn(where, "a number and its unit: French keeps them together with a no-break space (8 h 30, 20 manats, 25 km); --fix puts it");
-  const m = plain.match(OE_WORDS);
-  if (m) warn(where, `“${m[1]}”: French writes œ (cœur, sœur, œil, œuvre, nœud, bœuf)`);
+  FT.parseRegistry({ file: TM_FR, from: /^## 13\. /m, to: /^## 14\. /m, heading: "## 13. French registry", section: "13", levels: ["a1", "a2", "b1"], reg: REG, curriculum: "TM-CURRICULUM.md", freg: FREG });
 }
 // « Turquie », the country, is named as the English names Türkiye; « (en turc) » at the end of a source note says what
 // language the source is in (12.3): neither compares the languages (FR-QA-1). « les Turcs », with a capital, is the
@@ -1371,15 +1238,6 @@ function noTurc(t, where) {
   if (/(?<![\p{L}])(?:turcs?|turques?)(?![\p{L}])/u.test(String(t).replace(/\(en turc\)\s*$/, ""))) warn(where, "mentions « turc »: the course never compares Turkmen with Turkish (TM-PROJECT.md 1); check that it is needed");
 }
 function checkFrText(s, where) { sentenceCase(s, where); bareId(s, where); noTurc(s, where); }
-// 10.3: a French field equal to its English counterpart, or with English words outside *…* and code
-const EN_WORDS = /(?<![\p{L}’'])(the|and|of|with|you|is|are|this|that|your|what|which)(?![\p{L}’'])/iu;
-function untranslated(s, en, where) {
-  const plain = String(s).replace(FR_MASK, " ");
-  const name = plain.split(/\s+/).filter(Boolean).every(x => /^[\p{Lu}\d]/u.test(x));
-  if (typeof en === "string" && s === en && words(s) > 3 && !name) warn(where, "the same as the English: translate it");
-  const m = plain.match(EN_WORDS);
-  if (m) warn(where, `English word “${m[1]}”: is this translated?`);
-}
 // 10.3: no new Turkmen in French explanations: a *…* span is Turkmen of the English edition, or a form the engine builds
 let TK_WORDS = null;
 function englishWords() {
@@ -1501,32 +1359,6 @@ function frRejects(e, f, side, p, W) {
     if ((e.reject || f.reject) && W.len(e.reject, f.reject, `${p}.reject`)) e.reject.forEach((r, i) => { W.tk(r, f.reject[i], "answer", `${p}.reject[${i}].answer`); W.fr(f.reject[i], "why", r.why, `${p}.reject[${i}].why`, { rich: true }); });
   } else (f.reject || []).forEach((r, i) => { W.fr(r, "answer", undefined, `${p}.reject[${i}].answer`); W.fr(r, "why", undefined, `${p}.reject[${i}].why`, { rich: true }); });
 }
-// French accepted answers (TM-FR.md 7.2, 7.3): expansions, duplicates the article rule already covers, rejects accepted
-function checkAcceptFr(list, where, rejects) {
-  const all = [];
-  (list || []).forEach((entry, k) => {
-    const w = `${where}.accept[${k}]`;
-    if (k === 0 && /[[\]()|]/.test(entry)) err(w, "accept[0] is the canonical answer shown to learners: plain text, no [ ] ( ) |");
-    const ex = expand(entry);
-    if (ex.error) { err(w, `“${entry}”: ${ex.error}`); return; }
-    for (const s of ex.list) {
-      if (!s) { err(w, "an expansion is empty"); continue; }
-      const n = norm(s, "fr"), j = all.findIndex(x => frSame(x.n, n));
-      if (j < 0) { all.push({ n, k }); continue; }
-      warn(w, all[j].k === k && all[j].n === n ? `“${s}” appears twice in its own expansions`
-        : `“${s}” is already accepted by accept[${all[j].k}]${all[j].n !== n ? ": the checker takes an article left out or added (TM-FR.md 7.3)" : ""}`);
-    }
-  });
-  (rejects || []).forEach((r, k) => {
-    const w = `${where}.reject[${k}]`, n = norm(r.answer, "fr"), hit = all.find(x => frSame(x.n, n));
-    // a reject read before the article rule (step 3) may catch what that rule would forgive, a pronoun left out (« Aýna invite. »
-    // for « Aýna les invite. », FR-QA-1); only one equal to an accepted answer as it is would never fire
-    if (hit && hit.n === n) err(w, `rejected answer “${r.answer}” is also accepted (accept[${hit.k}])`);
-    else if (!hit && all.some(x => frSame(frAccents(x.n), frAccents(n)) || frSame(frNoNe(x.n), frNoNe(n))))
-      warn(w, `rejected answer “${r.answer}” differs from an accepted one only by accents or a missing ne, which the checker calls almost before it reads the rejects`);
-  });
-}
-
 function parityExercise(e, f, p, W) {
   if (!W.eq(e.type, f.type, `${p}.type`, "type")) return;
   W.eq(e.points, f.points, `${p}.points`, "points"); W.eq(e.diacritics, f.diacritics, `${p}.diacritics`, "diacritics");
@@ -1780,58 +1612,8 @@ function checkFrench(mode) {
   checkStrings(mode);
 }
 
-// ── interface strings (TM-FR.md 4.4, 10.2) ──
-// Placeholders the code passes that the English string doesn't show: French writes the hours on the 24-hour clock.
-const EXTRA_VARS = { "common.hour.am": ["H"], "common.hour.pm": ["H"] };
-const isPlural = v => !!v && typeof v === "object" && !Array.isArray(v);
-const varsOf = v => new Set([...(isPlural(v) ? Object.values(v).join(" ") : String(v)).matchAll(/\{(\w+)\}/g)].map(m => m[1]));
-const tagsOf = v => [...(isPlural(v) ? Object.values(v).join(" ") : String(v)).matchAll(/<[^>]+>/g)].map(m => m[0].replace(/\blang="(?:en|fr)"/, 'lang=""')).sort();
-function readJson(fp) {
-  if (!fs.existsSync(fp)) { err(rel(fp), "missing"); return null; }
-  try { return JSON.parse(fs.readFileSync(fp, "utf8")); } catch (e) { err(rel(fp), `invalid JSON: ${e.message}`); return null; }
-}
-function checkStrings(mode) {
-  const enPath = path.join(I18N, "en.json"), frPath = path.join(I18N, "fr.json");
-  const en = readJson(enPath), fr = readJson(frPath);
-  if (!en || !fr) return;
-  const label = rel(frPath);
-  if (mode && mode.fix) {
-    let n = 0;
-    for (const k of Object.keys(fr)) {
-      if (k.startsWith("_")) continue;
-      const fix = s => { const f = frFix(s); if (f !== s) n++; return f; };
-      fr[k] = isPlural(fr[k]) ? Object.fromEntries(Object.entries(fr[k]).map(([f, s]) => [f, fix(s)])) : typeof fr[k] === "string" ? fix(fr[k]) : fr[k];
-    }
-    if (n) { fs.writeFileSync(frPath, JSON.stringify(fr, null, 2) + "\n"); FSTAT.fixed.push(`${label} (${n} string(s))`); }
-    return;
-  }
-  if (typeof fr._live !== "boolean") err(label, "“_live” must be true or false (TM-FR.md 3.4)");
-  if ("_beta" in fr && typeof fr._beta !== "boolean") err(label, "“_beta” must be true or false (TM-FR.md 3.4)");
-  for (const k of Object.keys(en)) {
-    if (k.startsWith("_")) continue;
-    FSTAT.keys++;
-    const e = en[k], f = fr[k], w = `${label} › ${k}`;
-    if (f === undefined) { err(w, "missing: the French pages show the English string"); continue; }
-    let ok = true;
-    if (isPlural(e) || isPlural(f)) {
-      if (!isPlural(f) || typeof f.one !== "string" || typeof f.other !== "string") { err(w, "a count needs “one” and “other” (French reads 0 and 1 as one)"); ok = false; }
-    } else if (typeof f !== "string") { err(w, "should be a string"); ok = false; }
-    if (!ok) continue;
-    const ve = varsOf(e), vf = varsOf(f), extra = new Set(EXTRA_VARS[k] || []);
-    for (const x of vf) if (!ve.has(x) && !extra.has(x)) { err(w, `placeholder {${x}} that the English string doesn't have`); ok = false; }
-    if (!extra.size) for (const x of ve) if (!vf.has(x)) { err(w, `placeholder {${x}} is missing`); ok = false; }
-    if (k.endsWith(".html")) { if (!same(tagsOf(e), tagsOf(f))) { err(w, "its markup differs from the English string's (the same tags and attributes; lang=\"fr\" for lang=\"en\")"); ok = false; } }
-    else if (/<\/?[a-z][^>]*>/i.test(isPlural(f) ? Object.values(f).join(" ") : f)) { err(w, "markup in a plain string: only keys ending in .html hold markup"); ok = false; }
-    for (const s of isPlural(f) ? Object.values(f) : [f]) {
-      if (s !== s.normalize("NFC")) err(w, "text is not NFC-normalized");
-      if (/[\u0000-\u0009\u000b-\u001f]/.test(s)) err(w, "contains a control character");
-      // common.edition.*: the link to the other edition, written in that edition's language in both files (FR-BUILD-2)
-      frTypo(s, w); if (!k.startsWith("common.edition.")) untranslated(s, isPlural(e) ? undefined : e, w);
-    }
-    if (ok) FSTAT.strings++;
-  }
-  for (const k of Object.keys(fr)) if (!k.startsWith("_") && !(k in en)) warn(`${label} › ${k}`, "not in en.json: no page reads it");
-}
+// ── interface strings (TM-FR.md 4.4, 10.2): scripts/courses/fr-text.mjs ──
+function checkStrings(mode) { FT.checkStrings(I18N, mode); }
 
 // ── fr/index.json: the English shape, with the French titles (TM-FR.md 5.1) ──
 function buildIndexFr() {
