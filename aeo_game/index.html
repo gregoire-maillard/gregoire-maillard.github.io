@@ -146,7 +146,7 @@
   .rp small { display: inline-block; margin-top: 3px; background: var(--ink); color: #fff; border-radius: 999px; padding: 2px 8px; font-family: var(--head); font-weight: 800; font-size: 11px; }
   .rp kbd { font-family: var(--head); font-weight: 800; font-size: 13px; color: var(--ink); background: #fff; box-shadow: inset 0 0 0 1.5px var(--ink); border-radius: 8px; min-width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; }
   .rp.flash { background: #ffe5e8; }
-  /* Phone: one mystery bonus at a time */
+  /* Phone: redeem points for one random reward at a time */
   #mystery { z-index: 12; background: rgba(10,10,12,.4); }
   .myst { background: #fff; border-radius: 24px; padding: 20px 22px 22px; width: min(300px, 86vw); text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
   .myst .label { margin-bottom: 12px; }
@@ -401,7 +401,7 @@
     <div class="go" id="introGo">Boarding closes in 0:40. <span class="touch-only">Tap to go!</span><span class="kbd-only">Press ↑ to go!</span></div>
   </div>
   <button id="muteBtn" class="round" aria-label="Toggle sound"></button>
-  <button id="redeemBtn" disabled><span data-icon="gift"></span>Mystery bonus <small><span id="costNum">50</span> pts</small></button>
+  <button id="redeemBtn" disabled><span data-icon="gift"></span>Redeem points <small><span id="costNum">50</span> pts</small></button>
   <aside id="rewardsPanel">
     <div class="rpHead"><b>Redeem</b><span class="rpBal"><b id="rpBal">0</b>pts</span></div>
     <div id="rpList"></div>
@@ -494,7 +494,7 @@
 
 <div id="mystery" class="overlay hidden">
   <div class="myst" id="mystCard">
-    <div class="label">Mystery bonus</div>
+    <div class="label">Points redeemed</div>
     <span id="mystDisc" class="disc lg"></span>
     <div id="mystName" class="mName"></div>
     <div id="mystDesc" class="mDesc"></div>
@@ -642,7 +642,7 @@
 
   const TUTORIAL = [
     { art: [['move', 'ink']], title: 'Move', touch: 'Tap to walk forward. Swipe left or right to change lanes, swipe down to step back.', kbd: 'Use the arrow keys or WASD to walk and change lanes.' },
-    { art: [['wine', 'LCBO'], ['coffee', 'Starbucks'], ['car', 'Uber']], title: 'Earn with partners', touch: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… Then tap Mystery bonus to spend them.', kbd: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… Spend them with the buttons on the left, or keys 1, 2 and 3.' },
+    { art: [['wine', 'LCBO'], ['coffee', 'Starbucks'], ['car', 'Uber']], title: 'Earn with partners', touch: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… Then tap Redeem points to spend them.', kbd: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… Spend them with the buttons on the left, or keys 1, 2 and 3.' },
     { art: [['bag', 'red']], title: 'Watch your bag', touch: 'Traffic can snag the bag you pull behind you. Go grab it back: you can’t board without it!', kbd: 'Traffic can snag the bag you pull behind you. Go grab it back: you can’t board without it!' },
     { art: [['clock', 'ink']], title: 'Catch your flight', touch: 'Reach your gate before boarding closes. Bumping into people costs seconds, so take the stairs into the Maple Leaf Lounge to get past the crowds.', kbd: 'Reach your gate before boarding closes. Bumping into people costs seconds, so take the stairs into the Maple Leaf Lounge to get past the crowds.' },
   ];
@@ -2609,7 +2609,7 @@
   $('playBtn').addEventListener('click', () => { Snd.init(); if (!save.tut) showTutorial(startFlight); else startFlight(); });
   $('homeMute').addEventListener('click', () => { toggleSound(); renderHome(); });
 
-  // Rewards: one click (or key 1-3) each on a computer, a random mystery bonus on a phone
+  // Rewards: one click (or key 1-3) each on a computer, a random reward on a phone
   function applyReward(id) {
     const cost = perk.cost();
     if (state !== 'play' || P.dash || save.balance < cost) return false;
