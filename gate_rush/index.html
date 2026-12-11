@@ -328,13 +328,50 @@
   .passLock .ico { color: var(--red); font-size: 16px; flex: none; }
   .passTop.locked .passLock { display: flex; }
   #playBtn.confirm { background: var(--ink); }
+  .homeTip {
+    width: 100%; border: 0; display: flex; align-items: center; gap: 10px; text-align: left; font-family: var(--body); color: var(--ink);
+    background: #fff; border-radius: 16px; padding: 9px 12px 9px 9px; box-shadow: 0 10px 24px rgba(0,0,0,.25);
+  }
+  .homeTip .disc { width: 34px; height: 34px; font-size: 17px; background: #ffe5e8; color: var(--red); }
+  .homeTip .disc .ico { stroke-width: 2.2; }
+  .homeTip .tt { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.3; }
+  .homeTip .tt b { font-family: var(--head); font-weight: 800; }
+  .homeTip .tt i { display: block; height: 4px; border-radius: 4px; background: #e4e4e7; margin-top: 5px; overflow: hidden; }
+  .homeTip .tt i u { display: block; height: 100%; background: var(--red); border-radius: 4px; }
+  .homeTip > .ico { flex: none; font-size: 16px; stroke-width: 2.6; }
+  .homeTip.hot { background: var(--red); color: #fff; }
+  .homeTip.hot .disc { background: #fff; }
+  @media (max-height: 700px) { .homeTip .tt i { display: none; } .homeTip { padding: 6px 10px 6px 6px; } .homeTip .disc { width: 28px; height: 28px; font-size: 15px; } }
+  .homeBoard { display: none; }
+  @media (min-width: 1060px) and (hover: hover) and (pointer: fine) {
+    .homeBoard.on {
+      display: block; position: absolute; top: calc(env(safe-area-inset-top) + 74px); right: 20px; width: 264px; border: 0; text-align: left;
+      background: rgba(12,12,14,.9); color: #fff; border-radius: 18px; padding: 14px 14px 12px; box-shadow: 0 14px 28px rgba(0,0,0,.3);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); font-family: var(--body);
+    }
+  }
+  .homeBoard .hbHead { display: flex; justify-content: space-between; align-items: center; font-family: var(--head); font-weight: 800; font-size: 15px; margin-bottom: 8px; }
+  .homeBoard .hbHead .ico { color: #ff4d5e; font-size: 18px; }
+  .hbRow { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; padding: 6px 4px; border-radius: 10px; font-size: 13.5px; }
+  .hbRow .n { font-family: var(--head); font-weight: 800; color: #c9c9cf; text-align: center; }
+  .hbRow.top1 .n { color: #f5c542; }
+  .hbRow b { font-family: var(--head); font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hbRow em { font-style: normal; font-family: var(--head); font-weight: 800; }
+  .hbRow.me { background: rgba(255,42,67,.9); }
+  .hbRow.me .n { color: #fff; }
+  .homeBoard small { display: block; color: #c9c9cf; font-size: 12px; margin-top: 8px; }
+  @media (hover: hover) { .homeBoard:hover { background: rgba(24,24,28,.94); } }
   .board:disabled { background: #d4d4d8; color: #6e6e73; cursor: default; }
   .shopBal { display: inline-flex; align-items: baseline; gap: 4px; background: var(--ink); color: #fff; border-radius: 999px; padding: 6px 14px; font-family: var(--head); font-weight: 600; font-size: 13px; margin: 6px 0 4px; }
   .shopBal b { font-weight: 800; font-size: 16px; }
   .card .sect { text-align: left; font-family: var(--head); font-weight: 800; font-size: 15px; margin: 16px 2px 0; }
   .shopRow { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; padding: 10px 10px 10px 12px; border-radius: 14px; background: var(--soft); text-align: left; }
   .shopRow b { font-family: var(--head); font-weight: 800; font-size: 15px; display: block; }
-  .shopRow span { font-size: 12px; color: #4a4a50; display: block; line-height: 1.35; }
+  .shopRow > div span { font-size: 12px; color: #4a4a50; display: block; line-height: 1.35; }
+  .shopRow > div span.code { display: inline; }
+  .shopRow .disc { background: #ffe5e8; color: var(--red); font-size: 20px; }
+  .shopRow .disc.red { background: var(--red); color: #fff; }
+  .shopRow .disc .ico { stroke-width: 2; }
   .shopRow .code { font-family: var(--head); font-weight: 800; font-size: 13px; }
   .buy { border: 0; border-radius: 999px; padding: 8px 12px; font-family: var(--head); font-weight: 800; font-size: 12.5px; background: var(--ink); color: #fff; white-space: nowrap; min-width: 76px; }
   .buy.confirm { background: var(--red); }
@@ -477,6 +514,7 @@
     <div class="brandline"><span id="brandMark"></span><div><div class="wordmark">gate rush</div><small>Dash to your gate</small></div></div>
     <div style="display:flex;gap:8px"><button id="homeShare" class="iconbtn" aria-label="Share" data-icon="share"></button><button id="homeMute" class="iconbtn" aria-label="Sound"></button></div>
   </header>
+  <button id="homeBoard" class="homeBoard" aria-label="Leaderboard"></button>
   <div class="homeMain">
     <button id="statusCard" class="statusCard" aria-label="Status details">
       <div class="scTop">
@@ -487,6 +525,7 @@
       <div class="scTicks" id="scTicks"></div>
       <div class="scFoot"><span id="scXp">0 XP</span><span id="scNext">200 XP to 25K</span></div>
     </button>
+    <button id="homeTip" class="homeTip hidden"><span class="disc" id="tipIco"></span><span class="tt" id="tipTxt"></span><span data-icon="chevR"></span></button>
     <div class="pass">
       <div class="passTop">
         <div class="passHead"><span>Boarding pass</span><b id="passFlight">GR 201</b></div>
@@ -650,12 +689,12 @@
   // Each airport has its own look: colours, signage, a few set pieces and what you see outside.
   const ROUTE = [
     { code: 'YUL', city: 'Montréal', airport: 'Montréal–Trudeau', welcome: 'BIENVENUE  ·  WELCOME  —  MONTRÉAL–TRUDEAU', to: 'YYZ', toCity: 'Toronto', gate: 'A52', km: 508,
-      len: 380, time: 55, speed: [8, 10], gap: [1.15, 1.7],
+      len: 340, time: 57, speed: [7.5, 9.2], gap: [1.3, 1.9],
       gateWord: (g) => `PORTE ${g} GATE`,
       theme: { floor: ['#dcdcd8', '#d2d2cd'], side: '#b9c7d4', accent: '#0b2545', wall: '#e9e2d0', signBg: '#0b2545', signFg: '#ffffff', fog: '#dfe5ea' },
       outside: { ground: '#e3e9ee', line: '#c3ccd4', snow: true },
       pieces: [['greenwall', 3], ['birch', 3], ['planter', 2]],
-      mix: { small1: 3, small2: 1.4, row3: 0.8, trams: 1.2, walkers: 1, trolley: 0, buggy: 0, movingTram: 0, big: 0.3 },
+      mix: { small1: 3.6, small2: 1, row3: 0.5, trams: 0.9, walkers: 0.8, trolley: 0, buggy: 0, movingTram: 0, big: 0.15 },
       crowd: { families: false, scrubbers: false, walk: [0.5, 0.9] } },
     { code: 'YYZ', city: 'Toronto', airport: 'Toronto Pearson', welcome: 'WELCOME TO TORONTO PEARSON  ·  BIENVENUE', to: 'YVR', toCity: 'Vancouver', gate: 'D24', km: 3343,
       len: 450, time: 58, speed: [8.5, 11], gap: [1.06, 1.56],
@@ -2558,6 +2597,19 @@
     });
     return doorTexCache;
   }
+  let pylonTexCache = null;
+  function pylonTex() {
+    if (pylonTexCache) return pylonTexCache;
+    pylonTexCache = canvasTex(320, 400, (g) => {
+      g.fillStyle = '#d6001c'; g.fillRect(0, 0, 320, 400);
+      drawIcon(g, 'leaf', 160, 120, 150, '#ffffff', 2.0);
+      g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = `800 44px ${FONT}`; g.fillText('Maple Leaf', 160, 248); g.fillText('Lounge', 160, 298);
+      g.font = `800 44px ${FONT}`; g.fillText('↑', 160, 356);
+    });
+    return pylonTexCache;
+  }
+  const beamMat = new THREE.MeshBasicMaterial({ color: '#ff2a43', transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending });
   function armchair(g, x, y, s, z) {
     const leather = '#7a4a32';
     box(g, 0.46, 0.18, 0.48, leather, x, y, z);
@@ -2621,8 +2673,17 @@
       box(g, 0.12, 0.42, 0.06, bmat('#fff3c4'), s * (LX - 0.84), 1.3, zFoot + 0.42, false);
       box(g, 0.12, 0.42, 0.06, bmat('#fff3c4'), s * (LX + 0.84), 1.3, zFoot + 0.42, false);
     }
-    // a red band along the lounge edge, visible from the concourse
-    if (a > b) box(g, 0.08, 0.12, a - b, '#d6001c', s * 2.27, Y - 0.12, (a + b) / 2, false);
+    // a glowing red band along the lounge edge, visible from the concourse
+    if (a > b) box(g, 0.08, 0.22, a - b, bmat('#ff2a43'), s * 2.27, Y - 0.24, (a + b) / 2, false);
+    // a tall lit sign beside the way in, with a beam of light up to the ceiling
+    if (inR(zFoot + 3)) {
+      const px = s * 4.75, pz = zFoot + 3;
+      box(g, 0.14, 1.7, 0.14, '#2b2b2b', px, 0, pz);
+      const pg = signMesh(1.3, 1.62, 0.16, pylonTex(), '#d6001c');
+      pg.position.set(px, 1.7 + 0.81, pz); pg.castShadow = false; g.add(pg);
+      const beam = new THREE.Mesh(boxGeo(1.1, 6.6, 1.1), beamMat); beam.position.set(px, 3.3, pz); g.add(beam);
+      const glow = new THREE.Mesh(boxGeo(1.9, 0.02, 1.9), beamMat); glow.position.set(px, 0.02, pz); g.add(glow);
+    }
     // stairs up and down (eight steps each)
     for (let k = 0; k < 8; k++) {
       const dz = (k + 0.5) * (STAIR / 8), h = ((k + 1) * Y) / 8;
@@ -3750,7 +3811,50 @@
       pb.disabled = short > 0;
     }
     $('homeMute').innerHTML = ico(Snd.on ? 'sound' : 'mute');
+    renderTip();
   }
+  // Home: nudge to redeem points on the next purchase
+  function renderTip() {
+    const tip = $('homeTip'), bal = save.balance;
+    const air = ROUTE.map((L, i) => ({ L, i })).filter((a) => a.L.price && !owns(a.i)).sort((a, b) => a.L.price - b.L.price)[0];
+    const boosts = BOOSTS.filter((k) => !save.boosts[k.id] && k.price <= bal);
+    let html = '', icon = 'gift', hot = false;
+    if (air && bal >= air.L.price) {
+      hot = true; icon = 'plane';
+      html = `Redeem <b>${air.L.price} pts</b> to unlock <b>${air.L.city}</b>`;
+    } else if (boosts.length) {
+      const k = boosts.sort((a, b) => b.price - a.price)[0];
+      hot = true; icon = k.icon;
+      html = `Redeem <b>${k.price} pts</b>: ${k.name} for your next flight`;
+    } else if (air) {
+      icon = 'plane';
+      html = `<b>${(air.L.price - bal).toLocaleString('en-CA')} pts</b> to go to unlock ${air.L.city}<i><u style="width:${Math.round((bal / air.L.price) * 100)}%"></u></i>`;
+    }
+    tip.classList.toggle('hidden', !html);
+    tip.classList.toggle('hot', hot);
+    $('tipIco').innerHTML = ico(icon);
+    $('tipTxt').innerHTML = html;
+  }
+  $('homeTip').addEventListener('click', () => { armed = null; renderShop(); open('shop'); });
+  // Computer: the top 5 in the corner of the home screen
+  let boardAt = 0;
+  async function renderHomeBoard(force) {
+    const el = $('homeBoard');
+    if (!LB.ready() || !isDesk()) { el.classList.remove('on'); return; }
+    if (!force && performance.now() - boardAt < 30000 && el.classList.contains('on')) return;
+    boardAt = performance.now();
+    try {
+      const [mine, top] = await Promise.all([LB.submit(), LB.top()]);
+      if (!top.length) { el.classList.remove('on'); return; }
+      let html = `<div class="hbHead"><span>Leaderboard</span>${ico('podium')}</div>`;
+      html += top.map((r, k) => `<div class="hbRow${k === 0 ? ' top1' : ''}${mine && mine.rank === k + 1 && r.nick === save.nick ? ' me' : ''}"><span class="n">${k + 1}</span><b>${esc(r.nick)}</b><em>${Number(r.points).toLocaleString('en-CA')}</em></div>`).join('');
+      if (mine && mine.rank > top.length) html += `<div class="hbRow me"><span class="n">${mine.rank}</span><b>${esc(save.nick)}</b><em>${Number(mine.points).toLocaleString('en-CA')}</em></div>`;
+      else if (!save.nick) html += '<small>Pick a nickname to join the board.</small>';
+      el.innerHTML = html;
+      el.classList.add('on');
+    } catch (e) { el.classList.remove('on'); }
+  }
+  $('homeBoard').addEventListener('click', () => { renderRank(); open('rank'); });
   // Status card: one bar segment per step up the ladder, filled like a loading bar
   $('scTicks').innerHTML = TIERS.slice(1).map((t, i) => `<span>${i === TIERS.length - 2 ? ico('crown') : t.name}</span>`).join('');
   function renderStatus() {
@@ -3781,6 +3885,7 @@
     loadLevel(save.sel);
     renderHome();
     $('home').classList.remove('hidden');
+    renderHomeBoard();
   }
 
   let tutStep = 0, tutThen = null;
@@ -3952,7 +4057,7 @@
     renderRank();
   });
   $('rankBtn').addEventListener('click', () => { renderRank(); open('rank'); });
-  $('rankClose').addEventListener('click', () => close('rank'));
+  $('rankClose').addEventListener('click', () => { close('rank'); renderHomeBoard(true); });
   $('playBtn').addEventListener('click', () => { Snd.init(); if (!save.tut) showTutorial(startFlight); else startFlight(); });
   $('homeMute').addEventListener('click', () => { toggleSound(); renderHome(); });
 
