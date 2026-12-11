@@ -343,9 +343,33 @@
   .homeTip.hot .disc { background: #fff; }
   @media (max-height: 700px) { .homeTip .tt i { display: none; } .homeTip { padding: 6px 10px 6px 6px; } .homeTip .disc { width: 28px; height: 28px; font-size: 15px; } }
   .homeBoard { display: none; }
-  @media (min-width: 1060px) and (hover: hover) and (pointer: fine) {
+  [hidden] { display: none !important; }
+  .join { background: var(--soft); border-radius: 16px; padding: 12px; margin-top: 12px; text-align: left; }
+  .join.hidden { display: none; }
+  .joinTxt { display: flex; align-items: center; gap: 8px; font-family: var(--head); font-weight: 800; font-size: 14px; }
+  .joinTxt .ico { color: var(--red); font-size: 18px; }
+  .join .nickRow { margin-top: 8px; }
+  .join .nickRow input { background: #fff; }
+  .mbHead { display: flex; justify-content: space-between; align-items: center; font-family: var(--head); font-weight: 800; font-size: 14px; margin-bottom: 6px; }
+  .mbHead .ico { color: var(--red); font-size: 17px; }
+  .mbList { display: flex; flex-direction: column; gap: 2px; margin-bottom: 4px; }
+  .mbRow { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; padding: 5px 8px; border-radius: 9px; font-size: 13px; }
+  .mbRow .n { font-family: var(--head); font-weight: 800; color: #8e8e93; text-align: center; }
+  .mbRow b { font-family: var(--head); font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mbRow em { font-style: normal; font-family: var(--head); font-weight: 800; }
+  .mbRow.me { background: var(--ink); color: #fff; }
+  .mbRow.me .n { color: #fff; }
+  .mbEmpty { font-size: 12.5px; color: #4a4a50; padding: 2px 2px 4px; }
+  .joinTxt { margin-top: 8px; font-size: 13px !important; }
+  .homeBoard .hbList { cursor: pointer; }
+  .homeBoard .hbJoin { display: flex; gap: 6px; margin-top: 10px; }
+  .homeBoard .hbJoin input { flex: 1; min-width: 0; border: 0; border-radius: 999px; padding: 9px 12px; font-family: var(--head); font-weight: 800; font-size: 13px; background: rgba(255,255,255,.14); color: #fff; outline: none; }
+  .homeBoard .hbJoin input::placeholder { color: #a1a1a6; }
+  .homeBoard .hbJoin button { border: 0; border-radius: 999px; padding: 9px 14px; font-family: var(--head); font-weight: 800; font-size: 13px; background: var(--red); color: #fff; }
+  .homeBoard small { cursor: pointer; }
+  @media (min-width: 980px) and (hover: hover) and (pointer: fine) {
     .homeBoard.on {
-      display: block; position: absolute; top: calc(env(safe-area-inset-top) + 74px); right: 20px; width: 264px; border: 0; text-align: left;
+      display: block; position: absolute; top: calc(env(safe-area-inset-top) + 74px); right: 16px; width: 244px; border: 0; text-align: left;
       background: rgba(12,12,14,.9); color: #fff; border-radius: 18px; padding: 14px 14px 12px; box-shadow: 0 14px 28px rgba(0,0,0,.3);
       backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); font-family: var(--body);
     }
@@ -514,7 +538,7 @@
     <div class="brandline"><span id="brandMark"></span><div><div class="wordmark">gate rush</div><small>Dash to your gate</small></div></div>
     <div style="display:flex;gap:8px"><button id="homeShare" class="iconbtn" aria-label="Share" data-icon="share"></button><button id="homeMute" class="iconbtn" aria-label="Sound"></button></div>
   </header>
-  <button id="homeBoard" class="homeBoard" aria-label="Leaderboard"></button>
+  <div id="homeBoard" class="homeBoard" role="region" aria-label="Leaderboard"></div>
   <div class="homeMain">
     <button id="statusCard" class="statusCard" aria-label="Status details">
       <div class="scTop">
@@ -652,6 +676,7 @@
     </div>
     <div id="winTierUp" class="tierUp hidden"></div>
     <p id="winRank" class="winRank hidden"></p>
+    <form class="join hidden" id="winJoin" autocomplete="off"><div class="mbHead"><span>Leaderboard</span><span data-icon="podium"></span></div><div class="mbList"></div><div class="joinTxt"><span data-icon="podium"></span><span>Put your points on the leaderboard</span></div><div class="nickRow"><input maxlength="16" placeholder="Your nickname" aria-label="Nickname" enterkeyhint="done" spellcheck="false"><button class="btn red" type="submit">Join</button></div></form>
     <div class="row-btns">
       <button id="nextBtn" class="btn red wide">Next flight</button>
       <div style="display:flex;gap:10px"><button id="winShare" class="btn ghost wide"><span data-icon="share"></span> Share</button><button id="winHome" class="btn ghost wide">Home</button></div>
@@ -665,6 +690,7 @@
     <div class="label" id="missLabel">Boarding closed</div>
     <div class="big" id="missTitle">You missed your flight</div>
     <p class="sub" id="missSub"></p>
+    <form class="join hidden" id="missJoin" autocomplete="off"><div class="mbHead"><span>Leaderboard</span><span data-icon="podium"></span></div><div class="mbList"></div><div class="joinTxt"><span data-icon="podium"></span><span>Put your points on the leaderboard</span></div><div class="nickRow"><input maxlength="16" placeholder="Your nickname" aria-label="Nickname" enterkeyhint="done" spellcheck="false"><button class="btn red" type="submit">Join</button></div></form>
     <div class="row-btns">
       <button id="retryBtn" class="btn red wide">Try again</button>
       <button id="missHome" class="btn ghost wide">Home</button>
@@ -689,7 +715,7 @@
   // Each airport has its own look: colours, signage, a few set pieces and what you see outside.
   const ROUTE = [
     { code: 'YUL', city: 'Montréal', airport: 'Montréal–Trudeau', welcome: 'BIENVENUE  ·  WELCOME  —  MONTRÉAL–TRUDEAU', to: 'YYZ', toCity: 'Toronto', gate: 'A52', km: 508,
-      len: 340, time: 57, speed: [7.5, 9.2], gap: [1.3, 1.9],
+      len: 360, time: 53, speed: [8.2, 10.2], gap: [1.25, 1.85],
       gateWord: (g) => `PORTE ${g} GATE`,
       theme: { floor: ['#dcdcd8', '#d2d2cd'], side: '#b9c7d4', accent: '#0b2545', wall: '#e9e2d0', signBg: '#0b2545', signFg: '#ffffff', fog: '#dfe5ea' },
       outside: { ground: '#e3e9ee', line: '#c3ccd4', snow: true },
@@ -3415,6 +3441,7 @@
       $('missLabel').textContent = e.label;
       $('missTitle').textContent = e.title;
       $('missSub').textContent = sub + (earned ? ` You still accumulated ${earned} AEO points.` : '');
+      showJoin('missJoin');
       $('miss').classList.remove('hidden');
     }, delay);
   }
@@ -3845,16 +3872,23 @@
     boardAt = performance.now();
     try {
       const [mine, top] = await Promise.all([LB.submit(), LB.top()]);
-      if (!top.length) { el.classList.remove('on'); return; }
       let html = `<div class="hbHead"><span>Leaderboard</span>${ico('podium')}</div>`;
+      if (!top.length) html += '<small style="margin:0 0 4px">No one on the board yet. Be the first!</small>';
       html += top.map((r, k) => `<div class="hbRow${k === 0 ? ' top1' : ''}${mine && mine.rank === k + 1 && r.nick === save.nick ? ' me' : ''}"><span class="n">${k + 1}</span><b>${esc(r.nick)}</b><em>${Number(r.points).toLocaleString('en-CA')}</em></div>`).join('');
       if (mine && mine.rank > top.length) html += `<div class="hbRow me"><span class="n">${mine.rank}</span><b>${esc(save.nick)}</b><em>${Number(mine.points).toLocaleString('en-CA')}</em></div>`;
-      else if (!save.nick) html += '<small>Pick a nickname to join the board.</small>';
+      html = `<div class="hbList">${html}</div>`;
+      if (!save.nick) html += `<small>Join with your ${save.stats.pts.toLocaleString('en-CA')} pts:</small><form class="hbJoin" autocomplete="off"><input maxlength="16" placeholder="Your nickname" aria-label="Nickname" spellcheck="false"><button type="submit">Join</button></form>`;
       el.innerHTML = html;
+      el.querySelector('.hbList').addEventListener('click', () => { renderRank(); open('rank'); });
+      const f = el.querySelector('.hbJoin');
+      if (f) f.addEventListener('submit', (e) => { e.preventDefault(); setNick(f.querySelector('input'), () => renderHomeBoard(true)); });
       el.classList.add('on');
-    } catch (e) { el.classList.remove('on'); }
+    } catch (e) {
+      el.innerHTML = `<div class="hbHead"><span>Leaderboard</span>${ico('podium')}</div><small style="margin:0">Can’t reach the leaderboard right now.</small>`;
+      el.classList.add('on'); boardAt = 0;
+    }
   }
-  $('homeBoard').addEventListener('click', () => { renderRank(); open('rank'); });
+
   // Status card: one bar segment per step up the ladder, filled like a loading bar
   $('scTicks').innerHTML = TIERS.slice(1).map((t, i) => `<span>${i === TIERS.length - 2 ? ico('crown') : t.name}</span>`).join('');
   function renderStatus() {
@@ -4047,15 +4081,49 @@
       note.textContent = 'Can’t reach the leaderboard right now. Your points are saved on this device.';
     }
   }
-  $('nickForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const v = $('nickInput').value.trim().replace(/\s+/g, ' ');
-    if (!NICK_OK.test(v)) { toast('2 to 16 letters, numbers, spaces, dots or dashes', 'help'); return; }
-    save.nick = v; persist();
-    $('nickInput').blur();
+  // Nicknames can be set from the leaderboard, after a flight, or from the home corner panel
+  function setNick(input, after) {
+    const v = input.value.trim().replace(/\s+/g, ' ');
+    if (!NICK_OK.test(v)) { toast('2 to 16 letters, numbers, spaces, dots or dashes', 'help'); input.focus(); return false; }
+    save.nick = v; persist(); input.blur();
     toast(`You're on the board as ${v}`, 'check');
-    renderRank();
-  });
+    if (after) after();
+    return true;
+  }
+  $('nickForm').addEventListener('submit', (e) => { e.preventDefault(); setNick($('nickInput'), renderRank); });
+  // Flight cards: the top 5 for everyone, with the nickname box under it for those not on the board yet
+  async function showJoin(id, mine) {
+    const f = $(id);
+    f.classList.toggle('hidden', !LB.ready());
+    if (!LB.ready()) return;
+    f.querySelector('input').value = '';
+    f.querySelector('.joinTxt').hidden = !!save.nick;
+    f.querySelector('.nickRow').hidden = !!save.nick;
+    const list = f.querySelector('.mbList');
+    try {
+      const top = await LB.top();
+      mine = mine || LB.last;
+      let html = top.map((r, k) => `<div class="mbRow${save.nick && r.nick === save.nick && mine && mine.rank === k + 1 ? ' me' : ''}"><span class="n">${k + 1}</span><b>${esc(r.nick)}</b><em>${Number(r.points).toLocaleString('en-CA')}</em></div>`).join('');
+      if (!top.length) html = '<div class="mbEmpty">No one on the board yet. Be the first!</div>';
+      if (save.nick && mine && mine.rank > top.length) html += `<div class="mbRow me"><span class="n">${mine.rank}</span><b>${esc(save.nick)}</b><em>${Number(mine.points).toLocaleString('en-CA')}</em></div>`;
+      list.innerHTML = html;
+    } catch (e) { list.innerHTML = '<div class="mbEmpty">Can’t reach the leaderboard right now.</div>'; }
+  }
+  for (const id of ['winJoin', 'missJoin']) {
+    $(id).addEventListener('submit', (e) => {
+      e.preventDefault();
+      setNick($(id).querySelector('input'), async () => {
+        const m = await LB.submit();
+        showJoin(id, m);
+        if (m && id === 'winJoin') {
+          const wr = $('winRank');
+          wr.innerHTML = `${ico('podium')}<span>${esc(save.nick)}, you're #${m.rank} of ${m.players} on the leaderboard</span>`;
+          wr.classList.remove('hidden');
+        } else if (m) toast(`You're #${m.rank} of ${m.players} on the leaderboard`, 'podium');
+      });
+    });
+    $(id).addEventListener('pointerdown', (e) => e.stopPropagation());
+  }
   $('rankBtn').addEventListener('click', () => { renderRank(); open('rank'); });
   $('rankClose').addEventListener('click', () => { close('rank'); renderHomeBoard(true); });
   $('playBtn').addEventListener('click', () => { Snd.init(); if (!save.tut) showTutorial(startFlight); else startFlight(); });
@@ -4162,8 +4230,10 @@
     $('nextBtn').textContent = `Next flight: ${next.code} → ${next.to}`;
     const wr = $('winRank');
     wr.classList.add('hidden');
+    showJoin('winJoin');
     if (LB.ready() && save.nick && LB.pending) {
       LB.pending.then((m) => {
+        if (state === 'won') showJoin('winJoin', m);
         if (!m || state !== 'won') return;
         wr.innerHTML = `${ico('podium')}<span>${esc(save.nick)}, you're #${m.rank} of ${m.players} on the leaderboard</span>`;
         wr.classList.remove('hidden');
