@@ -6,26 +6,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Gate Rush 2 · Dash to your gate</title>
-<meta name="description" content="Dash through airports from Montréal to Tokyo: dodge the crowds, grab partner products for AEO points, unlock new airports and climb the leaderboard.">
+<title>Gate Rush · Dash to your gate</title>
+<meta name="description" content="Dash through airports from Montréal to Tokyo: dodge the crowds, grab partner products for AEO points, redeem advantages and climb the leaderboard.">
 <meta name="theme-color" content="#111111">
 <link rel="canonical" href="https://gregoiremaillard.com/gate_rush/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Gate Rush 2">
-<meta property="og:title" content="Gate Rush 2 · Dash to your gate">
-<meta property="og:description" content="Dash through airports from Montréal to Tokyo: dodge the crowds, grab partner products for AEO points, unlock new airports and climb the leaderboard.">
+<meta property="og:site_name" content="Gate Rush">
+<meta property="og:title" content="Gate Rush · Dash to your gate">
+<meta property="og:description" content="Dash through airports from Montréal to Tokyo: dodge the crowds, grab partner products for AEO points, redeem advantages and climb the leaderboard.">
 <meta property="og:url" content="https://gregoiremaillard.com/gate_rush/">
 <meta property="og:image" content="https://gregoiremaillard.com/gate_rush/share.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Gate Rush 2: a voxel runner pulling a yellow suitcase through a colourful airport concourse">
+<meta property="og:image:alt" content="Gate Rush: a voxel runner pulling a yellow suitcase through a colourful airport concourse">
 <meta property="og:locale" content="en_CA">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Gate Rush 2 · Dash to your gate">
-<meta name="twitter:description" content="Dash through airports from Montréal to Tokyo: dodge the crowds, grab partner products for AEO points, unlock new airports and climb the leaderboard.">
+<meta name="twitter:title" content="Gate Rush · Dash to your gate">
+<meta name="twitter:description" content="Dash through airports from Montréal to Tokyo: dodge the crowds, grab partner products for AEO points, redeem advantages and climb the leaderboard.">
 <meta name="twitter:image" content="https://gregoiremaillard.com/gate_rush/share.jpg">
-<meta name="twitter:image:alt" content="Gate Rush 2: a voxel runner pulling a yellow suitcase through a colourful airport concourse">
+<meta name="twitter:image:alt" content="Gate Rush: a voxel runner pulling a yellow suitcase through a colourful airport concourse">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%23111'/%3E%3Cpath d='M14.5 36V23.5a9.5 9.5 0 0 1 19 0V36M10 36h28' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M24 31.5V19.5M19.5 24l4.5-4.5 4.5 4.5' fill='none' stroke='%23d6001c' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -110,7 +110,7 @@
   .chip.alert { background: var(--red); animation: throb .8s ease-in-out infinite; }
   /* One reward on offer at a time: tap it on a phone, Space on a computer */
   #offer {
-    position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 18px); transform: translateX(-50%);
+    position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 18px); transform: translateX(-50%); width: min(232px, 62vw);
     border: 0; background: #fff; color: var(--ink); border-radius: 999px; padding: 6px 8px 6px 6px;
     box-shadow: 0 6px 20px rgba(0,0,0,.35); display: flex; flex-direction: column; text-align: left; font-family: var(--body);
     transition: background .2s, color .2s;
@@ -118,16 +118,17 @@
   #offer .oHead { display: none; }
   .oRow { display: flex; align-items: center; gap: 10px; }
   .oRow .disc { width: 40px; height: 40px; font-size: 20px; transition: background .2s; }
-  .oName { min-width: 0; padding-right: 4px; }
+  .oName { flex: 1; min-width: 0; padding-right: 10px; }
   .oName small { display: block; font-size: 11px; font-weight: 700; color: var(--muted); line-height: 1.2; white-space: nowrap; }
-  .oName b { display: block; font-family: var(--head); font-weight: 800; font-size: 15px; line-height: 1.2; white-space: nowrap; }
+  .oName b { display: block; font-family: var(--head); font-weight: 800; font-size: 15px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .oBar { display: block; height: 5px; border-radius: 5px; background: #e4e4e7; margin-top: 5px; overflow: hidden; }
+  .oBar i { display: block; height: 100%; width: 0; background: var(--red); border-radius: 5px; transition: width .3s ease-out; }
+  #offer.ready .oBar { background: rgba(255,255,255,.35); }
+  #offer.ready .oBar i { background: #fff; }
   body.desk .oName b { white-space: normal; }
-  body.desk .oName small { display: none; }
-  .oCost { flex: none; font-family: var(--head); font-weight: 800; font-size: 12px; background: var(--ink); color: #fff; border-radius: 999px; padding: 6px 10px; margin-left: 2px; }
   #offer kbd { display: none; }
   #offer:disabled { opacity: 1; cursor: default; }
-  #offer:disabled .oRow .disc { background: #c9c9ce; }
-  #offer:disabled .oName b { color: #6e6e73; }
+  #offer:disabled .oRow .disc { background: #3a3a3f; }
   #offer.ready { background: var(--red); color: #fff; animation: pulse 1.1s ease-in-out infinite; }
   #offer.ready .oName small { color: #ffd9de; }
   #offer.ready .oRow .disc { background: #fff; color: var(--red); }
@@ -136,18 +137,16 @@
   @keyframes used { 0% { transform: translateX(-50%) scale(1.12); } 100% { transform: translateX(-50%) scale(1); } }
   body.desk #offer {
     left: calc(env(safe-area-inset-left) + 16px); top: 50%; bottom: auto; transform: translateY(-50%);
-    width: 250px; border-radius: 20px; padding: 12px; gap: 10px; animation: none;
+    width: 276px; border-radius: 20px; padding: 12px; gap: 10px; animation: none;
   }
   body.desk #offer.ready { background: #fff; color: var(--ink); }
   body.desk #offer.ready .oName small { color: var(--muted); }
   body.desk #offer.ready .oRow .disc { background: var(--red); color: #fff; }
+  body.desk #offer.ready .oBar { background: #e4e4e7; }
+  body.desk #offer.ready .oBar i { background: var(--red); }
   body.desk #offer.used { animation: none; background: #ffe5e8; }
-  body.desk #offer .oHead { display: flex; justify-content: space-between; align-items: baseline; padding: 0 2px; }
-  .oHead > span:first-child { font-family: var(--head); font-weight: 800; font-size: 16px; }
-  .oBal { background: var(--ink); color: #fff; border-radius: 999px; padding: 4px 10px; font-family: var(--head); font-size: 12px; font-weight: 600; }
-  .oBal b { font-weight: 800; font-size: 13px; margin-right: 2px; }
+  body.desk #offer .oHead { display: block; padding: 0 2px; font-family: var(--head); font-weight: 800; font-size: 16px; }
   body.desk #offer .oRow { background: var(--soft); border-radius: 14px; padding: 9px 10px; }
-  body.desk #offer .oCost { display: none; }
   body.desk #offer .oName { flex: 1; }
   body.desk #offer kbd {
     display: inline-flex; align-items: center; justify-content: center; font-family: var(--head); font-weight: 800; font-size: 12px;
@@ -155,6 +154,9 @@
   }
   body.desk #offer.ready kbd { background: var(--red); }
   body.desk #offer:disabled kbd { background: #c9c9ce; }
+  body.desk #offer:disabled .oRow .disc { background: #c9c9ce; }
+  #offer.full { animation: full .5s ease-out; }
+  @keyframes full { 0% { box-shadow: 0 0 0 0 rgba(214,0,28,.7); } 100% { box-shadow: 0 0 0 16px rgba(214,0,28,0); } }
   .oNote { display: none; font-size: 11.5px; color: var(--muted); padding: 0 2px; }
   body.desk .oNote { display: block; }
   .flick { animation: flick .09s ease-out; }
@@ -422,7 +424,7 @@
   .mini .row { display: flex; justify-content: space-between; align-items: baseline; }
   .mini .tn { font-family: var(--head); font-weight: 800; font-size: 15px; }
   .mini small { font-size: 11px; color: var(--muted); }
-  /* Gate Rush 2 */
+  /* Gate Rush */
   .tutStep p { min-height: 92px; }
   .chip i { display: block; width: 30px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.25); overflow: hidden; }
   .chip i b { display: block; height: 100%; background: #fff; }
@@ -463,16 +465,16 @@
   <div id="count" class="hidden">3</div>
   <button id="muteBtn" class="round" aria-label="Toggle sound"></button>
   <button id="offer" disabled aria-label="Use reward">
-    <span class="oHead"><span>Redeem points</span><span class="oBal"><b id="rpBal">0</b>pts</span></span>
-    <span class="oRow"><span id="offerDisc" class="disc"></span><span class="oName"><small>Redeem points</small><b id="offerName">Amenity kit</b></span><span class="oCost"><span id="costNum">50</span> pts</span><kbd>Space</kbd></span>
-    <span class="oNote" id="offerNote">A new reward appears after each use.</span>
+    <span class="oHead">Reward</span>
+    <span class="oRow"><span id="offerDisc" class="disc"></span><span class="oName"><small id="offerState">Charging</small><b id="offerName">Amenity kit</b><span class="oBar"><i id="offerFill"></i></span></span><kbd>Space</kbd></span>
+    <span class="oNote" id="offerNote"></span>
   </button>
 </div>
 
 <!-- Home -->
 <div id="home" class="overlay">
   <header class="topbar">
-    <div class="brandline"><span id="brandMark"></span><div><div class="wordmark">gate rush 2</div><small>Dash to your gate</small></div></div>
+    <div class="brandline"><span id="brandMark"></span><div><div class="wordmark">gate rush</div><small>Dash to your gate</small></div></div>
     <div style="display:flex;gap:8px"><button id="homeShare" class="iconbtn" aria-label="Share" data-icon="share"></button><button id="homeMute" class="iconbtn" aria-label="Sound"></button></div>
   </header>
   <div class="homeMain">
@@ -648,7 +650,7 @@
   // Each airport has its own look: colours, signage, a few set pieces and what you see outside.
   const ROUTE = [
     { code: 'YUL', city: 'Montréal', airport: 'Montréal–Trudeau', welcome: 'BIENVENUE  ·  WELCOME  —  MONTRÉAL–TRUDEAU', to: 'YYZ', toCity: 'Toronto', gate: 'A52', km: 508,
-      len: 380, time: 52, speed: [8, 10], gap: [1.15, 1.7],
+      len: 380, time: 55, speed: [8, 10], gap: [1.15, 1.7],
       gateWord: (g) => `PORTE ${g} GATE`,
       theme: { floor: ['#dcdcd8', '#d2d2cd'], side: '#b9c7d4', accent: '#0b2545', wall: '#e9e2d0', signBg: '#0b2545', signFg: '#ffffff', fog: '#dfe5ea' },
       outside: { ground: '#e3e9ee', line: '#c3ccd4', snow: true },
@@ -656,7 +658,7 @@
       mix: { small1: 3, small2: 1.4, row3: 0.8, trams: 1.2, walkers: 1, trolley: 0, buggy: 0, movingTram: 0, big: 0.3 },
       crowd: { families: false, scrubbers: false, walk: [0.5, 0.9] } },
     { code: 'YYZ', city: 'Toronto', airport: 'Toronto Pearson', welcome: 'WELCOME TO TORONTO PEARSON  ·  BIENVENUE', to: 'YVR', toCity: 'Vancouver', gate: 'D24', km: 3343,
-      len: 450, time: 56, speed: [8.5, 11], gap: [1.05, 1.55],
+      len: 450, time: 58, speed: [8.5, 11], gap: [1.06, 1.56],
       gateWord: (g) => `GATE ${g}  ·  PORTE`, lightBands: true,
       theme: { floor: ['#eef0f2', '#e4e7ea'], side: '#c3cdd6', accent: '#2b2f36', wall: '#e9edf1', signBg: '#2b2f36', signFg: '#ffffff', fog: '#d3d8de' },
       outside: { ground: '#5b626c', line: '#e9c46a', skyline: true },
@@ -664,61 +666,61 @@
       mix: { small1: 3, small2: 2, row3: 1, trams: 1.5, walkers: 1.2, trolley: 0.8, buggy: 0, movingTram: 0, big: 0.4 },
       crowd: { families: true, scrubbers: true, walk: [0.6, 1.1] } },
     { code: 'YVR', city: 'Vancouver', airport: 'Vancouver International', welcome: 'WELCOME TO VANCOUVER  ·  YVR', to: 'YYC', toCity: 'Calgary', gate: 'C38', km: 687,
-      len: 520, time: 60, speed: [9, 12], gap: [0.95, 1.45],
+      len: 510, time: 60, speed: [9, 11.8], gap: [0.98, 1.45],
       gateWord: (g) => `GATE ${g}`,
       theme: { floor: ['#efe6d4', '#e6dbc6'], side: '#86ad94', accent: '#0f4c5c', wall: '#d9c3a0', signBg: '#0f4c5c', signFg: '#ffffff', fog: '#d2e1e6' },
       outside: { ground: '#5b626c', line: '#e9c46a', sea: true, mountains: true },
       pieces: [['aquarium', 2], ['jelly', 2], ['stream', 3], ['woodbench', 2]],
-      mix: { small1: 2.5, small2: 2, row3: 1.2, trams: 1.8, walkers: 1.2, trolley: 1, buggy: 1, movingTram: 0, big: 0.5 },
+      mix: { small1: 2.5, small2: 2, row3: 1.2, trams: 1.8, walkers: 1.2, trolley: 1, buggy: 0.9, movingTram: 0, big: 0.5 },
       crowd: { families: true, scrubbers: true, walk: [0.6, 1.2] } },
     { code: 'YYC', city: 'Calgary', airport: 'Calgary International', welcome: 'HOWDY!  WELCOME TO CALGARY  ·  YYC', to: 'LHR', toCity: 'London', gate: 'E7', km: 7020,
-      len: 590, time: 64, speed: [9.5, 13], gap: [0.9, 1.35],
+      len: 570, time: 63, speed: [9.4, 12.5], gap: [0.92, 1.37],
       gateWord: (g) => `GATE ${g}`, hats: 0.22,
       theme: { floor: ['#f1e8de', '#e8dccf'], side: '#c79b7a', accent: '#b3261e', wall: '#e8d9c4', signBg: '#7a1f1f', signFg: '#ffffff', fog: '#dce4ec' },
       outside: { ground: '#5b626c', line: '#e9c46a', mountains: true },
       pieces: [['whitehat', 4], ['woodbench', 2]],
-      mix: { small1: 2, small2: 2, row3: 1.3, trams: 2, walkers: 1.2, trolley: 1, buggy: 1.2, movingTram: 0.8, big: 0.6 },
+      mix: { small1: 2.2, small2: 2.1, row3: 1.3, trams: 2, walkers: 1.25, trolley: 1, buggy: 1.1, movingTram: 0.7, big: 0.55 },
       crowd: { families: true, scrubbers: true, walk: [0.7, 1.3] } },
     { code: 'LHR', city: 'London', airport: 'London Heathrow', welcome: 'WELCOME TO LONDON HEATHROW', to: 'YUL', toCity: 'Montréal', gate: 'B42', km: 5220,
-      price: 500, blurb: 'Rain, red phone boxes and a cup of tea.',
-      len: 660, time: 69, speed: [10, 14], gap: [0.85, 1.25],
+      price: 400, blurb: 'Rain, red phone boxes and a cup of tea.',
+      len: 620, time: 64, speed: [9.8, 13.1], gap: [0.88, 1.31],
       gateWord: (g) => `Gate ${g}`, serif: true,
       theme: { floor: ['#e3e3e6', '#d9d9dd'], side: '#9aa0a8', accent: '#111111', wall: '#e6e6ea', signBg: '#ffd200', signFg: '#111111', fog: '#bfc4ca' },
       outside: { ground: '#454b53', line: '#d9c46a', puddles: true, rain: true },
       pieces: [['yellowsign', 3], ['phonebox', 1.5], ['tea', 1.5]],
-      mix: { small1: 2, small2: 2.2, row3: 1.5, trams: 2.2, walkers: 1.3, trolley: 1.2, buggy: 1.4, movingTram: 1.2, big: 0.7 },
+      mix: { small1: 2, small2: 2.2, row3: 1.4, trams: 2.1, walkers: 1.3, trolley: 1.1, buggy: 1.25, movingTram: 0.95, big: 0.6 },
       crowd: { families: true, scrubbers: true, walk: [0.7, 1.4] } },
     { code: 'MEX', city: 'Mexico City', airport: 'Mexico City International', welcome: 'BIENVENIDOS A LA CIUDAD DE MÉXICO  ·  WELCOME', to: 'YYZ', toCity: 'Toronto', gate: 'B36', km: 3270,
-      price: 700, blurb: 'Papel picado, cactus gardens and blue talavera tiles.',
-      len: 620, time: 67, speed: [10, 13.5], gap: [0.88, 1.3],
+      price: 550, blurb: 'Papel picado, cactus gardens and blue talavera tiles.',
+      len: 660, time: 65, speed: [10.2, 13.7], gap: [0.85, 1.26],
       gateWord: (g) => `PUERTA ${g}  ·  GATE`, gatesWord: (r) => `PUERTAS ${r}  ·  GATES`, papel: true, wood: true,
       theme: { floor: ['#f2e6d3', '#e9dcc6'], side: '#c98b6b', accent: '#c2185b', wall: '#f3e4cf', signBg: '#c2185b', signFg: '#ffffff', fog: '#efe2d3' },
       outside: { ground: '#6b5f55', line: '#e9c46a', volcano: true },
       pieces: [['cactus', 3], ['talavera', 2], ['woodbench', 1.5]],
-      mix: { small1: 2, small2: 2.2, row3: 1.4, trams: 2, walkers: 1.4, trolley: 1.2, buggy: 1.3, movingTram: 1, big: 0.6 },
+      mix: { small1: 1.9, small2: 2.25, row3: 1.5, trams: 2.2, walkers: 1.35, trolley: 1.2, buggy: 1.4, movingTram: 1.15, big: 0.66 },
       crowd: { families: true, scrubbers: true, walk: [0.7, 1.4] } },
     { code: 'CDG', city: 'Paris', airport: 'Paris–Charles de Gaulle', welcome: 'BIENVENUE À PARIS–CHARLES DE GAULLE  ·  WELCOME', to: 'YUL', toCity: 'Montréal', gate: 'K45', km: 5530,
-      price: 900, blurb: 'A concrete vault, café tables and macarons.',
-      len: 650, time: 68, speed: [10, 14], gap: [0.86, 1.26],
+      price: 700, blurb: 'A concrete vault, café tables and macarons.',
+      len: 700, time: 65, speed: [10.6, 14.3], gap: [0.82, 1.21],
       gateWord: (g) => `PORTE ${g}  ·  GATE`, gatesWord: (r) => `PORTES ${r}  ·  GATES`, vault: true,
-      theme: { floor: ['#e6e2dc', '#dcd7cf'], side: '#8c95a3', accent: '#1f2a44', wall: '#e2ddd5', signBg: '#1f2a44', signFg: '#ffd23f', fog: '#d6dae0' },
-      outside: { ground: '#50565f', line: '#e9c46a', eiffel: true },
-      pieces: [['bistro', 3], ['macaron', 2]],
-      mix: { small1: 2, small2: 2.2, row3: 1.5, trams: 2.2, walkers: 1.3, trolley: 1.2, buggy: 1.4, movingTram: 1.2, big: 0.7 },
+      theme: { floor: ['#efe9df', '#e6dfd3'], side: '#a9bf96', accent: '#1f2a44', wall: '#efe8dc', signBg: '#1f2a44', signFg: '#ffd23f', fog: '#e6e4da' },
+      outside: { ground: '#6f8f5c', line: '#e9e4c8', eiffel: true }, pieceChance: 0.55, flowers: true, brightCeiling: true,
+      pieces: [['parterre', 3], ['orangerie', 3], ['bistro', 2], ['macaron', 1.5]],
+      mix: { small1: 1.8, small2: 2.3, row3: 1.6, trams: 2.3, walkers: 1.4, trolley: 1.25, buggy: 1.5, movingTram: 1.3, big: 0.72 },
       crowd: { families: true, scrubbers: true, walk: [0.7, 1.4] } },
     { code: 'NRT', city: 'Tokyo', airport: 'Tokyo Narita', welcome: 'WELCOME TO TOKYO NARITA', to: 'YVR', toCity: 'Vancouver', gate: 'C64', km: 7520,
-      price: 1200, blurb: 'Cherry blossoms, paper lanterns and vending machines.',
-      len: 700, time: 72, speed: [10.5, 14.5], gap: [0.84, 1.22],
+      price: 900, blurb: 'Cherry blossoms, paper lanterns and vending machines.',
+      len: 740, time: 65, speed: [11, 14.9], gap: [0.79, 1.16],
       gateWord: (g) => `GATE ${g}`, lanterns: true,
       theme: { floor: ['#eeeae4', '#e4dfd7'], side: '#9e8f86', accent: '#bc002d', wall: '#efe9e1', signBg: '#20242c', signFg: '#ffd400', fog: '#e6e1ea' },
       outside: { ground: '#4f565f', line: '#e9c46a', fuji: true },
       pieces: [['sakura', 3], ['vending', 2], ['woodbench', 1]],
-      mix: { small1: 1.8, small2: 2.3, row3: 1.6, trams: 2.3, walkers: 1.4, trolley: 1.3, buggy: 1.5, movingTram: 1.3, big: 0.75 },
+      mix: { small1: 1.7, small2: 2.35, row3: 1.7, trams: 2.4, walkers: 1.45, trolley: 1.3, buggy: 1.6, movingTram: 1.45, big: 0.8 },
       crowd: { families: true, scrubbers: true, walk: [0.75, 1.45] } },
   ];
   const FREE = ['YUL', 'YYZ', 'YVR', 'YYC'];          // open from the start; the others are bought with AEO points
   // Online leaderboard (Supabase). Leave empty and the leaderboard stays local until it is switched on.
-  const LEADERBOARD = { url: '', key: '' };
+  const LEADERBOARD = { url: 'https://xmbwayxoqlvhqenmiyzr.supabase.co', key: 'sb_publishable_Xz3OM6yw0acx58SKoVFFaQ_iuQXWIxm' };
 
   // Partners: each one drops its own product. To show official logos on the signs, put the files in
   // a folder next to this page and set LOGO_DIR (e.g. 'logos/'): the game then loads logos/<slug>.png.
@@ -735,14 +737,14 @@
   ];
   const ITEM_PTS = 1;        // one product on the floor (they come in lines, like coins)
   const ARCH_PTS = 15;       // the big product inside a partner arch
-  const REWARD_COST = 50;
+  const REWARD_COST = 40;    // points collected on a flight to fill the reward bar once (30 from 35K status)
 
   // Boosts bought on the ground with AEO points, used on your next flight
   const BOOSTS = [
-    { id: 'time',   icon: 'clock',  name: 'Extra time',      desc: '+8 seconds on the boarding clock.',     price: 60 },
-    { id: 'kit',    icon: 'kit',    name: 'Amenity kit',     desc: 'Take off with an amenity kit on.',     price: 50 },
-    { id: 'magnet', icon: 'magnet', name: 'Magnet start',    desc: 'Points Magnet for your first 10 seconds.', price: 60 },
-    { id: 'double', icon: 'double', name: 'Double start',    desc: 'Double points for your first 15 seconds.', price: 90 },
+    { id: 'time',   icon: 'clock',  name: 'Extra time',      desc: '+8 seconds on the boarding clock.',     price: 40 },
+    { id: 'kit',    icon: 'kit',    name: 'Amenity kit',     desc: 'Take off with an amenity kit on.',     price: 30 },
+    { id: 'magnet', icon: 'magnet', name: 'Magnet start',    desc: 'Points Magnet for your first 10 seconds.', price: 40 },
+    { id: 'double', icon: 'double', name: 'Double start',    desc: 'Double points for your first 15 seconds.', price: 60 },
   ];
 
   const REWARDS = [
@@ -754,7 +756,7 @@
   const TIERS = [
     { name: 'Member',      xp: 0,    perk: 'Welcome aboard!' },
     { name: '25K',         xp: 200,  perk: '+5 s on every boarding clock' },
-    { name: '35K',         xp: 600,  perk: 'Rewards cost 40 pts instead of 50' },
+    { name: '35K',         xp: 600,  perk: 'Your reward bar fills faster' },
     { name: '50K',         xp: 1200, perk: 'Start every flight with an amenity kit' },
     { name: '75K',         xp: 2000, perk: 'Partner products are worth double' },
     { name: 'Super Elite', xp: 3000, perk: 'Golden luggage and another +5 s' },
@@ -781,7 +783,7 @@
 
   const TUTORIAL = [
     { art: [['move', 'ink']], title: 'Swipe to move', touch: 'You run on your own. Swipe left or right to change lanes, up to jump over barriers, down to roll under them.', kbd: 'You run on your own. ← → (or A, D) change lanes, ↑ (or W) jumps over barriers, ↓ (or S) rolls under them.' },
-    { art: [['wine', 'LCBO'], ['coffee', 'Starbucks'], ['car', 'Uber']], title: 'Earn with partners', touch: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… Run through a partner arch for a big bonus, then tap the reward at the bottom to use it. Back home, spend them on new airports and boosts.', kbd: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… One reward is on offer at a time: press Space to use it. Back home, spend points on new airports and boosts.' },
+    { art: [['wine', 'LCBO'], ['coffee', 'Starbucks'], ['car', 'Uber']], title: 'Earn with partners', touch: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… They fill your reward bar: when it’s full, tap the reward to use it. Back home, spend your points on new airports and boosts.', kbd: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… They fill your reward bar: when it’s full, press Space to use the reward. Back home, spend your points on new airports and boosts.' },
     { art: [['magnet', 'red'], ['sneaker', 'ink'], ['double', 'ink']], title: 'Grab power-ups', touch: 'Magnets pull products in, Super Sneakers jump higher, 2× doubles your points. Run up the yellow belt loaders to surf on the shuttle roofs!', kbd: 'Magnets pull products in, Super Sneakers jump higher, 2× doubles your points. Run up the yellow belt loaders to surf on the shuttle roofs!' },
     { art: [['bag', 'red']], title: 'Watch your bag', touch: 'Traffic can snag the bag you pull behind you. Lost & found drops it further ahead: grab it, you can’t board without it!', kbd: 'Traffic can snag the bag you pull behind you. Lost & found drops it further ahead: grab it, you can’t board without it!' },
     { art: [['clock', 'ink'], ['leaf', 'red']], title: 'Catch your flight', touch: 'Reach your gate before boarding closes. Each bump costs seconds, two in a row and security stops you. Take the stairs up to the Maple Leaf Lounge to skip the crowds.', kbd: 'Reach your gate before boarding closes. Each bump costs seconds, two in a row and security stops you. Take the stairs up to the Maple Leaf Lounge to skip the crowds.' },
@@ -854,7 +856,7 @@
     home: ['M3.8 11.5L12 4l8.2 7.5', 'M6 9.8v10.7h12V9.8', 'M10 20.5v-5h4v5'],
   };
   Object.assign(ICONS, {
-    // Gate Rush 2: power-ups, security, crashes, shuttles
+    // Runner icons: power-ups, security, crashes, shuttles
     magnet: ['M5 3.5h4.5V12a2.5 2.5 0 0 0 5 0V3.5H19V12a7 7 0 0 1-14 0z', 'M5 7.5h4.5M14.5 7.5H19'],
     sneaker: ['M3 16V10.5l4.2-.6 2.4-3.9 3.2 1.6-.9 2.9 6.6 2.4c1.7.6 2.5 1.7 2.5 3.1z', 'M3 16h18.5v1.6a1.4 1.4 0 0 1-1.4 1.4H4.4A1.4 1.4 0 0 1 3 17.6z', 'M9.6 9.3l1.4.8M8.7 10.9l1.4.8'],
     double: ['M3.5 8.8a3 3 0 0 1 6 0c0 2.6-6 5.4-6 8.2h6', 'M13.5 11l7 7M20.5 11l-7 7'],
@@ -903,7 +905,7 @@
   const tierIdx = (xp = save.xp) => { let i = 0; TIERS.forEach((t, k) => { if (xp >= t.xp) i = k; }); return i; };
   const perk = {
     time: () => (tierIdx() >= 1 ? 5 : 0) + (tierIdx() >= 5 ? 5 : 0),
-    cost: () => (tierIdx() >= 2 ? 40 : REWARD_COST),
+    cost: () => (tierIdx() >= 2 ? 30 : REWARD_COST),
     shield: () => tierIdx() >= 3,
     mult: () => (tierIdx() >= 4 ? 2 : 1),
     golden: () => tierIdx() >= 5,
@@ -2349,6 +2351,31 @@
       }
       return 3;
     },
+    parterre(ch, s, z) {                        // CDG: a little French formal garden
+      const g = ch.group, x = s * 4.35, zc = z - 1.5, hedge = '#2f6b3a';
+      box(g, 1.4, 0.1, 3.0, '#d8cdb8', x, 0, zc);
+      for (const dz of [-1.42, 1.42]) box(g, 1.4, 0.34, 0.16, hedge, x, 0.1, zc + dz);
+      for (const dx of [-0.62, 0.62]) box(g, 0.16, 0.34, 3.0, hedge, x + dx, 0.1, zc);
+      box(g, 1.1, 0.22, 0.12, hedge, x, 0.1, zc, false);
+      for (let i = 0; i < 14; i++) box(g, 0.14, 0.16, 0.14, pick(['#e63946', '#ff8fab', '#b5179e', '#ffd166', '#ffffff', '#9b5de5']), x + rand(-0.45, 0.45), 0.1, zc + rand(-1.2, 1.2), false);
+      for (const dz of [-1.3, 1.3]) {
+        box(g, 0.3, 0.26, 0.3, '#f4f1ea', x + s * 0.5, 0.1, zc + dz);
+        for (const [w, y] of [[0.42, 0.36], [0.32, 0.66], [0.2, 0.94]]) box(g, w, 0.3, w, '#3c7d47', x + s * 0.5, y, zc + dz);
+      }
+      return 3.4;
+    },
+    orangerie(ch, s, z) {                       // CDG: orange trees in white Versailles planters
+      const g = ch.group, x = s * 4.6;
+      for (const dz of [-0.4, -2.0]) {
+        box(g, 0.62, 0.62, 0.62, '#f6f3ec', x, 0, z + dz);
+        for (const [ax, az] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(g, 0.07, 0.7, 0.07, '#24543a', x + ax * 0.3, 0, z + dz + az * 0.3, false);
+        box(g, 0.1, 0.7, 0.1, '#6b4f3a', x, 0.62, z + dz);
+        box(g, 0.86, 0.72, 0.86, '#3f8441', x, 1.25, z + dz);
+        box(g, 0.56, 0.3, 0.56, '#4f9a50', x, 1.97, z + dz);
+        for (let i = 0; i < 7; i++) box(g, 0.1, 0.1, 0.1, '#ff9f1c', x + rand(-0.44, 0.44), rand(1.3, 1.95), z + dz + pick([-0.44, 0.44]), false);
+      }
+      return 2.8;
+    },
     macaron(ch, s, z) {                         // CDG: a macaron counter
       const g = ch.group, x = s * 4.3;
       box(g, 1.5, 0.8, 0.6, '#f8e1e7', x, 0, z);
@@ -2482,7 +2509,7 @@
   const LX = 2 * LW;                                  // the lounge lane
   const loungeSide = (s, z, top, bot) => (gen.lounges || []).some((q) => q.s === s && z <= q.zA + STAIR + top && z >= q.zE - bot);
   function loungeOf(lane, z) {
-    for (const q of gen.lounges || []) if (q.s * 2 === lane && z <= q.zA + STAIR + 8 && z > q.zE + 0.5) return q;
+    for (const q of gen.lounges || []) if (q.s * 2 === lane && z <= q.zA + STAIR + 15 && z > q.zE + 0.5) return q;
     return null;
   }
   // Lounge floor height under (x, z): stairs up, the floor, stairs down
@@ -2508,6 +2535,29 @@
     });
     return loungeTexCache;
   }
+  let arrowTexCache = null;
+  function arrowTex() {                         // floor arrows pointing towards the lounge
+    if (arrowTexCache) return arrowTexCache;
+    arrowTexCache = canvasTex(256, 128, (g) => {
+      g.clearRect(0, 0, 256, 128);
+      g.strokeStyle = '#d6001c'; g.lineWidth = 20; g.lineCap = 'round'; g.lineJoin = 'round';
+      for (const x of [62, 142]) { g.beginPath(); g.moveTo(x, 22); g.lineTo(x + 48, 64); g.lineTo(x, 106); g.stroke(); }
+    });
+    return arrowTexCache;
+  }
+  const arrowMat = () => (arrowMat.m || (arrowMat.m = new THREE.MeshBasicMaterial({ map: arrowTex(), transparent: true, depthWrite: false })));
+  let doorTexCache = null;
+  function doorTex() {
+    if (doorTexCache) return doorTexCache;
+    doorTexCache = canvasTex(512, 112, (g) => {
+      g.fillStyle = '#d6001c'; g.fillRect(0, 0, 512, 112);
+      drawIcon(g, 'leaf', 64, 56, 70, '#ffffff', 2.2);
+      g.fillStyle = '#ffffff'; g.textAlign = 'left'; g.textBaseline = 'middle';
+      g.font = `800 40px ${FONT}`; g.fillText('Lounge', 112, 59);
+      g.font = `800 40px ${FONT}`; g.fillText('↑', 440, 59);
+    });
+    return doorTexCache;
+  }
   function armchair(g, x, y, s, z) {
     const leather = '#7a4a32';
     box(g, 0.46, 0.18, 0.48, leather, x, y, z);
@@ -2516,7 +2566,7 @@
     box(g, 0.3, 0.06, 0.36, '#a0694a', x - s * 0.04, y + 0.18, z, false);
   }
   function loungePart(ch, q, za, zb) {
-    const top = q.zA + STAIR + 1, bot = q.zE;
+    const top = q.zA + STAIR + 28, bot = q.zE;
     if (zb >= top || za <= bot) return;
     const g = ch.group, s = q.s, Y = LOUNGE_Y, own = ch.own;
     const wood = '#6b4a33', dark = '#2b2522', brass = '#c9a227', stone = '#9a8f86';
@@ -2547,6 +2597,32 @@
       for (const x of [2.4, 4.8]) box(g, 0.04, 0.6, 0.04, '#555', s * x, 6.0, q.zA + 0.1, false);
       box(g, 0.05, 0.62, 0.05, brass, s * 2.32, Y, q.zA, false);
     }
+    // the way in: floor arrows in the next lane, a red carpet, a red archway at the foot of the stairs
+    const zFoot = q.zA + STAIR;
+    for (let k = 0; k < 4; k++) {
+      const zz = zFoot + 15 + k * 4;
+      if (!inR(zz)) continue;
+      const a = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.65), arrowMat()); own.push(a.geometry);
+      a.rotation.x = -Math.PI / 2; if (s < 0) a.rotation.z = Math.PI;
+      a.position.set(s * LW * 0.85, 0.012, zz); g.add(a);
+    }
+    const ca = Math.min(za, zFoot + 14), cb = Math.max(zb, zFoot);
+    if (ca > cb) {
+      box(g, 1.2, 0.014, ca - cb, '#b3001b', s * LX, 0, (ca + cb) / 2, false);
+      for (const dx of [-0.6, 0.6]) box(g, 0.05, 0.016, ca - cb, '#c9a227', s * LX + dx, 0, (ca + cb) / 2, false);
+    }
+    if (inR(zFoot + 0.3)) {
+      for (const dx of [-0.84, 0.84]) {
+        box(g, 0.2, 2.45, 0.2, '#d6001c', s * LX + dx, 0, zFoot + 0.3);
+        box(g, 0.26, 0.08, 0.26, '#c9a227', s * LX + dx, 2.45, zFoot + 0.3, false);
+      }
+      const dg = signMesh(1.9, 0.42, 0.14, doorTex(), '#d6001c');
+      dg.position.set(s * LX, 2.45 + 0.21, zFoot + 0.3); dg.castShadow = false; g.add(dg);
+      box(g, 0.12, 0.42, 0.06, bmat('#fff3c4'), s * (LX - 0.84), 1.3, zFoot + 0.42, false);
+      box(g, 0.12, 0.42, 0.06, bmat('#fff3c4'), s * (LX + 0.84), 1.3, zFoot + 0.42, false);
+    }
+    // a red band along the lounge edge, visible from the concourse
+    if (a > b) box(g, 0.08, 0.12, a - b, '#d6001c', s * 2.27, Y - 0.12, (a + b) / 2, false);
     // stairs up and down (eight steps each)
     for (let k = 0; k < 8; k++) {
       const dz = (k + 0.5) * (STAIR / 8), h = ((k + 1) * Y) / 8;
@@ -2614,8 +2690,8 @@
     }
     // ceiling with beams and light strips
     const cg = new THREE.PlaneGeometry(11.9, d); cg.rotateX(Math.PI / 2); own.push(cg);
-    const cm = new THREE.Mesh(cg, mat(shade(T.wall, 0.05))); cm.position.set(0, 6.6, mid); g.add(cm);
-    for (let zz = Math.floor(za / 6) * 6; zz > zb; zz -= 6) box(g, 11.9, 0.32, 0.4, shade(T.wall, -0.12), 0, 6.28, zz, false);
+    const cm = new THREE.Mesh(cg, level.brightCeiling ? bmat(shade(T.wall, -0.03)) : mat(shade(T.wall, 0.05))); cm.position.set(0, 6.6, mid); g.add(cm);
+    for (let zz = Math.floor(za / 6) * 6; zz > zb; zz -= 6) box(g, 11.9, 0.32, 0.4, level.brightCeiling ? bmat(shade(T.wall, -0.1)) : shade(T.wall, -0.12), 0, 6.28, zz, false);
     for (const x of [-1.6, 1.6]) box(g, 0.22, 0.05, d - 0.4, bmat('#fffbef'), x, 6.22, mid, false);
     if (level.vault) {                          // CDG: concrete ribs curving down to the glass (kept above the camera)
       const yAt = (x) => 6.5 - 0.058 * x * x;
@@ -2623,8 +2699,16 @@
         if (Math.abs(zz + 10) < 2.6 || (gen.lounges || []).some((q) => Math.abs(zz - q.zA) < 1.6)) continue;
         for (let i = 0; i < 10; i++) {
           const x0 = -5.9 + i * 1.18, x1 = x0 + 1.18, y0 = yAt(x0), y1 = yAt(x1);
-          const r = box(g, Math.hypot(x1 - x0, y1 - y0) + 0.04, 0.2, 0.34, '#d3ccc0', (x0 + x1) / 2, (y0 + y1) / 2 - 0.1, zz, false);
+          const r = box(g, Math.hypot(x1 - x0, y1 - y0) + 0.04, 0.2, 0.34, bmat('#e4dccd'), (x0 + x1) / 2, (y0 + y1) / 2 - 0.1, zz, false);
           r.rotation.z = Math.atan2(y1 - y0, x1 - x0);
+        }
+        if (level.flowers && Math.floor(-zz / 4) % 2 === 0) for (const sx of [-1, 1]) {
+          const hx = sx * 4.6, hy = yAt(4.6) - 0.08;
+          box(g, 0.02, 0.5, 0.02, '#555', hx, hy - 0.5, zz, false);
+          box(g, 0.44, 0.26, 0.44, '#f4f1ea', hx, hy - 0.76, zz, false);
+          box(g, 0.56, 0.24, 0.56, '#3f8441', hx, hy - 0.56, zz, false);
+          for (const d of [-0.22, 0.22]) box(g, 0.08, 0.5, 0.08, '#4f9a50', hx + d, hy - 1.1, zz + d, false);
+          box(g, 0.1, 0.08, 0.1, pick(['#ff8fab', '#e63946', '#ffd166']), hx, hy - 0.34, zz + 0.2, false);
         }
       }
     }
@@ -2658,7 +2742,7 @@
       if (z > 5) continue;
       for (const s of [-1, 1]) {
         if (z > gen.busy[s]) continue;
-        if (loungeSide(s, z, 10, 3)) { for (const q of gen.shops) if (q.s === s && Math.abs(q.z - z) <= 1.6) q.done = true; continue; }
+        if (loungeSide(s, z, 17, 3)) { for (const q of gen.shops) if (q.s === s && Math.abs(q.z - z) <= 1.6) q.done = true; continue; }
         const req = gen.shops.find((q) => !q.done && q.s === s && Math.abs(q.z - z) <= 1.6);
         if (req) { req.done = true; shop(ch, s, z, req.p); gen.lastShop[s] = z; gen.busy[s] = z - 2.5; continue; }
         if (z < -N + 16) continue;
@@ -2668,7 +2752,7 @@
           gen.nextGateZ = z - 30; gen.gateSide *= -1; gen.busy[s] = z - 7;
           continue;
         }
-        if (s === 1 && z <= gen.nextSignZ && z < -14 && !loungeSide(-1, z, 6, 2) && !loungeSide(1, z, 6, 2)) {
+        if (s === 1 && z <= gen.nextSignZ && z < -14 && !loungeSide(-1, z, 17, 2) && !loungeSide(1, z, 17, 2)) {
           const lo = Math.max(1, gateNum - Math.ceil((z + N) / 30));
           const sg = themedSign(`${gatesWord(`${letter}${lo}–${letter}${gateNum}`)}  ↑`, 1.9, 0.46, 0.08, 56);
           for (const ss of [-1, 1]) {
@@ -2678,7 +2762,7 @@
           gen.nextSignZ = z - rand(60, 90);
         }
         // airport-specific set pieces
-        if (z < -4 && Math.random() < 0.3) {
+        if (z < -4 && Math.random() < (level.pieceChance || 0.3)) {
           const used = PIECES[weighted(level.pieces)](ch, s, z);
           gen.busy[s] = z - used;
           continue;
@@ -2905,6 +2989,7 @@
   const P = {};
   const BAG = { state: 'held', mover: null, off: 0, t: 0, x: 0, z: 0, inv: 0 };
   const flight = { bumps: 0, bagLost: false, powers: new Set() };
+  let charge = 0;                 // points collected towards the next reward on this flight
   const fx = { magnet: 0, sneakers: 0, double: 0 };
   let state = 'home';     // home | play | count | redeem | paused | won | over
   let overKind = '';
@@ -3060,6 +3145,9 @@
     const v = c.base * perk.mult() * (fx.double > 0 ? 2 : 1);
     earned += v; itemsN++;
     save.balance += v; save.stats.pts += v; saveDirty = true;
+    const full = perk.cost(), was = charge;
+    charge = Math.min(full, charge + v);
+    if (charge >= full && was < full && state === 'play') rewardReady();
     const st = save.stats.items; st[c.partner.name] = (st[c.partner.name] || 0) + 1;
     earnPop(v, c.partner, new THREE.Vector3(P.x, P.y + 1.35, P.z), c.big);
     Snd.play(c.big ? 'partner' : 'coin');
@@ -3137,6 +3225,12 @@
       } else if (P.onGround && P.vy <= 0 && P.y - g < 0.2) { P.y = g; P.vy = 0; }   // walking down stairs
       else if (P.y > g + 0.03) P.onGround = false;
     }
+    for (const q of gen.lounges || []) {
+      if (!q.hinted && !q.visited && P.z < q.zA + STAIR + 36 && P.z > q.zA + STAIR + 16 && Math.abs(P.lane) < 2) {
+        q.hinted = true;
+        say(`Maple Leaf Lounge on the ${q.s > 0 ? 'right' : 'left'}`, player.position, 'say');
+      }
+    }
     if (Math.abs(P.lane) === 2) {
       const q = loungeOf(P.lane, P.z);
       if (!q) { P.prevLane = P.lane; P.lane = Math.sign(P.lane); }               // off the stairs, back to the concourse
@@ -3165,7 +3259,7 @@
       const nl = P.lane + (a === 'L' ? -1 : 1);
       let ok = nl >= -1 && nl <= 1;
       if (Math.abs(nl) === 2) {
-        const q = (gen.lounges || []).find((k) => k.s * 2 === nl && P.z <= k.zA + STAIR + 7 && P.z > k.zB + 2);
+        const q = (gen.lounges || []).find((k) => k.s * 2 === nl && P.z <= k.zA + STAIR + 14 && P.z > k.zB + 2);
         ok = !!q && (P.z >= q.zA + 4.4 || P.y > LOUNGE_Y + 0.6);
       } else if (Math.abs(P.lane) === 2) {
         const lh = loungeH(P.lane * LW, P.z);
@@ -3592,20 +3686,20 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
   }
-  const els = { timer: $('timer'), pts: $('ptsNum'), btn: $('offer'), cost: $('costNum'), effects: $('effects'), fill: $('progFill'), rpBal: $('rpBal') };
+  const els = { timer: $('timer'), pts: $('ptsNum'), btn: $('offer'), effects: $('effects'), fill: $('progFill'), oFill: $('offerFill'), oState: $('offerState'), oNote: $('offerNote') };
   let effectsSig = '';
   function updateHud() {
     setText(els.timer, fmtTime(timeLeft));
     els.timer.classList.toggle('hurry', started && timeLeft <= 10 && state === 'play');
     setText(els.pts, earned);
-    const cost = perk.cost();
-    setText(els.cost, cost);
+    const cost = perk.cost(), full = charge >= cost;
     if (!rewardOk(offer.id) && state === 'play') drawOffer(true);
-    const can = save.balance >= cost && state === 'play' && P.fly <= 0 && !P.auto && rewardOk(offer.id);
+    const can = full && state === 'play' && P.fly <= 0 && !P.auto && rewardOk(offer.id);
     els.btn.disabled = !can;
     els.btn.classList.toggle('ready', can);
-    setText(els.rpBal, save.balance.toLocaleString('en-CA'));
-    setText($('offerNote'), save.balance >= cost ? 'Press Space to use it. A new reward appears after each use.' : `${cost - save.balance} more points to unlock it.`);
+    els.oFill.style.width = Math.round((charge / cost) * 100) + '%';
+    setText(els.oState, can ? (isDesk() ? 'Ready' : 'Ready: tap to use') : full ? 'Ready soon' : 'Charging');
+    setText(els.oNote, full ? 'Press Space to use it.' : 'Collect partner products to fill the bar.');
     els.fill.style.width = clamp(-P.z / level.len, 0, 1) * 100 + '%';
     const chips = [];
     const bar = (t, d) => `<i><b style="width:${Math.round((t / d) * 100)}%"></b></i>`;
@@ -3805,7 +3899,7 @@
     async call(fn, body) {
       const r = await fetch(`${LEADERBOARD.url.replace(/\/$/, '')}/rest/v1/rpc/${fn}`, {
         method: 'POST',
-        headers: { apikey: LEADERBOARD.key, Authorization: `Bearer ${LEADERBOARD.key}`, 'Content-Type': 'application/json' },
+        headers: Object.assign({ apikey: LEADERBOARD.key, 'Content-Type': 'application/json' }, LEADERBOARD.key.startsWith('eyJ') ? { Authorization: `Bearer ${LEADERBOARD.key}` } : {}),
         body: JSON.stringify(body),
       });
       if (!r.ok) throw new Error('leaderboard ' + r.status);
@@ -3880,10 +3974,16 @@
     offer = next;
     spin();
   }
+  function rewardReady() {
+    const b = $('offer');
+    b.classList.remove('full'); void b.offsetWidth; b.classList.add('full');
+    Snd.play('power');
+    updateHud();
+  }
   function applyReward(id) {
     const cost = perk.cost();
-    if (state !== 'play' || P.fly > 0 || P.auto || save.balance < cost || !rewardOk(id)) return false;
-    save.balance -= cost; save.stats.rewards++; persist();
+    if (state !== 'play' || P.fly > 0 || P.auto || charge < cost || !rewardOk(id)) return false;
+    charge = 0; save.stats.rewards++; persist();
     if (!started) startRun();
     const rw = REWARDS.find((r) => r.id === id);
     if (id === 'time') timeLeft += 10;
@@ -3896,8 +3996,7 @@
   }
   function useOffer() {
     if (state !== 'play') return;
-    const cost = perk.cost();
-    if (save.balance < cost) { toast(`You need ${cost - save.balance} more AEO points`, 'gift'); return; }
+    if (charge < perk.cost()) { toast('Collect partner products to fill your reward bar', 'gift'); return; }
     if (P.fly > 0) return;
     if (applyReward(offer.id)) {
       const b = $('offer');
@@ -3973,7 +4072,7 @@
   const SHARE_URL = 'https://gregoiremaillard.com/gate_rush/';
   async function share(text) {
     try {
-      if (navigator.share) { await navigator.share({ title: 'Gate Rush 2', text, url: SHARE_URL }); return; }
+      if (navigator.share) { await navigator.share({ title: 'Gate Rush', text, url: SHARE_URL }); return; }
       await navigator.clipboard.writeText(`${text} ${SHARE_URL}`);
       toast('Link copied', 'check');
     } catch (e) { /* share sheet closed */ }
@@ -3981,7 +4080,7 @@
   $('homeShare').addEventListener('click', () => share('Dash to your gate: a little airport runner.'));
   $('winShare').addEventListener('click', () => {
     const d = winData;
-    share(`I caught ${d.route} in Gate Rush 2 with ${d.spare} s to spare` + (earned ? ` and ${earned} AEO points` : '') + '. Can you beat it?');
+    share(`I caught ${d.route} in Gate Rush with ${d.spare} s to spare` + (earned ? ` and ${earned} AEO points` : '') + '. Can you beat it?');
   });
   $('retryBtn').addEventListener('click', () => { close('miss'); startFlight(); });
   $('missHome').addEventListener('click', showHome);
@@ -3999,7 +4098,7 @@
       nextArch: -46, nextPower: -70, nextWalk: -95, nextGateZ: -14, gateSide: 1, nextSignZ: -30, lastPat: '', apron: false,
     });
     planLounges();
-    earned = 0; itemsN = 0; started = false; lastTick = 99; curSpeed = 0; overKind = '';
+    earned = 0; itemsN = 0; started = false; charge = 0; lastTick = 99; curSpeed = 0; overKind = '';
     resetPlayer();
     chaser.dist = 2.4; chaser.x = 0.9;
     dressPlayer();
@@ -4193,7 +4292,7 @@
   window.__gateRush2 = {
     scene, save, P, BAG, obs, items, pickups, fx, player, lug, camera, get level() { return level; },
     get state() { return state; }, get started() { return started; }, get timeLeft() { return timeLeft; }, set timeLeft(v) { timeLeft = v; },
-    get earned() { return earned; }, info: () => renderer.info.render, act, useOffer, get offer() { return offer.id; }, applyReward, startFlight, showHome, loadLevel, unlock, buy, renderShop, LB, LEADERBOARD, flight,
+    get earned() { return earned; }, get charge() { return charge; }, set charge(v) { charge = v; }, info: () => renderer.info.render, act, useOffer, get offer() { return offer.id; }, applyReward, startFlight, showHome, loadLevel, unlock, buy, renderShop, LB, LEADERBOARD, flight,
     get lounges() { return gen.lounges; }, get quality() { return qi; }, lockQuality(i) { perfLocked = true; if (i != null) { qi = i; applyQuality(); } },
     snag: (o) => snagBag(o), give(n) { save.balance += n; persist(); updateHud(); }, reset() { localStorage.removeItem(SAVE_KEY); location.reload(); },
   };
