@@ -58,7 +58,7 @@ const G = makePages({
   // The order of the groups in the string files (FR.md 4.4).
   groups: ["common", "meta", "core", "account", "hub", "char", "ach", "lesson", "dlg", "tys", "cast", "guide", "cards", "culture", "tag", "pos", "form"],
   keyFile: /^(?:turkish\w*|lesson|guide|cards|culture|404|privacy)\.html$/,
-  global: "TRK_STRINGS", stringsId: "trk-strings", core: '<script defer src="/assets/js/turkish.js?v=20261106"></script>',
+  global: "TRK_STRINGS", stringsId: "trk-strings", core: '<script defer src="/assets/js/turkish.js?v=20261214"></script>',
   ed: "data-trk-ed", cls: "trk", storageKey: "trk:v1:edition",
   hub: "turkish.html", betaAfter: 'data-i18n-html="hub.lede.html"', redirect: "/fr/turkish.html",
   // root-absolute addresses: the French page is the English path with /fr in front (FR.md 3.1)

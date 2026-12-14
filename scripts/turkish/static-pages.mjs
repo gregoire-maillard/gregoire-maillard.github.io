@@ -209,7 +209,7 @@ ${faq.map(([q, a]) => `          <h3>${text(q)}</h3>\n          <p>${text(a)}</p
         </section>
         <h2>Contact</h2>
         <p>Write to Grégoire Maillard at <a href="mailto:${CONTACT}">${CONTACT}</a>. If the course helps you, you can <a href="https://buymeacoffee.com/dailyturkish" rel="noopener">buy him a Turkish coffee</a>.</p>
-${courseCta({ title: "Start learning", text: `Lesson 1, “${text(first.title)}”: ${first.exercises} short exercises with instant feedback. No account needed.`, primary: [ctx.firstLesson, "Start the first lesson"], secondary: ["/", "See the whole course"] }, text)}
+${courseCta({ title: "Start learning", text: `Lesson 1, “${text(first.title)}”: ${Math.min(first.exercises, 10)} short exercises with instant feedback. No account needed.`, primary: [ctx.firstLesson, "Start the first lesson"], secondary: ["/", "See the whole course"] }, text)}
       </div>`
     };
     writeFileSync(join(OUT, "about.html"), frame(m));

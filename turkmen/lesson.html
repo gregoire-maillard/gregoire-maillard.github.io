@@ -649,6 +649,19 @@
         for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
         return a;
       }
+      // LESSON-SHORT (6.2): a lesson plays at most C.LESSON_SIZE exercises, still in authored order. The first one stays (it
+      // opens the lesson's words); the others are dropped at random from the most common types, so the mix of types holds
+      // and a repeat plays a different set. Every exercise still comes up in the unit review and the jump test.
+      function trimLesson(list, n) {
+        var keep = list.slice();
+        while (keep.length > n) {
+          var count = {}, top = 0, pick = [];
+          keep.forEach(function (ex, i) { if (i) { count[ex.type] = (count[ex.type] || 0) + 1; top = Math.max(top, count[ex.type]); } });
+          keep.forEach(function (ex, i) { if (i && count[ex.type] === top) pick.push(i); });
+          keep.splice(pick[Math.floor(Math.random() * pick.length)], 1);
+        }
+        return keep;
+      }
       // A random order that differs from the authored one (tiles and match columns would otherwise give the answer away).
       function scramble(n) {
         var idx = range(n);
@@ -767,7 +780,7 @@
         if (!T.path.lessonUnlocked(S.index, course, set, id)) return locked(meta, u, course);
         return T.data.get(id).then(function (L) {
           S.lesson = L;
-          S.items = L.exercises.filter(usable).map(function (ex) { return item(ex, meta); });
+          S.items = trimLesson(L.exercises.filter(usable), C.LESSON_SIZE).map(function (ex) { return item(ex, meta); });
           document.title = T.t("lesson.title.lesson", { title: L.title });
           var rec = course.lessons[id];
           var head = '<p class="kicker">' + esc(unitLabel(u)) + " · " + esc(T.t("common.lessonOf", { n: meta.num, total: u.lessons.length })) + "</p><h1>" + esc(L.title) + '</h1><p class="goal">' + esc(L.goal) + "</p>";

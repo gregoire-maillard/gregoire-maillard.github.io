@@ -69,8 +69,9 @@
     ALL_DIRS: ["tk-en", "en-tk", "tk-fr", "fr-tk"],
     // 6.1 path: pass mark and session sizes
     PASS: 0.8, TEST_SIZE: 20, REVIEW_SIZE: 15, PRACTICE_SIZE: 15,
-    // 6.2 lesson flow: a wrong exercise comes back at most this many times
-    RETRIES: 2,
+    // 6.2 lesson flow: a lesson plays at most LESSON_SIZE of its exercises, and a wrong exercise comes back at most
+    // RETRIES times (LESSON-SHORT, 2026-12-14: was every exercise, about 13, and twice)
+    LESSON_SIZE: 10, RETRIES: 1,
     // 6.3 XP and streak
     XP: { correct: 1, finish: 5, perfect: 5, review: 10, repeat: 0.5, card: 1 },
     CARD_XP_DAY: 15,       // flashcards: the first 15 cards studied each day earn XP.card each (a card answered again the same day earns nothing)
@@ -595,7 +596,7 @@
         f.units.push(o); f.unit[u.id] = o;
         if (u.status !== "ready") return;
         (u.lessons || []).forEach(function (l, k) {
-          var lo = { id: l.id, unit: u.id, level: lv.id, num: k + 1, title: l.title, exercises: l.exercises, pos: f.lessons.length };
+          var lo = { id: l.id, unit: u.id, level: lv.id, num: k + 1, title: l.title, exercises: Math.min(l.exercises, C.LESSON_SIZE), pos: f.lessons.length };   // what the lesson plays (6.2)
           o.lessons.push(lo); f.lessons.push(lo); f.lesson[l.id] = lo;
         });
       });
