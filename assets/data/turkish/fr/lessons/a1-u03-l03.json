@@ -1,0 +1,262 @@
+{
+  "id": "a1-u03-l03",
+  "unit": "a1-u03",
+  "order": 3,
+  "title": "D’où viens-tu ?",
+  "goal": "Dire ta nationalité et décrire des gens avec des mots qui finissent par une voyelle, grâce au y de liaison.",
+  "points": ["gp-buffer-letters", "gp-copula-present", "gp-harmony-4way"],
+  "intro": {
+    "text": "Quand un mot finit par une voyelle, un *y* le relie à `-Im` et à `-Iz` : *öğrenci* → *öğrenciyim*, *Kanadalı* → *Kanadalıyız*. Les noms de peuples sont des noms propres : leur terminaison vient après une apostrophe, *Türk'üm*, *Fransız'ım*.",
+    "see": "gp-buffer-letters"
+  },
+  "vocab": [
+    {
+      "tr": "öğrenci",
+      "fr": "étudiant(e), élève",
+      "pos": "noun",
+      "card": "fc-0719"
+    },
+    {
+      "tr": "hasta",
+      "fr": "malade",
+      "pos": "adj",
+      "card": "fc-0379"
+    },
+    {
+      "tr": "mutlu",
+      "fr": "heureux",
+      "pos": "adj",
+      "card": "fc-0296"
+    },
+    {
+      "tr": "Türk",
+      "fr": "Turc, Turque",
+      "pos": "noun"
+    },
+    {
+      "tr": "Fransız",
+      "fr": "Français(e)",
+      "pos": "noun"
+    },
+    {
+      "tr": "İngiliz",
+      "fr": "Anglais(e), Britannique",
+      "pos": "noun"
+    },
+    {
+      "tr": "Alman",
+      "fr": "Allemand(e)",
+      "pos": "noun"
+    },
+    {
+      "tr": "İtalyan",
+      "fr": "Italien(ne)",
+      "pos": "noun"
+    },
+    {
+      "tr": "Kanadalı",
+      "fr": "Canadien(ne)",
+      "pos": "noun"
+    },
+    {
+      "tr": "Amerikalı",
+      "fr": "Américain(e)",
+      "pos": "noun"
+    },
+    {
+      "tr": "Nerelisin?",
+      "fr": "D’où viens-tu ?",
+      "pos": "phrase"
+    },
+    {
+      "tr": "Nerelisiniz?",
+      "fr": "D’où venez-vous ?",
+      "pos": "phrase"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "a1-u03-l03-e01",
+      "type": "mcq",
+      "points": ["gp-buffer-letters"],
+      "question": "Comment dit-on **Je suis étudiant** ?",
+      "options": ["Öğrenciyim.", "Öğrenciim.", "Öğrencim."],
+      "optionsLang": "tr",
+      "answer": 0,
+      "why": {
+        "1": "Deux voyelles ne peuvent pas se toucher à la jonction : un *y* de liaison se glisse entre *öğrenci* et *-im*.",
+        "2": "La terminaison garde sa voyelle ; c’est le *y* de liaison qui vient devant."
+      },
+      "explain": "*öğrenci* finit par une voyelle : le *y* de liaison vient d’abord, *öğrenci* + *y* + *-im*."
+    },
+    {
+      "id": "a1-u03-l03-e02",
+      "type": "conjugate",
+      "points": ["gp-copula-present", "gp-buffer-letters"],
+      "base": "öğrenci",
+      "form": "copula-present",
+      "label": "*öğrenci* + **être** : je suis étudiant(e), tu es étudiant(e)…",
+      "cells": [
+        {
+          "p": "ben",
+          "accept": ["öğrenciyim"]
+        },
+        {
+          "p": "sen",
+          "accept": ["öğrencisin"]
+        },
+        {
+          "p": "o",
+          "accept": ["öğrenci", "öğrencidir"]
+        },
+        {
+          "p": "biz",
+          "accept": ["öğrenciyiz"]
+        },
+        {
+          "p": "siz",
+          "accept": ["öğrencisiniz"]
+        },
+        {
+          "p": "onlar",
+          "accept": ["öğrenciler", "öğrenci"]
+        }
+      ],
+      "explain": "Le *y* n’apparaît que devant les terminaisons qui commencent par une voyelle : *-yim*, *-yiz*. *-sin* et *-siniz* n’en ont pas besoin."
+    },
+    {
+      "id": "a1-u03-l03-e03",
+      "type": "listen",
+      "mode": "type",
+      "tr": "Ben Kanadalıyım.",
+      "fr": "Je suis canadien(ne)."
+    },
+    {
+      "id": "a1-u03-l03-e04",
+      "type": "translate",
+      "from": "fr",
+      "points": ["gp-copula-present", "gp-harmony-4way"],
+      "prompt": "Je suis turc.",
+      "accept": ["Türk'üm.", "Ben Türk'üm."],
+      "explain": "La dernière voyelle de *Türk* est ü : la terminaison est donc *-üm*. *Türk* est un nom propre : une apostrophe précède la terminaison, *Türk'üm*."
+    },
+    {
+      "id": "a1-u03-l03-e05",
+      "type": "translate",
+      "from": "tr",
+      "prompt": "Nerelisin?",
+      "accept": ["D’où viens-tu ?", "Tu viens d’où ?", "[D’où es-tu|Tu es d’où|Tu es originaire d’où|D’où es-tu originaire] ?"],
+      "reject": [
+        {
+          "answer": "D’où venez-vous ?",
+          "why": "*Nerelisin?* tutoie, avec *-sin*. Pour vouvoyer, on dit *Nerelisiniz?*"
+        }
+      ]
+    },
+    {
+      "id": "a1-u03-l03-e06",
+      "type": "cloze",
+      "points": ["gp-buffer-letters", "gp-harmony-4way"],
+      "text": "Biz çok mutlu___.",
+      "fr": "Nous sommes très heureux.",
+      "blanks": [
+        {
+          "accept": ["yuz"],
+          "reject": [
+            {
+              "answer": "uz",
+              "why": "*mutlu* finit par une voyelle : le *y* de liaison vient d’abord, *mutluyuz*."
+            },
+            {
+              "answer": "yız",
+              "why": "Après u, la terminaison prend u : *-yuz*."
+            }
+          ]
+        }
+      ],
+      "explain": "*mutlu* finit par la voyelle u : *y* de liaison, puis `-Iz` avec u, *mutluyuz*."
+    },
+    {
+      "id": "a1-u03-l03-e07",
+      "type": "mcq",
+      "points": ["gp-copula-present"],
+      "question": "Quelle phrase est bien écrite ?",
+      "options": ["Fransız'ım.", "Fransızım."],
+      "optionsLang": "tr",
+      "answer": 0,
+      "why": {
+        "1": "*Fransız* est le nom d’un peuple, donc un nom propre : la terminaison vient après une apostrophe."
+      },
+      "explain": "Les noms de peuples prennent une apostrophe avant la terminaison : *Fransız'ım*, *Türk'üm*. *Kanadalıyım* n’en a pas besoin, car `-lI` forme un mot nouveau. Le français, lui, écrit l’adjectif avec une minuscule : je suis français."
+    },
+    {
+      "id": "a1-u03-l03-e08",
+      "type": "listen",
+      "mode": "choose",
+      "tr": "Onlar hasta.",
+      "fr": "Ils sont malades.",
+      "options": ["Onlar hasta.", "Biz hastayız.", "Sen hastasın."],
+      "answer": 0
+    },
+    {
+      "id": "a1-u03-l03-e09",
+      "type": "wordbank",
+      "from": "fr",
+      "points": ["gp-buffer-letters", "gp-personal-pronouns"],
+      "prompt": "Tu es canadien (ou vous êtes canadiens), je suis américain.",
+      "text": "Sen Kanadalısın, ben Amerikalıyım.",
+      "answer": ["Sen", "Kanadalısın", "ben", "Amerikalıyım"],
+      "distractors": ["Siz", "Kanadalısınız", "Amerikalısın"],
+      "accept": ["Siz Kanadalısınız, ben Amerikalıyım."]
+    },
+    {
+      "id": "a1-u03-l03-e10",
+      "type": "translate",
+      "from": "tr",
+      "prompt": "Zeynep hasta, Emre mutlu.",
+      "accept": ["Zeynep est malade, Emre est heureux.", "Zeynep est malade et Emre est heureux.", "Zeynep est malade[,| et] Emre est content."]
+    },
+    {
+      "id": "a1-u03-l03-e11",
+      "type": "morph",
+      "points": ["gp-buffer-letters", "gp-harmony-4way"],
+      "base": "hasta",
+      "gloss": "je suis malade",
+      "parts": ["hasta", "y", "ım"],
+      "distractors": ["s", "n", "im"],
+      "result": "hastayım",
+      "explain": "*hasta* + *y* de liaison + `-Im`, avec *ı* après la voyelle postérieure a. Les consonnes de liaison *s* et *n* appartiennent à d’autres suffixes."
+    },
+    {
+      "id": "a1-u03-l03-e12",
+      "type": "translate",
+      "from": "fr",
+      "points": ["gp-buffer-letters"],
+      "prompt": "Nous sommes étudiants.",
+      "accept": ["Öğrenciyiz.", "Biz öğrenciyiz."],
+      "reject": [
+        {
+          "answer": "Biz öğrenciler.",
+          "why": "*öğrenciler*, c’est **des étudiants** ou **ils sont étudiants**. Pour **nous sommes**, emploie `-(y)Iz` : *öğrenciyiz*."
+        }
+      ]
+    },
+    {
+      "id": "a1-u03-l03-e13",
+      "type": "mcq",
+      "points": ["gp-buffer-letters"],
+      "question": "À quoi sert le *y* de *hastayım* ?",
+      "options": ["À séparer deux voyelles", "À marquer le pluriel", "À rendre le mot poli"],
+      "optionsLang": "fr",
+      "answer": 0,
+      "explain": "*hasta* finit par a et la terminaison commence par *ı*. Le turc ne les laisse pas se toucher : un *y* de liaison se glisse entre les deux, un peu comme le t de « a-t-il »."
+    },
+    {
+      "id": "a1-u03-l03-e14",
+      "type": "translate",
+      "from": "tr",
+      "prompt": "Emma İngiliz, Marco İtalyan.",
+      "accept": ["Emma est anglaise, Marco est italien.", "Emma est britannique, Marco est italien.", "Emma est [anglaise|britannique] et Marco est italien."]
+    }
+  ]
+}
