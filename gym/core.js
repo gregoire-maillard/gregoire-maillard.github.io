@@ -21,7 +21,7 @@
   function exerciseFor(slot, block, swaps) {
     return (swaps && swaps[slot.slot]) || slot.rotation[block % slot.rotation.length];
   }
-  /** Sets for an exercise in a given week of the block: [{ reps, level }] */
+  /** Sets for an exercise in a given week of the month: [{ reps, level }] */
   function setsFor(plan, ex, wib) {
     const scheme = plan.schemes[ex.type] || plan.schemes.compound;
     return scheme[wib % scheme.length].map(([reps, level]) => ({ reps, level }));
@@ -29,7 +29,8 @@
 
   function exerciseTime(plan, ex, sets, rest) {
     const t = plan.timing, sides = ex.side ? 2 : 1;
-    const work = sets.reduce((s, x) => s + x.reps * t.secPerRep * sides + t.setSetup + (ex.side ? t.perSideSwitch : 0), 0);
+    const perRep = ex.type === 'hold' ? 1 : t.secPerRep;   // holds: the number is seconds
+    const work = sets.reduce((s, x) => s + x.reps * perRep * sides + t.setSetup + (ex.side ? t.perSideSwitch : 0), 0);
     return work + (sets.length - 1) * rest + t.exerciseSetup;
   }
   function sessionTime(plan, key, block, wib, swaps) {
@@ -39,7 +40,7 @@
       return { id, slot: slot.slot, sets, sec: exerciseTime(plan, ex, sets, slot.rest) };
     });
     const work = items.reduce((a, b) => a + b.sec, 0);
-    const warm = s.warmup.reduce((a, x) => a + x.sec, 0), cool = s.cooldown.reduce((a, x) => a + x.sec, 0);
+    const warm = (s.warmup || []).reduce((a, x) => a + x.sec, 0), cool = (s.cooldown || []).reduce((a, x) => a + x.sec, 0);
     return { warm, work, cool, total: warm + work + cool, items };
   }
 

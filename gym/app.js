@@ -12,7 +12,7 @@
   const fmtDay = iso => { const d = C.parseISO(iso); return DAYN[d.getDay()] + ' ' + d.getDate() + ' ' + d.toLocaleString('en', { month: 'short' }); };
 
   /* ================= state ================= */
-  const DEFAULT = { v: 2, startDate: null, days: null, prefs: { sound: true, vibrate: true, theme: 'dark', character: 'gregoire' }, logs: [], swaps: {}, daySwaps: null, active: null };
+  const DEFAULT = { v: 2, startDate: null, days: null, prefs: { sound: true, vibrate: true, theme: 'dark', character: 'gregoire' }, logs: [], swaps: {}, daySwaps: null, active: null, kg: {} };
   let S = load();
   function load() {
     try {
@@ -47,6 +47,9 @@
   const figOpts = (ex, ch) => ({ cable: !!ex.cable, muscles: ex.muscles, character: ch || CHAR() });
   const muscleText = list => (list || []).slice(0, 3).map(m => MUSCLE[m] || m).join(' · ');
   const lvl = l => `<span class="lv ${l}">${esc(PLAN.levels[l].name)}</span>`;
+  const isHold = ex => ex.type === 'hold';
+  /** "12 reps", "12 reps / side", "30 s" */
+  const amount = (ex, n) => isHold(ex) ? n + ' s' : n + ' reps' + (ex.side ? ' / side' : '');
 
   /* ================= program helpers ================= */
   function swapsFor(key, abs) {
@@ -198,14 +201,14 @@
     const W = B.W, isNow = P.abs === cur, done = doneThisWeek(P.key, P.abs);
     let h = `<div class="top"><div><h1>Gym</h1><div class="date">${fmtDay(today())}${todayKey ? '' : ' · rest day'}</div></div></div>`;
     h += `<div class="weekbar"><button class="icon-btn" data-act="wk" data-v="-1" aria-label="Previous week" ${P.abs <= 0 ? 'disabled' : ''}>‹</button>
-      <div class="mid"><b>Week ${W.wib + 1} · ${esc(W.cfg.name)}</b><span>Block ${W.block + 1}${isNow ? ' · <i class="now-tag">this week</i>' : ''}</span></div>
+      <div class="mid"><b>Week ${W.wib + 1} · ${esc(W.cfg.name)}</b><span>Month ${W.block + 1}${isNow ? ' · <i class="now-tag">this week</i>' : ''}</span></div>
       <button class="icon-btn" data-act="wk" data-v="1" aria-label="Next week">›</button></div>`;
     h += `<div class="chips">${keys.map(k => `<button class="chip ${k === P.key ? 'on' : ''}" data-act="pick" data-v="${k}"><b>${esc(PLAN.sessions[k].name)}${doneThisWeek(k, P.abs) ? ' <span class="ok">✓</span>' : ''}</b><small>${dayOf(k) || 'any day'}</small></button>`).join('')}</div>`;
     h += `<div class="card"><div class="card-h"><h2>${esc(B.sess.name)}${done ? ' <span class="ok">✓</span>' : ''}</h2><span class="est tnum">${Math.round(B.time.total / 60)} min</span></div>`;
     B.rows.forEach(r => {
       h += `<button class="exrow" data-act="exinfo" data-v="${r.slot.slot}"><span class="thumb">${M.frame(r.ex.anim, r.ex.prop, 0.55, figOpts(r.ex))}</span>
         <span class="grow"><span class="nm">${r.swapped ? '⇄ ' : ''}${esc(r.ex.name)}</span>
-        <span class="sets">${r.sets.map(s => `<i class="lvd ${s.level}">${s.reps}</i>`).join('')}<small>${r.ex.side ? 'reps / side' : 'reps'}</small></span></span></button>`;
+        <span class="sets">${r.sets.map(s => `<i class="lvd ${s.level}">${s.reps}</i>`).join('')}<small>${isHold(r.ex) ? 'seconds' : r.ex.side ? 'reps / side' : 'reps'}</small></span></span></button>`;
     });
     h += `<div class="legend">${['L', 'M', 'H'].map(l => `<span><i class="dot ${l}"></i>${PLAN.levels[l].name}</span>`).join('')}</div></div>`;
     h += `<div class="startbar"><div><button class="btn btn-primary big" data-act="start">${isNow ? 'Start' : 'Start · logs as Week ' + (W.wib + 1)}</button></div></div>`;
@@ -235,13 +238,13 @@
     const keepOn = S.swaps[W.block] && S.swaps[W.block][ctx.slot];
     const el = openSheet(`<h2>${esc(ex.name)}</h2><div class="muscles">${esc(muscleText(ex.muscles))}</div>
       <div class="anim" id="sheetAnim"></div>
-      <div class="setlist">${sets.map((s, i) => `<div class="setrow"><span>Set ${i + 1}</span><b>${s.reps} reps${ex.side ? ' / side' : ''}</b>${lvl(s.level)}</div>`).join('')}</div>
+      <div class="setlist">${sets.map((s, i) => `<div class="setrow"><span>Set ${i + 1}</span><b>${amount(ex, s.reps)}</b>${lvl(s.level)}</div>`).join('')}</div>
       <ul class="cues">${ex.cues.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
       <div class="levels">${[...new Set(sets.map(s => s.level))].map(l => `<div>${lvl(l)} ${esc(PLAN.levels[l].hint)}</div>`).join('')}</div>
       <div class="sec-h">Machine taken? Swap for</div>
       ${curId !== planned ? `<button class="opt" data-pick="${planned}"><span class="grow"><b>↺ ${esc(EX(planned).name)}</b><small>back to the plan</small></span></button>` : ''}
       ${candidatesFor(slot, curId).map(id => { const e = EX(id); return `<button class="opt" data-pick="${id}"><span class="thumb">${M.frame(e.anim, e.prop, 0.55, figOpts(e, ch))}</span><span class="grow"><b>${esc(e.name)}</b><small>${esc(muscleText(e.muscles))}</small></span></button>`; }).join('')}
-      <label class="switch"><span>Keep the swap for all of Block ${W.block + 1}</span><input type="checkbox" id="keepSwap" ${keepOn ? 'checked' : ''}></label>`);
+      <label class="switch"><span>Keep the swap for all of Month ${W.block + 1}</span><input type="checkbox" id="keepSwap" ${keepOn ? 'checked' : ''}></label>`);
     sheetAnims.push(M.mount($('#sheetAnim', el), ex.anim, ex.prop, figOpts(ex, ch)));
     el.addEventListener('click', e => {
       const b = e.target.closest('[data-pick]'); if (!b) return;
@@ -276,8 +279,8 @@
   function startSession() {
     audioInit();
     const P = ui.pick, B = buildSession(P.key, P.abs);
-    S.active = { key: P.key, abs: P.abs, character: CHAR(), startedAt: Date.now(), phase: 'warm', pIdx: 0, pStart: Date.now(),
-      exs: B.rows.map(r => ({ slot: r.slot.slot, exId: r.exId, sets: r.sets, rest: r.slot.rest })), ex: 0, done: {}, rest: null };
+    S.active = { key: P.key, abs: P.abs, character: CHAR(), startedAt: Date.now(), phase: (B.sess.warmup || []).length ? 'warm' : 'work', pIdx: 0, pStart: Date.now(),
+      exs: B.rows.map(r => ({ slot: r.slot.slot, exId: r.exId, sets: r.sets, rest: r.slot.rest })), ex: 0, done: {}, rest: null, log: [], kg: {} };
     S.daySwaps = null;
     prefetchSession(S.active);
     save(); wakeOn(); render();
@@ -286,15 +289,36 @@
   function prefetchSession(a) {
     if (!a || !M.prefetch) return;
     const sess = PLAN.sessions[a.key];
-    M.prefetch([...sess.warmup, ...sess.cooldown].map(w => ({ anim: w.anim, muscles: w.muscles }))
+    M.prefetch([...(sess.warmup || []), ...(sess.cooldown || [])].map(w => ({ anim: w.anim, muscles: w.muscles }))
       .concat(a.exs.map(e => { const ex = EX(e.exId); return { anim: ex.anim, prop: ex.prop, muscles: ex.muscles }; })), a.character);
   }
   const A = () => S.active;
   const doneOf = i => A().done[i] || 0;
+  /* ---- weights: remembered per exercise and level (S.kg), can be changed per set (a.kg) ---- */
+  const usesKg = s => s.level !== 'B';
+  function kgOf(a, exIdx, setIdx) {
+    const e = a.exs[exIdx], s = e.sets[setIdx];
+    const own = a.kg && a.kg[exIdx] && a.kg[exIdx][setIdx];
+    if (own != null) return own;
+    const mem = S.kg && S.kg[e.exId] && S.kg[e.exId][s.level];
+    return mem != null ? mem : null;
+  }
+  const fmtKg = k => (Math.round(k * 4) / 4).toString().replace(/\.0+$/, '');
+  /** Rough time a set takes, to date its start for the Strava file. */
+  function setSec(ex, reps) { return isHold(ex) ? reps : reps * PLAN.timing.secPerRep * (ex.side ? 2 : 1) + (ex.side ? PLAN.timing.perSideSwitch : 0); }
+  function logSet(a, exIdx, setIdx) {
+    a.log = a.log || [];
+    const e = a.exs[exIdx], ex = EX(e.exId), s = e.sets[setIdx], end = Date.now();
+    const prev = a.log.length ? a.log[a.log.length - 1].end : a.startedAt;
+    a.log.push({ ex: exIdx, set: setIdx, exId: e.exId, reps: s.reps, level: s.level, kg: usesKg(s) ? kgOf(a, exIdx, setIdx) : null,
+      start: Math.max(prev, end - setSec(ex, s.reps) * 1000), end });
+  }
+  function unlogSet(a, exIdx, setIdx) { a.log = (a.log || []).filter(x => !(x.ex === exIdx && x.set >= setIdx)); }
   function doneSet() {
     audioInit();
     const a = A(), e = a.exs[a.ex], n = doneOf(a.ex);
     if (n >= e.sets.length) return;
+    logSet(a, a.ex, n);
     a.done[a.ex] = n + 1;
     if (n + 1 < e.sets.length) {
       a.rest = { endAt: Date.now() + e.rest * 1000, total: e.rest, from: a.ex, label: 'Rest' };
@@ -311,6 +335,10 @@
   }
   function toPhase(ph) {
     const a = A(); cancelBeeps();
+    if ((ph === 'warm' || ph === 'cool') && !(PLAN.sessions[a.key][ph === 'warm' ? 'warmup' : 'cooldown'] || []).length) {
+      if (ph === 'cool') { finishSession(true); return; }
+      ph = 'work';
+    }
     a.phase = ph; a.pIdx = 0; a.pStart = Date.now(); a.rest = null; a.pDone = false;
     save(); renderWorkout();
   }
@@ -320,7 +348,9 @@
     if (saveIt && Object.keys(done).length) {
       const W = WK(a.abs);
       S.logs.push({ id: Date.now().toString(36), date: C.isoDate(new Date(a.startedAt)), ts: a.startedAt, dur: Math.round((Date.now() - a.startedAt) / 1000),
-        session: a.key, abs: a.abs, block: W.block, wib: W.wib, easy: !!W.cfg.easy, done });
+        session: a.key, abs: a.abs, block: W.block, wib: W.wib, easy: !!W.cfg.easy, done,
+        sets: (a.log || []).map(x => ({ exId: x.exId, reps: x.reps, level: x.level, kg: x.kg, start: x.start, end: x.end })) });
+      a.logId = S.logs[S.logs.length - 1].id;
     }
     a.phase = 'done'; a.finishedAt = Date.now(); a.saved = !!saveIt && Object.keys(done).length > 0;
     save(); renderWorkout();
@@ -340,7 +370,7 @@
     slot.replaceWith(animNode);
     if (animCtl && animCtl.resume) animCtl.resume();
   }
-  const phaseList = a => a.phase === 'warm' ? PLAN.sessions[a.key].warmup : PLAN.sessions[a.key].cooldown;
+  const phaseList = a => (a.phase === 'warm' ? PLAN.sessions[a.key].warmup : PLAN.sessions[a.key].cooldown) || [];
   function clockHTML() {
     return `<header class="wo-top"><button class="icon-btn" data-act="wo-end" aria-label="End workout">✕</button>
       <div class="wo-clock"><div class="t tnum" id="clk">0:00</div>
@@ -349,6 +379,7 @@
   }
   function renderWorkout() {
     const a = A(); if (!a) return render();
+    if ((a.phase === 'warm' || a.phase === 'cool') && !phaseList(a).length) { toPhase(a.phase); return; }
     document.body.classList.add('in-workout');
     const h = a.phase === 'done' ? summaryHTML(a) : a.phase === 'work' ? exerciseHTML(a) : phaseHTML(a);
     if (animNode && animNode.parentNode) animNode.remove();
@@ -382,18 +413,47 @@
       <h1 class="wo-name" data-act="info">${esc(ex.name)} <span class="info-i" aria-hidden="true">ⓘ</span></h1>
       <div id="animSlot"></div>
       <div class="setlist big">${e.sets.map((s, i) => `<button class="setrow ${i < n ? 'done' : i === cur && !allDone ? 'cur' : ''}" data-act="goto" data-v="${i}">
-        <span>${i < n ? '✓' : 'Set ' + (i + 1)}</span><b>${s.reps} reps${ex.side ? ' / side' : ''}</b>${lvl(s.level)}</button>`).join('')}</div>
+        <span>${i < n ? '✓' : 'Set ' + (i + 1)}</span><b>${amount(ex, s.reps)}</b>${lvl(s.level)}${usesKg(s) ? kgChip(kgOf(a, a.ex, i), i) : ''}</button>`).join('')}</div>
       ${allDone ? '' : `<div class="hint">${esc(PLAN.levels[curSet.level].hint)}</div>`}</main>
       <footer class="wo-foot"><div class="wo-nav"><button class="btn" data-act="prev" ${a.ex === 0 ? 'disabled' : ''} aria-label="Previous exercise">‹</button><button class="btn" data-act="swap">Swap</button><button class="btn" data-act="next">Skip ›</button></div>
       <button class="btn btn-primary big" data-act="done" ${allDone ? 'disabled' : ''}>Done set ${allDone ? '' : (cur + 1) + '/' + e.sets.length}</button></footer>`;
+  }
+  const kgChip = (k, i) => `<span class="kgc${k == null ? ' empty' : ''}" data-act="kg" data-v="${i}" role="button" aria-label="Weight for set ${i + 1}">${k == null ? '+ kg' : fmtKg(k) + ' kg'}</span>`;
+  /** Weight for one set; becomes the default for this exercise at that level next time. */
+  function editKg(a, exIdx, setIdx) {
+    const e = a.exs[exIdx], ex = EX(e.exId), s = e.sets[setIdx], cur = kgOf(a, exIdx, setIdx);
+    const sh = openSheet(`<h2>${esc(ex.name)}</h2><p class="muted" style="margin:2px 0 12px">Set ${setIdx + 1} · ${amount(ex, s.reps)} · ${esc(PLAN.levels[s.level].name)}${ex.prop === 'dumbbell' ? ' · weight of one dumbbell' : ''}</p>
+      <div class="kgedit"><button class="btn" data-k="-2.5">−2.5</button><input id="kgIn" type="number" inputmode="decimal" step="0.5" min="0" placeholder="kg" value="${cur == null ? '' : fmtKg(cur)}"><button class="btn" data-k="2.5">+2.5</button></div>
+      <div class="row" style="margin-top:14px"><button class="btn grow" data-k="clear">Clear</button><button class="btn btn-primary grow" data-k="ok">Save</button></div>`);
+    const inp = sh.querySelector('#kgIn');
+    const apply = val => {
+      a.kg = a.kg || {}; a.kg[exIdx] = a.kg[exIdx] || {};
+      if (val == null) delete a.kg[exIdx][setIdx];
+      else {
+        a.kg[exIdx][setIdx] = val;
+        S.kg = S.kg || {}; S.kg[e.exId] = S.kg[e.exId] || {}; S.kg[e.exId][s.level] = val;
+      }
+      (a.log || []).forEach(x => { if (x.ex === exIdx && x.set === setIdx) x.kg = val; });
+      save(); closeSheet(); renderWorkout();
+    };
+    sh.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-k]'); if (!b) return;
+      const k = b.dataset.k, n = parseFloat(String(inp.value).replace(',', '.'));
+      if (k === 'ok') apply(Number.isFinite(n) && n > 0 ? n : null);
+      else if (k === 'clear') apply(null);
+      else inp.value = fmtKg(Math.max(0, (Number.isFinite(n) ? n : 0) + parseFloat(k)));
+    });
+    sh.addEventListener('keydown', ev => { if (ev.key === 'Enter') sh.querySelector('[data-k=ok]').click(); });
+    setTimeout(() => inp.focus(), 250);
   }
   function summaryHTML(a) {
     const W = WK(a.abs), sess = PLAN.sessions[a.key];
     const dur = Math.round(((a.finishedAt || Date.now()) - a.startedAt) / 1000);
     const sets = a.exs.reduce((s, e, i) => s + doneOf(i), 0), exs = a.exs.filter((e, i) => doneOf(i) > 0).length;
-    return `<main class="phase"><h1 class="wo-name" style="margin-top:14px">${a.saved ? 'Well done ✓' : 'Workout ended'}</h1><p class="muted" style="margin:0">${esc(sess.name)} · Week ${W.wib + 1} · Block ${W.block + 1}</p>
+    return `<main class="phase"><h1 class="wo-name" style="margin-top:14px">${a.saved ? 'Well done ✓' : 'Workout ended'}</h1><p class="muted" style="margin:0">${esc(sess.name)} · Month ${W.block + 1} · Week ${W.wib + 1}</p>
       <div class="sum-grid"><div><b class="tnum">${mmss(dur)}</b><small>time</small></div><div><b class="tnum">${exs}/${a.exs.length}</b><small>exercises</small></div><div><b class="tnum">${sets}</b><small>sets</small></div></div>
-      <div class="list">${a.exs.map((e, i) => `<div class="li"><span class="grow"><b>${esc(EX(e.exId).name)}</b><small>${doneOf(i)}/${e.sets.length} sets</small></span><span class="right">${doneOf(i) >= e.sets.length ? '✓' : ''}</span></div>`).join('')}</div></main>
+      <div class="list">${a.exs.map((e, i) => `<div class="li"><span class="grow"><b>${esc(EX(e.exId).name)}</b><small>${doneOf(i)}/${e.sets.length} sets</small></span><span class="right">${doneOf(i) >= e.sets.length ? '✓' : ''}</span></div>`).join('')}</div>
+      ${a.saved && a.logId ? `<div class="row" style="margin-top:14px"><button class="btn grow" data-act="stravatxt" data-v="${a.logId}">Copy for Strava</button></div>` : ''}</main>
       <footer class="wo-foot"><button class="btn btn-primary big" data-act="close-wo">Done</button></footer>`;
   }
 
@@ -427,6 +487,54 @@
   }
   setInterval(tick, 250);
 
+  /* ================= history + Strava export ================= */
+  /** Every set of a logged workout. Older logs only kept set counts: rebuild them from the plan. */
+  function logSets(l) {
+    if (l.sets && l.sets.length) return l.sets;
+    const out = [], ids = Object.keys(l.done || {});
+    const total = ids.reduce((n, id) => n + l.done[id], 0) || 1, span = (l.dur || 1800) * 1000;
+    let k = 0;
+    ids.forEach(id => {
+      const ex = EX(id); if (!ex) return;
+      C.setsFor(PLAN, ex, l.wib || 0).slice(0, l.done[id]).forEach(s => {
+        const end = l.ts + span * (++k) / total;
+        out.push({ exId: id, reps: s.reps, level: s.level, kg: null, start: end - setSec(ex, s.reps) * 1000, end });
+      });
+    });
+    return out;
+  }
+  /** [{ name, sets: '12×40 kg · 10×50 kg' }] grouped by exercise, in order. */
+  function logLines(l) {
+    const groups = [];
+    logSets(l).forEach(x => {
+      const ex = EX(x.exId) || { name: x.exId };
+      let g = groups.find(g => g.id === x.exId); if (!g) groups.push(g = { id: x.exId, name: ex.name, parts: [] });
+      const lv = (PLAN.levels[x.level] || { name: x.level }).name;
+      g.parts.push((isHold(ex) ? x.reps + ' s' : x.reps + (ex.side ? '/side' : '')) + (x.kg ? ' × ' + fmtKg(x.kg) + ' kg' : '') + ' (' + lv + ')');
+    });
+    return groups.map(g => ({ name: g.name, sets: g.parts.join(' · ') }));
+  }
+  /** Plain text for Strava's "Add exercises" box: one line per exercise, every set with reps and weight. */
+  function stravaText(l) {
+    const sess = (PLAN.sessions[l.session] || { name: l.session }).name;
+    const intensity = { L: 'light weight', M: 'medium weight', H: 'heavy weight', B: 'bodyweight' };
+    const groups = [];
+    logSets(l).forEach(x => {
+      const ex = EX(x.exId) || { name: x.exId };
+      let g = groups.find(g => g.id === x.exId); if (!g) groups.push(g = { id: x.exId, ex, sets: [] });
+      const amt = isHold(ex) ? x.reps + ' s hold' : x.reps + ' reps' + (ex.side ? ' per side' : '');
+      g.sets.push(amt + (x.kg ? ' × ' + fmtKg(x.kg) + ' kg' + (ex.prop === 'dumbbell' ? ' per dumbbell' : '') : ' (' + (intensity[x.level] || x.level) + ')'));
+    });
+    const mins = Math.round((l.dur || 0) / 60);
+    return `Weight training — ${sess} session, ${l.date}${mins ? ', ' + mins + ' min' : ''}\n` +
+      groups.map(g => `${g.ex.name}: ${g.sets.length} sets — ${g.sets.join(', ')}`).join('\n');
+  }
+  async function copyStrava(l) {
+    const t = stravaText(l);
+    try { await navigator.clipboard.writeText(t); toast('Copied — paste it into Strava → Add exercises'); }
+    catch (e) { openSheet(`<h2>For Strava</h2><textarea class="txt" rows="10" readonly>${esc(t)}</textarea>`); }
+  }
+
   /* ================= history ================= */
   function renderHistory() {
     let h = `<div class="top"><h1>History</h1></div>`;
@@ -434,8 +542,9 @@
     else {
       h += `<div class="list">${S.logs.slice().reverse().map(l => {
         const n = Object.values(l.done || {}).reduce((s, x) => s + x, 0);
-        return `<button class="li" data-act="hopen" data-v="${l.id}"><span class="grow"><b>${esc((PLAN.sessions[l.session] || { name: l.session }).name)}</b><small>${fmtDay(l.date)} · Week ${l.wib + 1} · Block ${l.block + 1}</small></span><span class="right tnum">${mmss(l.dur || 0)}<br>${n} sets</span></button>` +
-          (ui.open[l.id] ? `<div class="detail">${Object.keys(l.done || {}).map(id => `<div>${esc((EX(id) || { name: id }).name)} · <b>${l.done[id]} sets</b></div>`).join('')}<div style="margin-top:8px"><button class="btn small btn-danger" data-act="hdel" data-v="${l.id}">Delete</button></div></div>` : '');
+        return `<button class="li" data-act="hopen" data-v="${l.id}"><span class="grow"><b>${esc((PLAN.sessions[l.session] || { name: l.session }).name)}</b><small>${fmtDay(l.date)} · Month ${l.block + 1} · Week ${l.wib + 1}</small></span><span class="right tnum">${mmss(l.dur || 0)}<br>${n} sets</span></button>` +
+          (ui.open[l.id] ? `<div class="detail">${logLines(l).map(x => `<div>${esc(x.name)} · <b>${esc(x.sets)}</b></div>`).join('')}
+            <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px"><button class="btn small" data-act="stravatxt" data-v="${l.id}">Copy for Strava</button><button class="btn small btn-danger" data-act="hdel" data-v="${l.id}">Delete</button></div></div>` : '');
       }).join('')}</div>`;
     }
     h += `<div class="sec-h">Backup</div><div class="row"><button class="btn grow" data-act="export">⇩ Export</button><button class="btn grow" data-act="import">⇧ Import</button></div>`;
@@ -451,9 +560,9 @@
       <div class="sec-h">Character</div><div class="list"><div class="field"><label for="pChar">Default<small>You can also pick each time you press Start</small></label><select id="pChar">${Object.keys(M.CHARS).map(k => opt(k, CHAR(), M.CHARS[k].name)).join('')}</select></div></div>
       <div class="sec-h">Program</div><div class="list">
         <div class="field"><label for="startDate">Start date<small>Week 1 begins the Monday of this date</small></label><input type="date" id="startDate" value="${S.startDate}"></div>
-        <div class="field"><label for="jump">Today is</label><select id="jump">${Array.from({ length: 12 }, (_, i) => opt(String(i), String(nowAbs() % 12 === i ? i : -1), 'W' + (i % 4 + 1) + ' · Block ' + (Math.floor(i / 4) + 1))).join('')}</select></div>
+        <div class="field"><label for="jump">Today is</label><select id="jump">${Array.from({ length: 12 }, (_, i) => opt(String(i), String(nowAbs() % 12 === i ? i : -1), 'Month ' + (Math.floor(i / 4) + 1) + ' · Week ' + (i % 4 + 1))).join('')}</select></div>
       </div>
-      <p class="muted" style="font-size:.82rem;margin:6px 4px">Now: Week ${cur.wib + 1} (${esc(cur.cfg.name)}) of Block ${cur.block + 1}. Exercises change every block of 4 weeks.</p>
+      <p class="muted" style="font-size:.82rem;margin:6px 4px">Now: Month ${cur.block + 1}, Week ${cur.wib + 1} (${esc(cur.cfg.name)}). Exercises change every month (4 weeks).</p>
       <div class="sec-h">Training days</div><div class="list">${[1, 2, 3, 4, 5, 6, 0].map(d => `<div class="field"><label>${DAYN[d]}</label><select data-day="${d}">${sessOpts(days[d])}</select></div>`).join('')}</div>
       <div class="sec-h">Rest timer</div><div class="list">
         <div class="field"><label for="pSound">Sound when rest ends</label><input type="checkbox" id="pSound" ${S.prefs.sound ? 'checked' : ''}></div>
@@ -523,7 +632,11 @@
       case 'ph-prev': a.pIdx = Math.max(0, a.pIdx - 1); a.pStart = Date.now(); a.pDone = false; save(); renderWorkout(); break;
       case 'ph-skip': if (a.phase === 'warm') toPhase('work'); else finishSession(true); break;
       case 'done': doneSet(); break;
-      case 'goto': { a.done[a.ex] = +v; a.rest = null; cancelBeeps(); save(); renderWorkout(); break; }
+      case 'goto': {
+        const was = doneOf(a.ex), to = +v;
+        if (to < was) unlogSet(a, a.ex, to); else for (let i = was; i < to; i++) logSet(a, a.ex, i);
+        a.done[a.ex] = to; a.rest = null; cancelBeeps(); save(); renderWorkout(); break; }
+      case 'kg': editKg(a, a.ex, +v); break;
       case 'prev': a.ex = Math.max(0, a.ex - 1); a.rest = null; cancelBeeps(); save(); renderWorkout(); break;
       case 'next': {
         a.rest = null; cancelBeeps();
@@ -535,11 +648,12 @@
       case 'rest-skip': a.rest = null; cancelBeeps(); save(); renderWorkout(); break;
       case 'undo': {
         if (!a.rest) break;
-        const from = a.rest.from; a.ex = from; a.done[from] = Math.max(0, doneOf(from) - 1);
+        const from = a.rest.from; a.ex = from; a.done[from] = Math.max(0, doneOf(from) - 1); unlogSet(a, from, doneOf(from));
         a.rest = null; cancelBeeps(); save(); renderWorkout(); toast('Set undone'); break;
       }
       case 'close-wo': closeWorkout(); break;
       case 'hopen': ui.open[v] = !ui.open[v]; render(); break;
+      case 'stravatxt': { const l = S.logs.find(x => x.id === v); if (l) copyStrava(l); break; }
       case 'hdel': {
         const r = await ask('Delete this session?', '', [{ v: 'y', label: 'Delete', cls: 'btn-danger' }]);
         if (r) { S.logs = S.logs.filter(l => l.id !== v); save(); render(); }
@@ -558,7 +672,7 @@
   document.addEventListener('change', e => {
     const t = e.target;
     if (t.id === 'startDate' && t.value) { S.startDate = t.value; ui.pick = null; save(); render(); }
-    else if (t.id === 'jump') { const n = +t.value, m = C.mondayOf(new Date()); m.setDate(m.getDate() - n * 7); S.startDate = C.isoDate(m); ui.pick = null; save(); render(); toast('Today is now Week ' + (n % 4 + 1) + ', Block ' + (Math.floor(n / 4) + 1)); }
+    else if (t.id === 'jump') { const n = +t.value, m = C.mondayOf(new Date()); m.setDate(m.getDate() - n * 7); S.startDate = C.isoDate(m); ui.pick = null; save(); render(); toast('Today is now Month ' + (Math.floor(n / 4) + 1) + ', Week ' + (n % 4 + 1)); }
     else if (t.dataset.day != null) { S.days = Object.assign({}, DAYS()); if (t.value) S.days[t.dataset.day] = t.value; else delete S.days[t.dataset.day]; ui.pick = null; save(); }
     else if (t.id === 'pSound') { S.prefs.sound = t.checked; save(); }
     else if (t.id === 'pVib') { S.prefs.vibrate = t.checked; save(); }

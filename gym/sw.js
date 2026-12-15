@@ -4,7 +4,7 @@
    Exercise videos and posters (v/…): cache first, kept in their own cache so app updates
    don't throw them away. Byte-range requests (Safari asks for video in ranges) are
    answered from the cached file. */
-const CACHE = 'gym-v3';
+const CACHE = 'gym-v4';
 const MEDIA = 'gym-media-v1';
 const FILES = ['./', 'index.html', 'app.css', 'app.js', 'core.js', 'moves.js', 'plan.js', 'videos.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 

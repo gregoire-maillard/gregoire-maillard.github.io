@@ -196,7 +196,22 @@
       { hip: [-0.04, 0.97], torso: -10, footF: [0.36, 0.59], handF: [0.0, 2.06] }] },
     pallof: { knee: 1, elbow: -1, k: [
       { ...STAND, handFRel: [0.12, -0.20] },
-      { ...STAND, handFRel: [0.56, -0.14] }] }
+      { ...STAND, handFRel: [0.56, -0.14] }] },
+    // ---- abs session ----
+    plank: { knee: 1, elbow: -1, dur: 4000, segs: [1, 1], hold: 0.3, k: [
+      { hip: [0.0, 0.31], torso: 88, footF: [-0.86, 0.12], toeF: -62, handF: [0.80, 0.03] },
+      { hip: [0.0, 0.33], torso: 87, footF: [-0.86, 0.12], toeF: -62, handF: [0.80, 0.03] }] },
+    deadbug: { knee: 1, elbow: -1, dur: 4400, hold: 0.15, k: [
+      { hip: [0.0, 0.12], torso: -90, footF: [0.42, 0.55], footB: [0.42, 0.55], toeF: 0, toeB: 0, handF: [-0.50, 0.72], handB: [-0.50, 0.72] },
+      { hip: [0.0, 0.12], torso: -90, footF: [0.42, 0.55], footB: [0.86, 0.16], toeF: 0, toeB: 10, handF: [-1.06, 0.16], handB: [-0.50, 0.72] },
+      { hip: [0.0, 0.12], torso: -90, footF: [0.42, 0.55], footB: [0.42, 0.55], toeF: 0, toeB: 0, handF: [-0.50, 0.72], handB: [-0.50, 0.72] },
+      { hip: [0.0, 0.12], torso: -90, footF: [0.86, 0.16], footB: [0.42, 0.55], toeF: 10, toeB: 0, handF: [-0.50, 0.72], handB: [-1.06, 0.16] }] },
+    revcrunch: { knee: 1, elbow: 1, dur: 2800, k: [
+      { hip: [0.0, 0.12], torso: -90, footF: [0.36, 0.40], toeF: 20, handF: [0.04, 0.04] },
+      { hip: [-0.05, 0.24], torso: -102, footF: [0.02, 0.80], toeF: 60, handF: [0.02, 0.04] }] },
+    abwheel: { knee: 1, elbow: -1, dur: 3400, dyn: J => [circ(J.handF[0], 0.10, 0.10, true)], k: [
+      { hip: [0.05, 0.50], torso: 70, footF: [-0.42, 0.08], toeF: -165, handF: [0.60, 0.10] },
+      { hip: [0.34, 0.33], torso: 82, footF: [-0.42, 0.08], toeF: -165, handF: [1.38, 0.10] }] }
 ,
 
     /* ---------- warm-up ---------- */

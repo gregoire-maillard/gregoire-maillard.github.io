@@ -4,11 +4,11 @@
 
    Quick map
    - levels    : what Heavy / Medium / Light / Bodyweight mean
-   - schemes   : reps + level for each set, per week of the 4-week block
+   - schemes   : reps (or seconds, for holds) + level for each set, per week of the month
                  (compound lifts, isolation moves, bodyweight moves)
-   - sessions  : Upper / Lower / Full body → warm-up, exercises, cool-down.
-                 An exercise slot's `rotation` lists one exercise per training block
-                 (block 1 = weeks 1–4, block 2 = weeks 5–8, block 3 = 9–12, then it loops).
+   - sessions  : Upper / Lower / Full body / Abs → their exercises.
+                 An exercise slot's `rotation` lists one exercise per month
+                 (month 1 = weeks 1–4, month 2 = weeks 5–8, month 3 = 9–12, then it loops).
    - exercises : name, type, animation (see moves.js), muscles to highlight, cues, alternatives
    Muscles you can highlight: chest, back, lowerBack, shoulders, biceps, triceps, abs,
    glutes, quads, hamstrings, calves, hipFlexors.
@@ -17,7 +17,7 @@ window.GYM_PLAN = {
   version: 2,
 
   // 0 = Sun, 1 = Mon … 6 = Sat. Can also be changed in the app (Settings).
-  days: { 1: 'upper', 3: 'lower', 5: 'full' },
+  days: { 1: 'upper', 3: 'lower', 5: 'full', 6: 'abs' },
 
   levels: {
     L: { name: 'Light', hint: 'Easy weight — smooth reps, perfect form' },
@@ -26,7 +26,7 @@ window.GYM_PLAN = {
     B: { name: 'Bodyweight', hint: 'No weight — use the assisted machine if needed' }
   },
 
-  // 4-week block. Each week lists the sets as [reps, level].
+  // A month = 4 weeks. Each week lists the sets as [reps, level].
   weeks: [
     { name: 'Base' },
     { name: 'Build' },
@@ -36,7 +36,9 @@ window.GYM_PLAN = {
   schemes: {
     compound:   [ [[12, 'L'], [10, 'M'], [10, 'M']], [[12, 'L'], [10, 'M'], [8, 'H']], [[10, 'L'], [8, 'H'], [6, 'H']], [[12, 'L'], [10, 'L']] ],
     isolation:  [ [[15, 'L'], [12, 'M'], [12, 'M']], [[15, 'L'], [12, 'M'], [10, 'H']], [[12, 'L'], [10, 'H'], [10, 'H']], [[15, 'L'], [12, 'L']] ],
-    bodyweight: [ [[8, 'B'], [8, 'B'], [8, 'B']], [[10, 'B'], [8, 'B'], [8, 'B']], [[10, 'B'], [10, 'B'], [8, 'B']], [[8, 'B'], [8, 'B']] ]
+    bodyweight: [ [[8, 'B'], [8, 'B'], [8, 'B']], [[10, 'B'], [8, 'B'], [8, 'B']], [[10, 'B'], [10, 'B'], [8, 'B']], [[8, 'B'], [8, 'B']] ],
+    // holds: the number is seconds, not reps
+    hold:       [ [[30, 'B'], [30, 'B'], [30, 'B']], [[40, 'B'], [35, 'B'], [30, 'B']], [[45, 'B'], [40, 'B'], [40, 'B']], [[30, 'B'], [30, 'B']] ]
   },
 
   // Time estimate: reps × secPerRep + setSetup per set, rests between sets, exerciseSetup per exercise.
@@ -45,65 +47,52 @@ window.GYM_PLAN = {
   sessions: {
     upper: {
       name: 'Upper',
-      warmup: [
-        { name: 'Rower, easy', sec: 60, anim: 'rower', muscles: ['back', 'quads'] },
-        { name: 'Arm circles + band pull-aparts', sec: 60, anim: ['armcircles', 'pullapart'], muscles: ['shoulders', 'back'] },
-        { name: 'Push-ups ×8, slow', sec: 60, anim: 'pushup', muscles: ['chest', 'triceps'] }
-      ],
       exercises: [
         { slot: 'u_press', rotation: ['bb_bench', 'incline_bb', 'db_bench'], rest: 90 },
         { slot: 'u_row', rotation: ['cable_row', 'cs_db_row', 'machine_row'], rest: 60 },
         { slot: 'u_ohp', rotation: ['db_ohp', 'machine_ohp', 'arnold'], rest: 60 },
         { slot: 'u_vpull', rotation: ['pulldown', 'pullup', 'ng_pulldown'], rest: 60 },
-        { slot: 'u_lat', rotation: ['db_lat', 'cable_lat', 'seated_lat'], rest: 45 }
-      ],
-      cooldown: [
-        { name: 'Doorway chest stretch', sec: 60, note: '30 s per side', anim: 'doorway', muscles: ['chest'] },
-        { name: 'Child\'s pose', sec: 60, anim: 'childpose', muscles: ['back'] }
+        { slot: 'u_lat', rotation: ['db_lat', 'cable_lat', 'seated_lat'], rest: 45 },
+        { slot: 'u_arms', rotation: ['ez_curl', 'rope_pushdown', 'hammer'], rest: 45 }
       ]
     },
     lower: {
       name: 'Lower',
-      warmup: [
-        { name: 'Bike, easy', sec: 60, anim: 'bike', muscles: ['quads'] },
-        { name: 'Leg swings, front + side', sec: 60, note: '10 each way per leg', anim: ['legswing', 'legswing_side'], muscles: ['hamstrings', 'hipFlexors'] },
-        { name: 'Bodyweight squats ×10', sec: 60, anim: 'bw_squat', muscles: ['quads', 'glutes'] }
-      ],
       exercises: [
         { slot: 'l_squat', rotation: ['back_squat', 'front_squat', 'smith_squat'], rest: 90 },
-        { slot: 'l_hinge', rotation: ['bb_rdl', 'db_rdl', 'back_ext'], rest: 60 },
-        { slot: 'l_press', rotation: ['leg_press', 'leg_press_narrow'], rest: 60 },
+        { slot: 'l_hinge', rotation: ['bb_rdl', 'db_rdl', 'back_ext'], rest: 45 },
+        { slot: 'l_press', rotation: ['leg_press', 'leg_press_narrow'], rest: 45 },
         { slot: 'l_curl', rotation: ['leg_curl_seated', 'lying_leg_curl'], rest: 45 },
+        { slot: 'l_single', rotation: ['reverse_lunge', 'bss', 'step_up'], rest: 45 },
         { slot: 'l_core', rotation: ['cable_crunch', 'knee_raise'], rest: 45 }
-      ],
-      cooldown: [
-        { name: 'Hip flexor (couch) stretch', sec: 60, note: '30 s per side', anim: 'couch', muscles: ['hipFlexors', 'quads'] },
-        { name: 'Hamstring stretch', sec: 60, note: '30 s per side', anim: 'hamstring', muscles: ['hamstrings'] }
       ]
     },
     full: {
       name: 'Full body',
-      warmup: [
-        { name: 'Rower, easy', sec: 60, anim: 'rower', muscles: ['back', 'quads'] },
-        { name: 'World\'s greatest stretch', sec: 60, note: '3 per side', anim: 'wgs', muscles: ['hipFlexors', 'hamstrings'] },
-        { name: 'Squat to overhead reach ×10', sec: 60, anim: 'squat_reach', muscles: ['quads', 'shoulders'] }
-      ],
       exercises: [
         { slot: 'f_hinge', rotation: ['trap_dl', 'conv_dl', 'hip_thrust'], rest: 90 },
         { slot: 'f_press', rotation: ['incline_db', 'dips', 'incline_smith'], rest: 60 },
         { slot: 'f_row', rotation: ['cs_db_row', 'wide_row', 'inv_row'], rest: 60 },
         { slot: 'f_legs', rotation: ['goblet_squat', 'leg_press', 'smith_squat'], rest: 60 },
-        { slot: 'f_rear', rotation: ['face_pull', 'rev_pec_deck', 'rear_delt_db'], rest: 45 }
-      ],
-      cooldown: [
-        { name: 'Figure-4 glute stretch', sec: 60, note: '30 s per side', anim: 'figure4', muscles: ['glutes'] },
-        { name: 'Doorway chest stretch', sec: 60, note: '30 s per side', anim: 'doorway', muscles: ['chest'] }
+        { slot: 'f_rear', rotation: ['face_pull', 'rev_pec_deck', 'rear_delt_db'], rest: 45 },
+        { slot: 'f_arms', rotation: ['cable_curl', 'oh_cable_ext', 'hammer'], rest: 45 }
+      ]
+    },
+    abs: {
+      name: 'Abs',
+      exercises: [
+        { slot: 'a_hang', rotation: ['knee_raise', 'rev_crunch', 'knee_raise'], rest: 45 },
+        { slot: 'a_flex', rotation: ['cable_crunch', 'ab_wheel', 'cable_crunch'], rest: 45 },
+        { slot: 'a_anti', rotation: ['pallof', 'dead_bug', 'pallof'], rest: 30 },
+        { slot: 'a_lower', rotation: ['rev_crunch', 'knee_raise', 'dead_bug'], rest: 45 },
+        { slot: 'a_back', rotation: ['back_ext', 'back_ext', 'back_ext'], rest: 45 },
+        { slot: 'a_plank', rotation: ['plank', 'plank', 'plank'], rest: 30 }
       ]
     }
   },
 
   /* Exercise library
-     type: compound | isolation | bodyweight (picks the scheme above)
+     type: compound | isolation | bodyweight | hold (picks the scheme above; hold = seconds)
      side: true = reps are per side
      anim / prop: movement pattern in moves.js and what the hands hold
      cable: draw the cable
@@ -270,7 +259,19 @@ window.GYM_PLAN = {
       alts: ['cable_crunch', 'pallof'] },
     pallof: { name: 'Pallof press', type: 'isolation', side: true, anim: 'pallof', prop: 'handle', cable: true, muscles: ['abs'],
       cues: ['Stand side-on to the cable', 'Press the handle straight out, resist the twist', 'Hold 2 s, return to chest'],
-      alts: ['cable_crunch', 'knee_raise'] },
+      alts: ['cable_crunch', 'dead_bug'] },
+    rev_crunch: { name: 'Reverse crunch', type: 'bodyweight', anim: 'revcrunch', muscles: ['abs'],
+      cues: ['Lie on your back, knees bent at 90°', 'Curl the hips off the floor, knees toward the chest', 'Lower slowly — no swinging'],
+      alts: ['knee_raise', 'dead_bug'] },
+    ab_wheel: { name: 'Ab wheel rollout (kneeling)', type: 'bodyweight', anim: 'abwheel', muscles: ['abs'],
+      cues: ['Kneel, hands on the wheel under the shoulders', 'Roll out with a flat back, ribs down', 'Go only as far as you can come back'],
+      alts: ['cable_crunch', 'plank'] },
+    dead_bug: { name: 'Dead bug', type: 'bodyweight', side: true, anim: 'deadbug', muscles: ['abs'],
+      cues: ['Lower back pressed into the floor', 'Reach one arm back and the opposite leg out', 'Breathe out as you extend, switch sides'],
+      alts: ['pallof', 'rev_crunch'] },
+    plank: { name: 'Forearm plank', type: 'hold', anim: 'plank', muscles: ['abs', 'shoulders'],
+      cues: ['Elbows under the shoulders', 'Squeeze the glutes, ribs down — straight line head to heels', 'Breathe steadily'],
+      alts: ['dead_bug', 'ab_wheel'] },
     face_pull: { name: 'Cable face pull', type: 'isolation', anim: 'facepull', prop: 'cable_high', cable: true, muscles: ['shoulders', 'back'],
       cues: ['Rope at forehead height', 'Pull to your eyes, elbows high', 'Rotate hands back at the end'],
       alts: ['rev_pec_deck', 'rear_delt_db'] },
