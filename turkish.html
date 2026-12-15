@@ -1084,10 +1084,14 @@
         html += wallHtml(ix, course, set);
         html += cardsPanel(ix, course, set, now);
         // DLG-1: the dialogue simulator's conversations (PROJECT.md 6.9), played by the lesson page
-        var nd = (ix.dialogues || []).length;
+        // In French, while none is in French yet, the card says « Bientôt disponible » (FR.md 5.3), as the flashcards' does.
+        var nd = (ix.dialogues || []).length, soonTag = '<span class="tag soon">' + esc(T.t("common.comingSoon")) + "</span>";
         if (nd) html += '<div class="card mini dlg-mini"><div class="row"><h3>' + esc(T.t("hub.dlg.h")) + '</h3><span class="lmeta">' + esc(T.t("hub.dlg.scenes", { n: nd })) + '</span></div><p class="counts">' + T.t("hub.dlg.p.html") + '</p><a class="btn" href="' + P.lesson + '?dialogue">' + esc(T.t("hub.dlg.start")) + "</a></div>";
-        // TYS-1: the practice test for the Türkçe Yeterlik Sınavı (PROJECT.md 6.8), played by the lesson page
-        html += '<div class="card mini tys-mini"><div class="row"><h3>' + esc(T.t("hub.tys.h")) + '</h3><span class="lmeta">' + esc(T.t("hub.tys.time")) + '</span></div><p class="counts">' + T.t("hub.tys.p.html") + '</p><a class="btn" href="' + P.lesson + '?exam=tys-1">' + esc(T.t("hub.tys.try")) + "</a></div>";
+        else if (T.EDITION === "fr") html += '<div class="card mini dlg-mini"><div class="row"><h3>' + esc(T.t("hub.dlg.h")) + "</h3>" + soonTag + '</div><p class="counts">' + T.t("hub.dlg.p.html") + "</p></div>";
+        // TYS-1: the practice test for the Türkçe Yeterlik Sınavı (PROJECT.md 6.8), played by the lesson page; in French,
+        // « Bientôt disponible » until its French file exists (FR.md 5.3)
+        var tysReady = T.data.ready(ix, "tys-1");
+        html += '<div class="card mini tys-mini"><div class="row"><h3>' + esc(T.t("hub.tys.h")) + "</h3>" + (tysReady ? '<span class="lmeta">' + esc(T.t("hub.tys.time")) + "</span>" : soonTag) + '</div><p class="counts">' + T.t("hub.tys.p.html") + "</p>" + (tysReady ? '<a class="btn" href="' + P.lesson + '?exam=tys-1">' + esc(T.t("hub.tys.try")) + "</a>" : "") + "</div>";
         var m = T.progress.mistakesDue(course).length;
         if (m) html += '<div class="card mini mis-mini"><div class="row"><h3>' + esc(T.t("hub.mistakes.h")) + '</h3></div><p class="counts">' + T.t("hub.mistakes.count.html", { n: m }) + '</p><a class="btn" href="' + P.lesson + '?practice=mistakes">' + esc(T.t("hub.mistakes.practice")) + "</a></div>";
         var mastered = f.units.filter(function (x) { return course.units[x.id] && course.units[x.id].reviewed; }).length;

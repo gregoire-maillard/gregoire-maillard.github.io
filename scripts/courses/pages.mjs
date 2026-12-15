@@ -182,6 +182,12 @@ export const stateOf = (fr, live) => live === undefined
 //   switchInBeta    the English pages get the switch once the French edition is live, during the beta too (Daily Turkmen
 //                   since its FR-PUBLISH); without it they stay as they were until the end of the beta (FR.md 3.5)
 //   frAllowed       file names allowed in frDir besides the generated pages
+//   switchStyle     CSS for the header bar with the switch in it, written as one <style> line after the page's first
+//                   <style> block wherever the switch goes (Daily Turkish, FR-BUILD-2: so the English pages stay byte for
+//                   byte as they were until they get the switch too); without it the pages carry their own rules (Daily
+//                   Turkmen, under .at-wrap:has(.at-lang))
+//   frForbid        [[regex, message]]: what must not be left in a French page, its edition's own lines (the switch) aside;
+//                   --check fails on it
 export function makePages(cfg) {
   const { root: ROOT, dir: DIR, frDir: FR_DIR, i18n: I18N } = cfg;
   const rel = p => path.relative(ROOT, p).split(path.sep).join("/");
@@ -273,6 +279,7 @@ export function makePages(cfg) {
       // learner can go both ways; the hreflang links, the notice and the redirect still wait for the end of the beta.
       const href = cfg.href(page, fr), name = escAttr(value(strings, "common.edition.switchName", file));
       src = before(src, '<a class="at-tab at-set at-sis"', [`<a class="at-tab at-set at-lang" href="${href}" hreflang="${other}" lang="${other}" aria-label="${name}" title="${name}" ${ED}="${other}">${escText(value(strings, "common.edition.switch", file))}</a>`], file);
+      if (cfg.switchStyle) src = after(src, "</style>", [`<style ${ED}>${cfg.switchStyle.replace(/\s*\n\s*/g, " ").trim()}</style>`], file);
     }
     if (fr && beta && page === cfg.hub) {
       // The beta line (FR-PUBLISH): under the French hub's lede, while fr.json's "_beta" is true.
@@ -336,7 +343,11 @@ export function makePages(cfg) {
       const f = path.join(DIR, page), src = fs.readFileSync(f, "utf8");
       try {
         write(f, render(page, src, "en", en, fr));
-        if (cfg.writeFrench && page in EDITION_PAGES) write(path.join(FR_DIR, page), render(page, src, "fr", en, fr));
+        if (cfg.writeFrench && page in EDITION_PAGES) {
+          const out = render(page, src, "fr", en, fr);
+          for (const [re, msg] of cfg.frForbid || []) { const m = strip(out).match(re); if (m) bad.push(`${rel(path.join(FR_DIR, page))}: ${msg} (${m[0]})`); }
+          write(path.join(FR_DIR, page), out);
+        }
         if (preview) {
           const live = liveOpt ? true : undefined;
           fs.mkdirSync(path.join(preview, "fr"), { recursive: true });

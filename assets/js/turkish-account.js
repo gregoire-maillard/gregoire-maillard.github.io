@@ -511,12 +511,16 @@
         });
       });
   }
-  // Time zone and language of the device, so streaks and reminders follow the learner's own days. Filled once.
+  // Time zone and language of the device, so streaks and reminders follow the learner's own days. Filled once; the
+  // language is rewritten when the learner picks the other edition with the switch (FR.md 12.1).
   function syncPerson(prof) {
     var upd = {};
     try { var tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (!prof.timezone && tz && tz.length <= 64) upd.timezone = tz; } catch (e) {}
     var m = /^([a-z]{2})(?:-([a-z]{2}))?/i.exec(navigator.language || "");
-    if (!prof.ui_locale && m) upd.ui_locale = m[1].toLowerCase() + (m[2] ? "-" + m[2].toUpperCase() : "");
+    // the language chosen with the switch (FR.md 12.1: course-i18n.js, shared by both courses), else, once, the device's
+    var chosen = window.CourseI18n && window.CourseI18n.uiLocale ? window.CourseI18n.uiLocale({ key: "trk:v1:edition", edition: T.C.EDITION, current: prof.ui_locale }) : null;
+    if (chosen) upd.ui_locale = chosen;
+    else if (!prof.ui_locale && m) upd.ui_locale = m[1].toLowerCase() + (m[2] ? "-" + m[2].toUpperCase() : "");
     if (Object.keys(upd).length) client.from(CFG.table).update(upd).eq("user_id", prof.user_id).then(function () {}, function () {});
     markSeen(prof.user_id);
   }

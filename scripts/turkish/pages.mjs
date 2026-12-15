@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Turkish course: the interface strings of the pages (turkish/FR.md 4; FR-BUILD-1). No dependencies; Node 18 or later.
 //
-//   node scripts/turkish/pages.mjs                 fill the strings into turkish*.html from assets/data/turkish/i18n/en.json
-//                                                  (FR-BUILD-2 adds the French pages fr/turkish*.html)
-//   node scripts/turkish/pages.mjs --check         exit 1 if a page is out of date or a key is missing (test.mjs runs it)
+//   node scripts/turkish/pages.mjs                 fill the strings into turkish*.html from assets/data/turkish/i18n/en.json,
+//                                                  and write the French pages fr/turkish*.html (since FR-BUILD-2)
+//   node scripts/turkish/pages.mjs --check         exit 1 if a page (English or French) is out of date, a key is missing,
+//                                                  or a French page keeps a link to an English course page (test.mjs runs it)
 //   node scripts/turkish/pages.mjs --preview dir [--live]
 //                                                  write both editions into dir as the site will hold them (dir/turkish*.html
 //                                                  and dir/fr/turkish*.html), for a look; --live as they will be once the
@@ -40,7 +41,7 @@ export const frDeckSize = () => {
 export const frCultureReady = () => fs.existsSync(path.join(FR_DATA, "timeline.json")) && fs.existsSync(path.join(FR_DATA, "regions.json"));
 
 const G = makePages({
-  name: "turkish", spec: "FR.md", root: ROOT, dir: ROOT, frDir: FR_DIR, writeFrench: false,
+  name: "turkish", spec: "FR.md", root: ROOT, dir: ROOT, frDir: FR_DIR, writeFrench: true,
   i18n: path.join(ROOT, "assets/data/turkish/i18n"),
   js: ["assets/js/turkish.js", "assets/js/turkish-account.js", "assets/js/turkish-cast.js"],
   // The pages and the key groups their scripts read (FR.md 4.4). turkish-account.js, on every page, reads its keys by
@@ -72,10 +73,50 @@ const G = makePages({
     src = src.replace(/href="\/(turkish(?:privacy|feedback)\.html)"(?![^>]*hreflang)/g, (m, f) => english(f) ? `href="/${f}" hreflang="en"` : m);
     // the sister course's mark: its French edition (3.3)
     src = src.replace(/(<a class="at-tab at-set at-sis" href=")https:\/\/dailyturkmen\.app\/(")/, "$1https://dailyturkmen.app/fr/$2");
-    // the move to dailyturkish.app (dt-move, 3.4): not while the French edition isn't live there
-    if (!state.live) src = src.replace(/[ \t]*<script id="dt-move">[\s\S]*?<\/script>\n/, "");
+    // the move to dailyturkish.app (dt-move, 3.4), and the comment above it: not while the French edition isn't live there
+    if (!state.live) src = src.replace(/[ \t]*<!-- SEO-9:[^\n]*-->\n/, "").replace(/[ \t]*<script id="dt-move">[\s\S]*?<\/script>\n/, "");
     return src;
   },
+  // what a French page must not keep (--check, FR.md 4.1): a link of the markup to an English course page, and the
+  // sister course's English hub
+  frForbid: [[/href="\/turkish(?!get|privacy|feedback)\w*\.html/, "a link to an English page (FR.md 4.1)"],
+             [/href="https:\/\/dailyturkmen\.app\/"/, "the Daily Turkmen mark points to the English edition (FR.md 3.3)"]],
+  // The header bar with the switch (FR.md 3.3, FR-BUILD-2): eight links from 320 to 1,400 px, in both editions. Written into
+  // the pages that carry the switch (as a data-trk-ed line), so the English pages stay as they were during the beta.
+  // From 360 px the tabs keep 12 px type and 32 px; below, French "Grammaire" and "Flashcards" can't hold both, so (as in
+  // the Turkmen edition) the type goes to 11.5 px and the three icons to 28 px, 26 px below 340 px (FR.md 3.3, as built).
+  switchStyle: `
+    .at-hdr .at-lang { justify-content: center; font-size: 12.5px; font-weight: 650; letter-spacing: .05em; }
+    .at-hdr .at-wrap:has(.at-lang) .at-tab { white-space: nowrap; }
+    @media (min-width: 768px) and (max-width: 1023px) { .at-hdr .at-wrap:has(.at-lang) .at-tabs { gap: 2px; } }
+    @media (max-width: 767px) {
+      .at-hdr .at-wrap:has(.at-lang) .at-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      .at-hdr .at-wrap:has(.at-lang) .at-home { min-width: 44px; justify-content: center; }
+      .at-hdr .at-wrap:has(.at-lang) .at-tabs { margin-left: auto; }
+    }
+    @media (max-width: 599px) { .at-hdr .at-wrap:has(.at-lang) .at-tab:not(.at-set) { padding: 0 6px; } .at-hdr .at-wrap:has(.at-lang) .at-set { min-width: 42px; } }
+    @media (max-width: 479px) {
+      .at-hdr .at-wrap:has(.at-lang) { gap: 0; }
+      .at-hdr .at-wrap:has(.at-lang) .at-tab:not(.at-set) { padding: 0 4px; }
+      .at-hdr .at-wrap:has(.at-lang) .at-set { min-width: 36px; }
+      .at-hdr .at-wrap:has(.at-lang) .at-tab[aria-current="page"]::after { left: 4px; right: 4px; }
+    }
+    @media (max-width: 419px) {
+      .at-hdr .at-wrap:has(.at-lang) .at-home { min-width: 36px; }
+      .at-hdr .at-wrap:has(.at-lang) .at-tab:not(.at-set) { padding: 0 3px; font-size: 12px; }
+      .at-hdr .at-wrap:has(.at-lang) .at-set { min-width: 32px; }
+      .at-hdr .at-wrap:has(.at-lang) .at-lang { font-size: 12px; }
+      .at-hdr .at-wrap:has(.at-lang) .at-tab[aria-current="page"]::after { left: 3px; right: 3px; }
+    }
+    @media (max-width: 359px) {
+      .at-hdr:has(.at-lang) { --at-m: 4px; }
+      .at-hdr .at-wrap:has(.at-lang) .at-home { min-width: 32px; margin-left: -2px; }
+      .at-hdr .at-wrap:has(.at-lang) .at-tab:not(.at-set) { padding: 0 2px; font-size: 11.5px; }
+      .at-hdr .at-wrap:has(.at-lang) .at-set { min-width: 28px; }
+      .at-hdr .at-wrap:has(.at-lang) .at-lang { font-size: 11.5px; }
+      .at-hdr .at-wrap:has(.at-lang) .at-tab[aria-current="page"]::after { left: 2px; right: 2px; }
+    }
+    @media (max-width: 339px) { .at-hdr .at-wrap:has(.at-lang) .at-set { min-width: 26px; } }`,
   // a page with nothing in French yet: the flashcards without a French deck, the Culture page without its timeline
   soon: page => (page === "turkishcards.html" && !frDeckSize()) || (page === "turkishculture.html" && !frCultureReady()),
   frAllowed: ["turkishprivacy.html", "turkishfeedback.html", ".DS_Store"],

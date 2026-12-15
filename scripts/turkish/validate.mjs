@@ -250,7 +250,7 @@ function expand(entry) {
     out = next;
     if (out.length > 200) return { error: "more than 200 expansions" };
   }
-  return { list: out.map(s => s.replace(/\s+/g, " ").replace(/\s+([.,!?;:…])/g, "$1").trim()) };
+  return { list: out.map(s => s.replace(/\s+/g, m => (m.includes("\u202f") ? "\u202f" : m.includes("\u00a0") ? "\u00a0" : " ")).replace(/ +([.,!?;:…])/g, "$1").trim()) };   // French spaces kept, as in turkish.js
 }
 
 const CONTRACTION_LIST = [
@@ -2217,6 +2217,10 @@ function buildIndexFr() {
       .sort((a, b) => LEVELS.indexOf(a.v.level) - LEVELS.indexOf(b.v.level) || a.v.order - b.v.order)
       .map(({ v }) => ({ id: v.id, level: v.level, order: v.order, title: v.title, titleTr: v.titleTr, minutes: v.minutes, after: v.after,
                          cast: v.cast.map(p => ({ role: p.role, register: p.register })) })),
+    // what the English index needn't say (FR-BUILD-2): the practice tests in French, and whether the Culture page's
+    // timeline and regions are, so the French pages say « Bientôt disponible » without asking for a file that isn't there
+    exams: [...CF.exams.entries()].filter(([, r]) => r.ok).map(([id]) => id).sort(),
+    timeline: !!(CF.timeline && CF.timeline.ok), regions: !!(CF.regions && CF.regions.ok),
   };
 }
 

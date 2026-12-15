@@ -757,7 +757,7 @@
           (g ? '<p class="doc-tr" lang="tr">' + esc(u.titleTr) + "</p>" : '<p class="doc-sub">' + T.t("guide.interludeOf.html", { unit: esc(unitLabel(u)), title: esc(u.title) }) + "</p>") +
           '<div class="soon-box"><p>' + T.t(g ? "guide.soon.grammar.html" : "guide.soon.culture.html") + "</p>" +
           (g ? "" : "<p>" + T.t("guide.soon.index.html", { href: P.guide }) + "</p>") + "</div>";
-        if (g) {
+        if (g && T.EDITION !== "fr") {   // the French index has no French names for a unit's points before its guide is in French (FR.md 5.1)
           h += '<h2 id="points">' + esc(T.t("guide.soon.cover")) + '</h2><ul class="soon-list">' + u.points.map(function (gp) {
             return '<li id="' + esc(gp) + '">' + esc(ix.points[gp] ? ix.points[gp].label : gp) + "</li>";
           }).join("") + "</ul>";
@@ -782,7 +782,12 @@
       }
 
       // ── the index: every guide and grammar point (index.json) ──
-      function fold(s) { return T.fold(T.trLower(String(s))).replace(/â/g, "a").replace(/î/g, "i").replace(/û/g, "u").replace(/\s+/g, " ").trim(); }
+      // The search folds Turkish letters and â, î, û; in French also accents, so “etre” finds “Être” (FR.md 8.4). Every fold
+      // keeps one character for one, as highlight() needs.
+      function fold(s) {
+        var x = T.fold(T.trLower(String(s))).replace(/â/g, "a").replace(/î/g, "i").replace(/û/g, "u").replace(/\s+/g, " ").trim();
+        return T.EDITION === "fr" ? x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC") : x;
+      }
       function renderIndex() {
         var ix = st.index, f = st.flat, course = store.course();
         var readyUnits = f.units.filter(function (u) { return u.status === "ready"; });
@@ -821,8 +826,9 @@
         function filter() {
           var q = fold(input.value), shown = 0;
           $("main").querySelectorAll(".ix-unit").forEach(function (li) {
-            var unitHit = q && li.getAttribute("data-k").indexOf(q) >= 0, any = false;
-            li.querySelectorAll(".ix-points > li").forEach(function (p) {
+            var unitHit = q && li.getAttribute("data-k").indexOf(q) >= 0, any = false, pts = li.querySelectorAll(".ix-points > li");
+            if (!pts.length) any = !q || unitHit;   // a unit without its points listed (in French, one not in French yet)
+            pts.forEach(function (p) {
               var hit = !q || unitHit || p.getAttribute("data-k").indexOf(q) >= 0;
               p.hidden = !hit; if (hit) { any = true; shown++; }
               var lab = p.querySelector(".lab");
@@ -848,7 +854,8 @@
         var head = '<div class="ix-head"><span class="ix-num">' + esc(T.t("common.unitN", { n: u.num })) + "</span>" +
           '<h3 class="ix-title">' + (ready ? '<a href="' + docHref(u, "grammar") + '">' + esc(u.title) + "</a>" : esc(u.title)) + ' <span class="ix-tr" lang="tr">' + esc(u.titleTr) + "</span></h3>" +
           (ready ? (r.guide ? '<span class="tick ix-read" title="' + esc(T.t("guide.ix.guideRead")) + '">' + ICON.tick + '</span><span class="sr"> ' + esc(T.t("guide.ix.guideReadSr")) + "</span>" : "<span></span>") : '<span class="tag-soon">' + esc(T.t("common.comingSoon")) + "</span>") + "</div>";
-        var points = '<ul class="ix-points">' + u.points.map(function (gp) {
+        // In French, a unit not in French yet lists no grammar points: the French index has no French names for them (FR.md 5.1)
+        var points = !ready && T.EDITION === "fr" ? "" : '<ul class="ix-points">' + u.points.map(function (gp) {
           var p = ix.points[gp] || { label: gp }, k = fold(p.label + " " + gp.replace(/-/g, " "));
           var lab = '<span class="lab" data-t="' + esc(p.label) + '">' + esc(p.label) + "</span>";
           return '<li id="' + esc(gp) + '" data-k="' + esc(k) + '">' + (ready ? '<a href="' + docHref(u, "grammar") + "#" + esc(gp) + '">' + lab + "</a>" : lab) + "</li>";

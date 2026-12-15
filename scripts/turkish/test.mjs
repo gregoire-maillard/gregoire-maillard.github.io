@@ -16,7 +16,9 @@
 //     those of 7.2) and its copy in the validator, turkish.js on a French page (strings, data folder, /fr/ addresses,
 //     directions, item IDs, the loader's « Bientôt disponible »), the four directions in the scheduler, export and import
 //     across editions, the account's cards_fr against a stand-in Supabase, the dialogue simulator's reply judging in both
-//     editions, and pages.mjs (--check, and every page rendered in French).
+//     editions, and pages.mjs (--check, and every page rendered in French); since FR-BUILD-2 the French pages in fr/, the
+//     English pages once live, the switch (its address, query and hash, the stored choice), ui_locale from the switch's
+//     choice against a stand-in Supabase, and the French index's tests, timeline and regions.
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -1269,7 +1271,7 @@ function accountOf(T, extra = {}) {
   return T.account;
 }
 // the same with a signed-in session and a stand-in Supabase client over db ({ profiles, enrollments }); writes logs each write
-async function syncedAccount(T, local, db, writes) {
+async function syncedAccount(T, local, db, writes, extra = {}) {
   const run = q => {
     const rows = db[q.table] || (db[q.table] = []), match = r => Object.entries(q.eq).every(([k, v]) => r[k] === v);
     if (q.op === "select") { const hit = rows.filter(match); return { data: q.single ? hit[0] || null : hit, error: null }; }
@@ -1292,13 +1294,99 @@ async function syncedAccount(T, local, db, writes) {
   const client = { from, rpc: () => Promise.resolve({ data: null, error: null }), functions: { invoke: () => Promise.resolve({ data: null, error: null }) },
     auth: { onAuthStateChange: cb => { onAuth = cb; return { data: { subscription: { unsubscribe() {} } } }; }, getSession: () => Promise.resolve({ data: { session: null } }), signOut: () => Promise.resolve({}) } };
   local.setItem("sb-xmbwayxoqlvhqenmiyzr-auth-token", "{}");
-  const A = accountOf(T, { localStorage: local, supabase: { createClient: () => client } });
+  const A = accountOf(T, { localStorage: local, supabase: { createClient: () => client }, ...extra });
   await A.ensure();
   onAuth("SIGNED_IN", { user: { id: "u1", email: "ada@example.com" } });
   for (let i = 0; i < 50 && !writes.some(w => w.table === "enrollments"); i++) await new Promise(r => setTimeout(r, 20));
   await new Promise(r => setTimeout(r, 50));
   return A;
 }
+
+// ─────────────────────────── FR-BUILD-2: the French pages, the switch, ui_locale ───────────────────────────
+test("FR-BUILD-2: fr/turkish*.html as pages.mjs writes them: lang, head, noindex until live, the switch, /fr/ links, no dt-move", () => {
+  const live = PAGES_MJS.isLive(FR_STRINGS);
+  for (const page of Object.keys(PAGES_MJS.EDITION_PAGES)) {
+    const fr = fs.readFileSync(path.join(ROOT, "fr", page), "utf8"), src = fs.readFileSync(path.join(ROOT, page), "utf8");
+    assert.equal(fr, PAGES_MJS.render(page, src, "fr"), `fr/${page} is what pages.mjs renders`);
+    const addr = "https://dailyturkish.app/fr/" + PAGES_MJS.EDITION_PAGES[page];
+    assert.match(fr, /^<!doctype html>\n<!--[^\n]*-->\n<html lang="fr">/, page);
+    assert.ok(fr.includes(`<link rel="canonical" href="${addr}">`) && fr.includes(`<meta property="og:url" content="${addr}">`), `${page}: canonical and og:url ${addr}`);
+    assert.ok(fr.includes('<meta property="og:locale" content="fr_FR" data-trk-ed>'), page);
+    assert.equal(/<meta name="robots" content="noindex"/.test(fr), !live || page === "turkishlesson.html" || (page === "turkishcards.html" && !PAGES_MJS.isLive(FR_STRINGS)), `${page}: noindex while _live is false`);
+    assert.equal(/id="dt-move"|SEO-9: on gregoiremaillard\.com/.test(fr), live, `${page}: no move to dailyturkish.app while _live is false (FR.md 3.4)`);
+    assert.match(fr, /<a class="at-tab at-set at-lang" href="\/turkish\w*\.html" hreflang="en" lang="en" aria-label="English version" title="English version" data-trk-ed="en">EN<\/a>/, `${page}: the switch « EN »`);
+    assert.ok(fr.indexOf('class="at-tab at-set at-lang"') < fr.indexOf('class="at-tab at-set at-sis"'), `${page}: the switch comes before the Daily Turkmen mark`);
+    assert.ok(fr.includes('<a class="at-tab at-set at-sis" href="https://dailyturkmen.app/fr/" title="Daily Turkmen, le cours de turkmène"'), `${page}: the Daily Turkmen mark opens its French edition (3.3)`);
+    assert.match(fr, /<style data-trk-ed>[^\n]*\.at-wrap:has\(\.at-lang\)[^\n]*<\/style>/, `${page}: the header's rules with the switch`);
+    const markup = PAGES_MJS.strip(fr).replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+    assert.ok(!/href="\/turkish(?!get|privacy|feedback)\w*\.html/.test(markup), `${page}: every course link goes to /fr/`);
+    if (/turkishprivacy\.html/.test(markup)) assert.match(markup, /href="\/turkishprivacy\.html" hreflang="en"/, `${page}: the privacy policy in English until fr/turkishprivacy.html exists`);
+    // the English page: nothing of the French edition while it is in beta (3.5), and strip() gives it back from the French
+    if (!PAGES_MJS.stateOf(FR_STRINGS).promote) assert.ok(!/data-trk-ed[\s=>]/.test(src), `${page}: the English page carries nothing of the French edition`);
+  }
+  const extra = fs.readdirSync(path.join(ROOT, "fr")).filter(f => !(f in PAGES_MJS.EDITION_PAGES) && !/^(turkishprivacy|turkishfeedback)\.html$|^\.DS_Store$/.test(f));
+  eqJ(extra, [], "fr/ holds only the generated pages");
+});
+test("FR-BUILD-2: once live (preview), the English pages get the switch « FR », hreflang, the notice, the hub's redirect and the same header rules", () => {
+  const en = PAGES_MJS.readStrings("en"), fr = PAGES_MJS.readStrings("fr");
+  for (const page of Object.keys(PAGES_MJS.EDITION_PAGES)) {
+    const src = fs.readFileSync(path.join(ROOT, page), "utf8"), out = PAGES_MJS.render(page, src, "en", en, fr, true);
+    assert.match(out, new RegExp(`<a class="at-tab at-set at-lang" href="/fr/${page.replace(".", "\\.")}" hreflang="fr" lang="fr" aria-label="Version française" title="Version française" data-trk-ed="fr">FR</a>`), page);
+    assert.match(out, /<style data-trk-ed>/, page);
+    assert.match(out, /<div class="trk-ed-note" lang="fr" hidden data-trk-ed="note">/, page);
+    assert.equal(/localStorage\.getItem\("trk:v1:edition"\)==="fr"/.test(out), page === "turkish.html", `${page}: the redirect on the hub only`);
+    assert.equal(PAGES_MJS.strip(out), src, `${page}: strip() takes every line out again`);
+  }
+});
+test("FR-BUILD-2: the switch opens the same page, query and hash in the other edition, and stores the choice (FR.md 3.3)", () => {
+  eqJ([FRT.editionPath("/fr/turkishlesson.html"), FRT.editionPath("/fr/"), FRT.editionPath("/fr"), FRT.editionPath("/fr/guides/a1-u02-grammar.html")],
+      ["/turkishlesson.html", "/", "/", "/guides/a1-u02-grammar.html"]);
+  eqJ([TRK.editionPath("/turkishlesson.html"), TRK.editionPath("/"), TRK.editionPath("/guides/a1-u02-grammar.html")], ["/fr/turkishlesson.html", "/fr/", "/fr/guides/a1-u02-grammar.html"]);
+  for (const [lang, pathname, want] of [["fr", "/fr/turkishlesson.html", "/turkishlesson.html?id=a1-u01-l02#top"], ["en", "/", "/fr/?id=a1-u01-l02#top"]]) {
+    const store = {}, listeners = {}, link = { attrs: { href: lang === "fr" ? "/turkishlesson.html" : "/fr/turkish.html", "data-trk-ed": lang === "fr" ? "en" : "fr" }, getAttribute(k) { return this.attrs[k]; }, setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(t, f) { listeners[t] = f; } };
+    const box = { module: { exports: {} }, TRK_STRINGS: EN_STRINGS, location: { pathname, search: "?id=a1-u01-l02", hash: "#top", hostname: "localhost" }, navigator: { languages: ["en-CA"] },
+      localStorage: { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = String(v); } }, addEventListener() {},
+      document: { readyState: "complete", documentElement: { getAttribute: k => (k === "lang" ? lang : null) }, querySelectorAll: s => (s === "a[data-trk-ed]" ? [link] : []), querySelector: () => null, addEventListener() {} } };
+    runTRK(box);
+    assert.equal(link.attrs.href, want, `${lang}: the link carries the query and hash`);
+    listeners.click({ currentTarget: link });
+    assert.equal(store["trk:v1:edition"], lang === "fr" ? "en" : "fr", `${lang}: the choice is stored before leaving`);
+  }
+});
+test("FR-BUILD-2: the switch's choice becomes profiles.ui_locale once its language differs, in both courses (FR.md 12.1)", async () => {
+  const CI = require(path.join(ROOT, "assets/js/course-i18n.js"));
+  const u = (edition, stored, current) => CI.uiLocale({ key: "trk:v1:edition", edition, current, stored });
+  eqJ([u("fr", "fr", "en-CA"), u("fr", "fr", "fr-CA"), u("fr", "en", "en-CA"), u("en", "en", "fr-FR"), u("fr", null, "en"), u("fr", "fr", null), u("en", "fr", "fr")],
+      ["fr", null, null, "en", null, "fr", null], "written only on a page of the chosen edition, when the language differs");
+  for (const [page, stored, current, want] of [["fr", "fr", "en-CA", "fr"], ["en", "en", "fr-FR", "en"], ["fr", null, "en-CA", undefined], ["fr", "en", "en-CA", undefined], ["fr", "fr", null, "fr"], ["en", null, null, "fr-FR"]]) {
+    const local = fakeStorage(); if (stored) local.setItem("trk:v1:edition", stored);
+    const T = editionTRK(page, { localStorage: local, fetch: () => Promise.reject(new Error("offline")) });
+    const db = { profiles: [{ user_id: "u1", display_name: "Ada", avatar: null, timezone: "Europe/Paris", ui_locale: current }], enrollments: [] }, writes = [];
+    await syncedAccount(T, local, db, writes, { CourseI18n: { uiLocale: o => CI.uiLocale({ ...o, stored: local.getItem(o.key) }) } });
+    const w = writes.find(x => x.table === "profiles" && x.op === "update" && x.payload && "ui_locale" in x.payload);
+    assert.equal(w ? w.payload.ui_locale : undefined, want, `${page} page, choice ${stored}, profile ${current}`);
+  }
+  for (const f of ["assets/js/turkish-account.js", "assets/js/turkmen-account.js"]) assert.match(fs.readFileSync(path.join(ROOT, f), "utf8"), /CourseI18n\.uiLocale\(\{ key: "(?:trk|tkm):v1:edition", edition: T\.C\.EDITION, current: prof\.ui_locale \}\)/, f);
+});
+test("FR-BUILD-2: the French index says which test, timeline and regions are in French; the loader asks for none that isn't", async () => {
+  const ix = readJson(path.join(DATA, "fr/index.json"));
+  assert.ok(Array.isArray(ix.exams) && typeof ix.timeline === "boolean" && typeof ix.regions === "boolean", "fr/index.json has exams, timeline, regions");
+  const asked = [], fetch = url => { asked.push(url); return Promise.resolve({ ok: url.includes("index.json"), status: url.includes("index.json") ? 200 : 404, json: () => Promise.resolve(url.includes("index.json") ? { ...ix, exams: [], timeline: false, regions: false } : {}) }); };
+  const F = editionTRK("fr", { fetch });
+  for (const id of ["tys-1", "timeline", "regions"]) assert.equal(await F.data.get(id).then(() => "loaded", e => e.code), "untranslated", id);
+  eqJ(asked.filter(u => !u.includes("index.json")), [], "no request for a file the index says isn't there");
+  const one = { ...ix, exams: ["tys-1"], timeline: true, regions: false };
+  eqJ([F.data.ready(one, "tys-1"), F.data.ready(one, "tys-2"), F.data.ready(one, "timeline"), F.data.ready(one, "regions"), F.data.ready({ levels: [] }, "tys-1"), TRK.data.ready({ exams: [] }, "tys-1")],
+      [true, false, true, false, true, true], "an older index without the keys leaves it to the 404; English is always ready");
+});
+test("FR-BUILD-2: expand() keeps French spaces, so an « almost » shows the answer as written; English as before", () => {
+  eqJ(TRK.expand("Salut, à bientôt !").list, ["Salut, à bientôt !"]);
+  eqJ(TRK.expand("[Bonjour|Salut] : ça va ?").list, ["Bonjour : ça va ?", "Salut : ça va ?"]);
+  eqJ(TRK.expand("Hello (there) !").list, ["Hello!", "Hello there!"]);
+  const c = frCheck("Salut, a bientot !", ["Salut, à bientôt !"]);
+  eqJ([c.verdict, c.note, c.matched === c.canonical], ["almost", "accents", true], "the matched answer is the canonical one");
+  eqJ([FRT.t("common.pct", { n: 80 }), TRK.t("common.pct", { n: 80 }), FRT.t("cards.sep"), TRK.t("cards.sep")], ["80 %", "80%", " ; ", "; "]);
+});
 
 // ─────────────────────────── run ───────────────────────────
 const run = tests.filter(t => !CHILD || t.tz);

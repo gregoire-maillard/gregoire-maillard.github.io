@@ -9,7 +9,8 @@
 
      1. The edition: the page's <html lang> ("fr": French, anything else English)
      2. Interface strings: t() with Intl.PluralRules, num(), date(), time() (TM-FR.md 4.4)
-     3. The language switch and the French-browser notice (TM-FR.md 3.3), which each course's pages.mjs writes
+     3. The language switch and the French-browser notice (TM-FR.md 3.3), which each course's pages.mjs writes, and the
+        language chosen with it, saved to a signed-in learner's profile (FR.md 12.1)
      4. The French answer checker (TM-FR.md 7.2; FR.md 7.2), with the course's letter fold as a parameter
 
    No dependencies, no build step. Typed answers never leave the page. */
@@ -79,12 +80,18 @@
   // French, until it is closed (`note`) or a choice is stored. Nothing happens on a page without them.
   function lsGet(k) { try { return root.localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { root.localStorage.setItem(k, v); } catch (e) { /* storage blocked: the switch still works */ } }
+  // o.path (optional): the other edition's path from this page's own (Daily Turkish, FR.md 3.3: /fr added or removed, so
+  // dailyturkish.app's hub / ↔ /fr/ and a static guide /guides/<id>.html ↔ /fr/guides/<id>.html work too); without it the
+  // link's own address is kept and only the query and hash are added.
   function editionLinks(o) {
     var d = root && root.document, attr = o.attr;
     if (!d || !d.querySelectorAll) return;
     var links = d.querySelectorAll("a[" + attr + "]");
     if (!links.length) return;
-    var target = function (a) { return a.getAttribute("href").replace(/[?#].*$/, "") + root.location.search + root.location.hash; };
+    var target = function (a) {
+      var p = o.path ? o.path(root.location.pathname) : null;
+      return (p || a.getAttribute("href").replace(/[?#].*$/, "")) + root.location.search + root.location.hash;
+    };
     var refresh = function () { for (var i = 0; i < links.length; i++) links[i].setAttribute("href", target(links[i])); };
     refresh();
     root.addEventListener("hashchange", refresh);
@@ -110,6 +117,17 @@
     var go = function () { editionLinks(o); };
     if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", go);
     else go();
+  }
+  // The language a signed-in learner chose with the switch, for profiles.ui_locale (FR.md 12.1, both courses): the
+  // switch stores the choice under `key` before it leaves, and the page it opens, once signed in and synced, writes it to
+  // the profile when its language differs from the one there (fr-CA stays fr-CA for « fr »). Only on a page of the
+  // chosen edition, and never from the device's language; nothing reads it back on the pages (the emails will).
+  // uiLocale({ key, edition, current }) → "fr", "en" or null (nothing to write). `stored` replaces localStorage in tests.
+  function uiLocale(o) {
+    var c = o.stored !== undefined ? o.stored : lsGet(o.key);
+    if ((c !== "fr" && c !== "en") || c !== o.edition) return null;
+    var now = String(o.current || "").slice(0, 2).toLowerCase();
+    return now === c ? null : c;
   }
 
   // ───────────────────────────── 4. the French answer checker ─────────────────────────────
@@ -239,5 +257,5 @@
              same: same, distance: distance, check: check };
   }
 
-  return { edition: edition, strings: strings, editionLinks: editionLinks, installEditionLinks: installEditionLinks, frChecker: frChecker };
+  return { edition: edition, strings: strings, editionLinks: editionLinks, installEditionLinks: installEditionLinks, uiLocale: uiLocale, frChecker: frChecker };
 });

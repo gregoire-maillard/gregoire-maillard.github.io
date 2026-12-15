@@ -30,19 +30,20 @@ What it checks:
 
 ## The French edition
 
-The course has a second learner language, French (`turkish/FR.md`). The pages are the same: `<html lang="fr">` makes `turkish.js` read the French tree, the French strings and the French pair of card directions (FR.md 4.3). Until FR-BUILD-2 there are no French pages in the repo; `pages.mjs --preview` shows what they will be.
+The course has a second learner language, French (`turkish/FR.md`). The pages are the same: `<html lang="fr">` makes `turkish.js` read the French tree, the French strings and the French pair of card directions (FR.md 4.3). Since FR-BUILD-2 `pages.mjs` writes the French pages into `fr/` at the site root (`fr/turkish.html`, `fr/turkishlesson.html`, `fr/turkishguide.html`, `fr/turkishcards.html`, `fr/turkishculture.html`): never edit them, edit the root pages or the strings and run `pages.mjs`.
 
 **Data.** `assets/data/turkish/fr/` holds the French files under the English files' names and IDs, with the learner's language in `fr` keys and values where the English has `en` (FR.md 5.1, 5.2). A file not yet in French is refused by the loader (`untranslated`), and the page says « Bientôt disponible » (5.3).
 
 **Interface strings.** Every English string of the pages and of `turkish.js`, `turkish-account.js` and `turkish-cast.js` is in `assets/data/turkish/i18n/en.json`, its French in `fr.json` (FR.md 4.4): plain text, markup in keys ending in `.html`, `{name}` placeholders, counts as `{ "one", "other" }`. Pages mark their text with `data-i18n`, `data-i18n-html` and `data-i18n-attr`, and scripts read strings with `TRK.t(key, vars)`. Strings are edited in the two JSON files, then:
 
 ```
-node scripts/turkish/pages.mjs                        # fill the strings into turkish*.html (FR-BUILD-2: also write fr/turkish*.html)
-node scripts/turkish/pages.mjs --check                # exit 1 if a page is out of date or a key is missing (test.mjs runs it)
+node scripts/turkish/pages.mjs                        # fill the strings into turkish*.html and write fr/turkish*.html
+node scripts/turkish/pages.mjs --check                # exit 1 if a page (English or French) is out of date, a key is missing, or a
+                                                      # French page keeps a link to an English course page (test.mjs runs it)
 node scripts/turkish/pages.mjs --preview dir [--live] # both editions into dir, as the site will hold them, for a look
 ```
 
-`pages.mjs` also inlines, before `turkish.js`, the keys each page's scripts read (`<script id="trk-strings">window.TRK_STRINGS = {…}</script>`). Every line it adds for the French edition (the switch, hreflang, the notice, the hub's redirect) carries `data-trk-ed`: the app's build takes them out, and `static.mjs` drops the `data-i18n` markers from the mirror, since nothing reads them in a browser.
+`pages.mjs` also inlines, before `turkish.js`, the keys each page's scripts read (`<script id="trk-strings">window.TRK_STRINGS = {…}</script>`). Every line it adds for the French edition (the switch and the header's rules for it, hreflang, the notice, the hub's redirect) carries `data-trk-ed`: the app's build takes them out, and `static.mjs` drops the `data-i18n` markers from the mirror, since nothing reads them in a browser.
 
 **Validation.** `--lang fr` applies the English schema rules to `assets/data/turkish/fr/` (with `fr` for `en`), then the parity checks of FR.md 14: the same files, IDs, exercise types and counts, dialogue graphs, test items and timeline as the English; every Turkish field identical to the English source; no English left in a learner-facing field; the registry titles of FR.md 17.1; `fr.json` against `en.json` (every key, the same placeholders, counts and tags); and warnings for French typography (`’`, the spaces before `: ; ! ?` and inside `« »`, `1 000`, a number and its unit kept together), Turkish letters outside Turkish text, tu and vous against a reply's register, and French date shapes. Its last line counts the edition: *French: 0 of 60 units translated, 0 of 1,000 cards, 0 of 12 dialogues, TYS test no, timeline no, regions no; interface strings: 1,433 of 1,433*.
 
@@ -82,7 +83,7 @@ node scripts/turkish/test.mjs --verbose  # also list the tests that pass
 
 Besides hand-written cases it marks every accepted answer in the content correct and every rejected one wrong with its feedback, renders every Rich text and every `seg` (which must read back as its own text) and resolves every link, compares the checker's normalization with this validator's (taken from its source), runs `validate.mjs --progress` on an exported file, and repeats the date tests under America/Toronto and Australia/Lord_Howe.
 
-For the French edition (FR.md 14.4) it runs the shared French checker cases (`scripts/courses/fr-cases.mjs`) and those of FR.md 7.2, and checks: the edition `turkish.js` reads from `<html lang>` (strings, data folder, prefix, pages, directions, `item_stats` IDs); the loader's « Bientôt disponible » for files not in French; the French pair of card directions, their siblings and the export and import of `fixtures/progress-web-fr.json`; the account's split and join of `cards_fr` against a stand-in Supabase, with and without the column; the dialogue simulator's reply judging in both editions; `pages.mjs --check` and a French render of every page; and, once French files exist, every French accepted answer correct and every French reject wrong.
+For the French edition (FR.md 14.4) it runs the shared French checker cases (`scripts/courses/fr-cases.mjs`) and those of FR.md 7.2, and checks: the edition `turkish.js` reads from `<html lang>` (strings, data folder, prefix, pages, directions, `item_stats` IDs); the loader's « Bientôt disponible » for files not in French; the French pair of card directions, their siblings and the export and import of `fixtures/progress-web-fr.json`; the account's split and join of `cards_fr` against a stand-in Supabase, with and without the column; the dialogue simulator's reply judging in both editions; `pages.mjs --check` and a French render of every page; and, once French files exist, every French accepted answer correct and every French reject wrong. Since FR-BUILD-2 also: the pages in `fr/` (head, `noindex` until live, the switch, `/fr/` links, no `dt-move`), the English pages once live (switch, hreflang, notice, redirect, all taken out again by `strip()`), the switch's address, query and hash and its stored choice, `profiles.ui_locale` written from that choice against a stand-in Supabase, the French index's `exams`, `timeline` and `regions`, and French spaces kept by `expand()`.
 
 ## Tests for turkish-morph.js
 

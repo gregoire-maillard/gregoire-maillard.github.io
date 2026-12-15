@@ -293,7 +293,9 @@
       out = next;
       if (out.length > C.EXPAND_MAX) return { error: "more than " + C.EXPAND_MAX + " expansions" };
     }
-    return { list: out.map(function (s) { return s.replace(/\s+/g, " ").replace(/\s+([.,!?;:…])/g, "$1").trim(); }) };
+    // French typography stays (the narrow no-break space before ! ? ; and the no-break space before :, as in the Turkmen
+    // course), so an "almost" shows the answer as written; ordinary spaces collapse and go before punctuation, as before
+    return { list: out.map(function (s) { return s.replace(/\s+/g, function (m) { return m.indexOf("\u202f") >= 0 ? "\u202f" : m.indexOf("\u00a0") >= 0 ? "\u00a0" : " "; }).replace(/ +([.,!?;:…])/g, "$1").trim(); }) };
   }
 
   var CONTRACTION_LIST = [
@@ -488,13 +490,15 @@
     throw new Error("Unknown content id " + id);
   }
   // The French edition reads the French tree (FR.md 5.3): its index.json lists what is in French, and an ID it doesn't
-  // list as ready is refused without a request (error.code "untranslated"): no English content on a French page. The TYS
-  // practice test, the timeline and the regions aren't listed: a 404 on the French file means the same.
+  // list as ready is refused without a request (error.code "untranslated"): no English content on a French page. The
+  // French index also says which practice tests are in French ("exams") and whether the timeline and the regions are
+  // (FR-BUILD-2, validate.mjs --lang fr --index); an older one without them leaves it to a 404 on the French file.
   function translated(ix, id) {
     if (/^flashcards\//.test(id)) return ((ix.flashcards && ix.flashcards.files) || []).indexOf(id) >= 0;
     if (RE.level.test(id)) return (ix.levels || []).some(function (lv) { return lv.id === id && !!lv.ready; });
     if (RE.dialogue.test(id)) return (ix.dialogues || []).some(function (d) { return d.id === id; });
-    if (id === "timeline" || id === "regions" || RE.exam.test(id)) return true;
+    if (RE.exam.test(id)) return !Array.isArray(ix.exams) || ix.exams.indexOf(id) >= 0;
+    if (id === "timeline" || id === "regions") return typeof ix[id] !== "boolean" || ix[id];
     var u = flatten(ix).unit[id.slice(0, 6)];
     if (!u || u.status !== "ready") return false;
     return RE.lesson.test(id) ? !!flatten(ix).lesson[id] : true;
@@ -503,6 +507,12 @@
     var e = new Error(t("core.untranslated"));
     e.code = "untranslated"; e.id = id;
     return e;
+  }
+  // The same page in the other edition (FR.md 3.1, 3.3): /turkishlesson.html ↔ /fr/turkishlesson.html, / ↔ /fr/.
+  function editionPath(p) {
+    p = String(p || "/");
+    if (FR) return p.replace(/^\/fr(?=\/|$)/, "") || "/";
+    return "/fr" + (p.charAt(0) === "/" ? p : "/" + p);
   }
   var data = {
     index: function () { return fetchJson(C.DATA + "index.json", { cache: "no-cache" }); },
@@ -1590,7 +1600,10 @@
   // edition, and store the choice in localStorage trk:v1:edition first ("en" or "fr", outside the progress and its
   // export), so the English hub's redirect, which reads it, never bounces; the notice shows on an English page to a
   // browser whose first language is French, until it is closed (trk:v1:edition-note) or a choice is stored.
-  CI.installEditionLinks({ attr: "data-trk-ed", key: "trk:v1:edition", note: "trk:v1:edition-note", fr: FR });
+  // Its address is this page's path with /fr added or removed (FR.md 3.3), so dailyturkish.app's hub (/ ↔ /fr/) and a
+  // static guide (/guides/<id>.html ↔ /fr/guides/<id>.html) open their twin too. A learner who uses it while signed in
+  // gets the language saved in the profile by the page it opens (ui_locale, FR.md 12.1; turkish-account.js).
+  CI.installEditionLinks({ attr: "data-trk-ed", key: "trk:v1:edition", note: "trk:v1:edition-note", fr: FR, path: editionPath });
 
   var TRK = {
     C: C, RE: RE, app: APP,
@@ -1598,6 +1611,8 @@
     EDITION: EDITION, t: t, num: num, date: date, time: time,
     // the exercise ID sent to item_stats (5.4): a translation into French is another task than one into English
     statId: function (id) { return FR ? id + "-fr" : id; },
+    // the same page in the other edition (FR.md 3.3): the language switch's path
+    editionPath: editionPath,
     // helpers
     esc: esc, iso: iso, dayOf: dayOf, today: function (settings, now) { return dayOf(now, hourOf(settings)); },
     dayStart: dayStart, addDays: addDays, daysBetween: daysBetween, trLower: trLower, trUpper: trUpper, fold: fold,
