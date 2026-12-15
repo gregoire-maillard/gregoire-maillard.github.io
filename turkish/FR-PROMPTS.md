@@ -175,15 +175,9 @@ Goal: the French edition goes live as a beta at dailyturkish.app/fr/ and its gre
 Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes, which publishes. In the final reply, say exactly what goes live on push. Finish with a row in the FR.md log.
 ```
 
-## 6–8 · FR-A1-2, FR-A1-3, FR-A1-4
+## 6 · FR-A1-2 · a1-u04, a1-u05 and a1-u06
 
-Send one per conversation, changing the batch name and units:
-
-| Prompt | Batch | Units |
-|---|---|---|
-| 6 | FR-A1-2 | a1-u04, a1-u05, a1-u06 |
-| 7 | FR-A1-3 | a1-u07, a1-u08, a1-u09 |
-| 8 | FR-A1-4 | a1-u10, a1-u11, a1-u12 |
+Effort: Medium. Focus: questions and negation, the locative, the present continuous.
 
 ```text
 This conversation is content batch FR-A1-2 of the French edition of Daily Turkish: units a1-u04, a1-u05 and a1-u06.
@@ -192,15 +186,44 @@ Read turkish/FR.md in full (style guide, glossary, and the log: what earlier bat
 
 For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links.
 
-Run validate.mjs --lang fr --batch <this batch> until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+Specific to this batch: the question particle mI against French intonation, est-ce que and inversion; the locative -DA against French à, dans, chez; -Iyor against the French présent and être en train de, and where French simply uses the présent.
+
+Run validate.mjs --lang fr --batch A1-2 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
+## 7 · FR-A1-3 · a1-u07, a1-u08 and a1-u09
+
+Effort: Medium. Focus: the dative and ablative, the definite object, possessives.
+
+```text
+This conversation is content batch FR-A1-3 of the French edition of Daily Turkish: units a1-u07, a1-u08 and a1-u09.
+
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links.
+
+Specific to this batch: the dative and ablative against French à and de (and their contractions au, du); the accusative of a definite object against the French article défini (Ekmeği alıyorum = je prends le pain, Ekmek alıyorum = je prends du pain); possessive suffixes against mon, ton, son.
+
+Run validate.mjs --lang fr --batch A1-3 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
+## 8 · FR-A1-4 · a1-u10, a1-u11 and a1-u12
+
+Effort: Medium. Focus: the genitive, numbers and time, the imperative.
+
+```text
+This conversation is content batch FR-A1-4 of the French edition of Daily Turkish: units a1-u10, a1-u11 and a1-u12.
+
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links.
+
+Specific to this batch: the genitive-possessive pair against French de (Ayşe'nin evi = la maison d'Ayşe); telling the time the way French does (24-hour clock in writing, et quart, moins le quart); the imperative and the polite -(y)In against tu and vous.
+
+Run validate.mjs --lang fr --batch A1-4 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
 ```
 
-## 9–10 · FR-FC-1, FR-FC-2 · Flashcards
+## 9 · FR-FC-1 · fc-0001-0200 to fc-0401-0600
 
-| Prompt | Batch | Cards |
-|---|---|---|
-| 9 | FR-FC-1 | fc-0001-0200, fc-0201-0400, fc-0401-0600 |
-| 10 | FR-FC-2 | fc-0601-0800, fc-0801-1000 (and app/content/fc-1001-1015.json if FR.md keeps it) |
+Effort: Medium.
 
 ```text
 This conversation is FR-FC-1 of the French edition of Daily Turkish: the French deck for flashcard files fc-0001-0200, fc-0201-0400 and fc-0401-0600.
@@ -212,18 +235,80 @@ The gloss of a card must match how the French lessons gloss the same word: run v
 Run validate.mjs --lang fr until clean, then test.mjs. Run a French card session of 20 new cards in Chromium with Playwright. In the FR.md log row, list the glosses you weren't sure of. Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
 ```
 
-## 11–14 · FR-A2-1 to FR-A2-4
+## 10 · FR-FC-2 · fc-0601-0800 and fc-0801-1000
 
-Same prompt as 6–8, with the batch name and units changed:
+Effort: Medium.
 
-| Prompt | Batch | Units |
-|---|---|---|
-| 11 | FR-A2-1 | a2-u01, a2-u02, a2-u03 (and levels/a2.json) |
-| 12 | FR-A2-2 | a2-u04, a2-u05, a2-u06 |
-| 13 | FR-A2-3 | a2-u07, a2-u08, a2-u09 |
-| 14 | FR-A2-4 | a2-u10, a2-u11, a2-u12 |
+```text
+This conversation is FR-FC-2 of the French edition of Daily Turkish: the French deck for flashcard files fc-0601-0800 and fc-0801-1000, and app/content/fc-1001-1015.json if FR.md keeps it.
 
-For FR-A2-2, add: « The aorist has no single French equivalent: explain it from the French présent de vérité générale and habitude, and say where French uses the futur or the conditionnel instead. »
+Read turkish/FR.md in full (and the FR-FC-1 row of its log: the choices made for the first 600 cards), turkish/PROJECT.md 5.8 and 7.8, the English card files, and the French files of FR-FC-1 so glosses and notes stay consistent. Write the French files in assets/data/turkish/fr/flashcards/: glosses (most usual French sense first, gender of nouns where useful, the same sense distinctions as the English), example translations, notes. Where a French learner needs a note the English doesn't have, add it: false friends among the French loanwords in Turkish, or a French word with a different range.
+
+The gloss of a card must match how the French lessons gloss the same word: run validate.mjs --lang fr --vocab (or its equivalent) and fix either side. For the fr-tr direction, check that no two cards in the whole deck (1 to 1000) have the same French prompt; where they do, add a hint in brackets.
+
+Run validate.mjs --lang fr --progress until clean (1,000 of 1,000 cards), then test.mjs. Run a French card session of 20 new cards from these ranks in Chromium with Playwright. In the FR.md log row, list the glosses you weren't sure of. Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
+
+## 11 · FR-A2-1 · a2-u01, a2-u02 and a2-u03
+
+Effort: Medium. Focus: the past, the past of "to be", the future.
+
+```text
+This conversation is content batch FR-A2-1 of the French edition of Daily Turkish: units a2-u01, a2-u02 and a2-u03, plus levels/a2.json.
+
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links.
+
+Specific to this batch: -DI against the passé composé (spoken) and the passé simple (tales); bir varmış, bir yokmuş as the opening of tales, like il était une fois; -(y)AcAk against the futur and the futur proche.
+
+Run validate.mjs --lang fr --batch A2-1 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
+## 12 · FR-A2-2 · a2-u04, a2-u05 and a2-u06
+
+Effort: Medium. Focus: the aorist, ability, necessity.
+
+```text
+This conversation is content batch FR-A2-2 of the French edition of Daily Turkish: units a2-u04, a2-u05 and a2-u06.
+
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links.
+
+Specific to this batch: the aorist has no single French equivalent: explain it from the French présent de vérité générale and habitude, and say where French uses the futur or the conditionnel instead; -(y)Abil against pouvoir and savoir; lazım, gerek and -mAlI against il faut and devoir.
+
+Run validate.mjs --lang fr --batch A2-2 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
+## 13 · FR-A2-3 · a2-u07, a2-u08 and a2-u09
+
+Effort: Medium. Focus: the optative, comparison, postpositions.
+
+```text
+This conversation is content batch FR-A2-3 of the French edition of Daily Turkish: units a2-u07, a2-u08 and a2-u09.
+
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links.
+
+Specific to this batch: the optative against the impératif of nous (allons-y) and que + subjonctif; daha and en against plus and le plus; postpositions against French prepositions and locutions (sur, sous, à côté de, devant).
+
+Run validate.mjs --lang fr --batch A2-3 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
+## 14 · FR-A2-4 · a2-u10, a2-u11 and a2-u12
+
+Effort: Medium. Focus: compounds and -ki, -(y)ken and -(y)Ip, word building.
+
+```text
+This conversation is content batch FR-A2-4 of the French edition of Daily Turkish: units a2-u10, a2-u11 and a2-u12.
+
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links.
+
+Specific to this batch: compound nouns against French noun de noun (Türk kahvesi = café turc, but often de); -(y)ken against pendant que and en + gérondif; -(y)Ip against et; suffixes like -lI and -CI against French -ois, -ien, -ier.
+
+Run validate.mjs --lang fr --batch A2-4 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
 
 ## 15 · FR-DLG-1 · Dialogues A1 and A2
 
@@ -254,20 +339,96 @@ Read turkish/FR.md in full and the whole FR.md log, and the FR-QA-1 row of turkm
 Run validate.mjs --lang fr --strict, test.mjs and morph-test.mjs. Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes. Finish with a row in the FR.md log.
 ```
 
-## 17–22 · FR-B1-1 to FR-B1-6
+## 17 · FR-B1-1 · b1-u01 and b1-u02
 
-Same prompt as 6–8, with the batch name and units changed. Two units per batch from here:
+Effort: Extra. Focus: compound tenses.
 
-| Prompt | Batch | Units |
-|---|---|---|
-| 17 | FR-B1-1 | b1-u01, b1-u02 (and levels/b1.json) |
-| 18 | FR-B1-2 | b1-u03, b1-u04 |
-| 19 | FR-B1-3 | b1-u05, b1-u06 |
-| 20 | FR-B1-4 | b1-u07, b1-u08 |
-| 21 | FR-B1-5 | b1-u09, b1-u10 |
-| 22 | FR-B1-6 | b1-u11, b1-u12 |
+```text
+This conversation is content batch FR-B1-1 of the French edition of Daily Turkish: units b1-u01 and b1-u02, plus levels/b1.json.
 
-Add this line to each of these prompts: « For the interludes, prefer French-language sources where reliable ones exist, and keep the English ones otherwise. » For FR-B1-2 (b1-u03, hearsay and inference), add: « Explain the evidential -mIş from the French conditionnel journalistique and *il paraît que*, and say where the comparison stops. »
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links. For the interludes, prefer French-language sources where reliable ones exist, and keep the English ones otherwise.
+
+Specific to this batch: French helps here more than English: -Iyordu is close to the imparfait, -mIştI to the plus-que-parfait; for b1-u02, used to = the imparfait d'habitude, was going to = allait + infinitif, should have = aurait dû. Say where the match stops.
+
+Run validate.mjs --lang fr --batch B1-1 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
+## 18 · FR-B1-2 · b1-u03 and b1-u04
+
+Effort: Extra. Focus: hearsay and inference, verbal nouns.
+
+```text
+This conversation is content batch FR-B1-2 of the French edition of Daily Turkish: units b1-u03 and b1-u04.
+
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links. For the interludes, prefer French-language sources where reliable ones exist, and keep the English ones otherwise.
+
+Specific to this batch: explain the evidential -mIş from the French conditionnel journalistique and il paraît que, and say where the comparison stops; verbal nouns -mAk, -mA, -(y)Iş against the French infinitif and nouns in -age, -ment.
+
+Run validate.mjs --lang fr --batch B1-2 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
+## 19 · FR-B1-3 · b1-u05 and b1-u06
+
+Effort: Extra. Focus: participles.
+
+```text
+This conversation is content batch FR-B1-3 of the French edition of Daily Turkish: units b1-u05 and b1-u06.
+
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links. For the interludes, prefer French-language sources where reliable ones exist, and keep the English ones otherwise.
+
+Specific to this batch: the subject participle -(y)An and the object participles -DIK and -(y)AcAK against French relative clauses with qui, que, dont and où; say plainly that Turkish puts the clause before the noun.
+
+Run validate.mjs --lang fr --batch B1-3 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
+## 20 · FR-B1-4 · b1-u07 and b1-u08
+
+Effort: Extra. Focus: converbs.
+
+```text
+This conversation is content batch FR-B1-4 of the French edition of Daily Turkish: units b1-u07 and b1-u08.
+
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links. For the interludes, prefer French-language sources where reliable ones exist, and keep the English ones otherwise.
+
+Specific to this batch: converbs against the French gérondif (en + -ant) and conjunctions (quand, dès que, sans, plus… plus, chaque fois que, parce que).
+
+Run validate.mjs --lang fr --batch B1-4 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
+## 21 · FR-B1-5 · b1-u09 and b1-u10
+
+Effort: Extra. Focus: conditionals, passive and reflexive.
+
+```text
+This conversation is content batch FR-B1-5 of the French edition of Daily Turkish: units b1-u09 and b1-u10.
+
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links. For the interludes, prefer French-language sources where reliable ones exist, and keep the English ones otherwise.
+
+Specific to this batch: -sA and -(y)sA against si + présent and si + imparfait; the passive against the French passif and on, which French often prefers; the reflexive against verbes pronominaux.
+
+Run validate.mjs --lang fr --batch B1-5 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
+## 22 · FR-B1-6 · b1-u11 and b1-u12
+
+Effort: Extra. Focus: causative and reciprocal, reported speech.
+
+```text
+This conversation is content batch FR-B1-6 of the French edition of Daily Turkish: units b1-u11 and b1-u12.
+
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links. For the interludes, prefer French-language sources where reliable ones exist, and keep the English ones otherwise.
+
+Specific to this batch: the causative against faire + infinitif (Saçımı kestirdim = je me suis fait couper les cheveux); the reciprocal against se + verbe and l'un l'autre; reported speech and diye against the discours indirect and the concordance des temps, which Turkish does not have.
+
+Run validate.mjs --lang fr --batch B1-6 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
 
 ## 23 · FR-TYS · The TYS practice test
 
@@ -293,23 +454,95 @@ Write the French timeline and make the regions file come out in French as FR.md 
 Run validate.mjs --lang fr until clean and test.mjs. Open the French culture page in Chromium with Playwright at 360 px and on desktop, both themes. Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes. Finish with a row in the FR.md log.
 ```
 
-## 25–29 · FR-B2-1 to FR-B2-5
+## 25 · FR-B2-1 · b2-u01 and b2-u02
 
-Same prompt as 6–8, with the batch name and units changed, and the line about French-language sources:
+Effort: Extra. Focus: unreal conditions and wishes, as if.
 
-| Prompt | Batch | Units |
-|---|---|---|
-| 25 | FR-B2-1 | b2-u01, b2-u02 (and levels/b2.json) |
-| 26 | FR-B2-2 | b2-u03, b2-u04 |
-| 27 | FR-B2-3 | b2-u05, b2-u06 |
-| 28 | FR-B2-4 | b2-u07, b2-u08 |
-| 29 | FR-B2-5 | b2-u09, b2-u10 |
+```text
+This conversation is content batch FR-B2-1 of the French edition of Daily Turkish: units b2-u01 and b2-u02, plus levels/b2.json.
 
-For FR-B2-1, add: « Unreal conditions and wishes: build the explanation on the French conditionnel and *si* + imparfait / plus-que-parfait, which match the Turkish forms better than English does. » For FR-B2-3 (formal Turkish) and FR-B2-5 (colloquial Turkish), add: « Map Turkish registers onto French ones (langue administrative, soutenue, familière) with French examples. »
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links. For the interludes, prefer French-language sources where reliable ones exist, and keep the English ones otherwise.
+
+Specific to this batch: build the explanation of unreal conditions and wishes on the French conditionnel and si + imparfait or plus-que-parfait, which match the Turkish forms better than English does; keşke against si seulement; gibi against comme si.
+
+Run validate.mjs --lang fr --batch B2-1 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
+## 26 · FR-B2-2 · b2-u03 and b2-u04
+
+Effort: Extra. Focus: concession, noun clauses.
+
+```text
+This conversation is content batch FR-B2-2 of the French edition of Daily Turkish: units b2-u03 and b2-u04.
+
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links. For the interludes, prefer French-language sources where reliable ones exist, and keep the English ones otherwise.
+
+Specific to this batch: -mAsInA rağmen and -DIğI halde against bien que (+ subjonctif) and malgré; noun clauses with -DIğI and -(y)AcAğI against que + indicatif or subjonctif, with the French mood rule spelled out where it helps.
+
+Run validate.mjs --lang fr --batch B2-2 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
+## 27 · FR-B2-3 · b2-u05 and b2-u06
+
+Effort: Extra. Focus: formal Turkish, compound verbs.
+
+```text
+This conversation is content batch FR-B2-3 of the French edition of Daily Turkish: units b2-u05 and b2-u06.
+
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links. For the interludes, prefer French-language sources where reliable ones exist, and keep the English ones otherwise.
+
+Specific to this batch: map Turkish registers onto French ones (langue administrative, soutenue, familière) with French examples; -mAktAdIr against French administrative style; compound verbs like -(y)Ivermek against French adverbs and periphrases (vite fait, en vitesse, d'un coup).
+
+Run validate.mjs --lang fr --batch B2-3 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
+## 28 · FR-B2-4 · b2-u07 and b2-u08
+
+Effort: Extra. Focus: stacked voices, small words.
+
+```text
+This conversation is content batch FR-B2-4 of the French edition of Daily Turkish: units b2-u07 and b2-u08.
+
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links. For the interludes, prefer French-language sources where reliable ones exist, and keep the English ones otherwise.
+
+Specific to this batch: stacked voices against faire faire and se faire + infinitif; the particles dA, bile, ki and ya against aussi, même, donc and the French oral particles (hein, quand même, bah), saying where French has no match.
+
+Run validate.mjs --lang fr --batch B2-4 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
+## 29 · FR-B2-5 · b2-u09 and b2-u10
+
+Effort: Extra. Focus: colloquial Turkish, linking clauses.
+
+```text
+This conversation is content batch FR-B2-5 of the French edition of Daily Turkish: units b2-u09 and b2-u10.
+
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links. For the interludes, prefer French-language sources where reliable ones exist, and keep the English ones otherwise.
+
+Specific to this batch: map Turkish registers onto French ones (langue administrative, soutenue, familière) with French examples; colloquial Turkish against français parlé; -DIğI sürece, -mAdIkçA and diye against tant que, à moins que and au cas où.
+
+Run validate.mjs --lang fr --batch B2-5 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
 
 ## 30 · FR-DLG-2 · Dialogues B1 and B2
 
-Same prompt as 15, for the six B1 and B2 conversations (the files whose level is b1 or b2), changing the name to FR-DLG-2. Add: « At B1 and B2 the register questions are subtler (a landlord, a doctor, a job interview): check that the French translation uses vous or tu the way a French speaker would in that situation, and say so in the feedback when Turkish and French differ. »
+Effort: Extra.
+
+```text
+This conversation is FR-DLG-2 of the French edition of Daily Turkish: the six B1 and B2 conversations of the dialogue simulator (the files in assets/data/turkish/dialogues/ whose level is b1 or b2).
+
+Read turkish/FR.md in full (and the FR-DLG-1 row of its log), turkish/PROJECT.md 5.14, 6.9 and 7.10, the English dialogue files, and the French A1–A2 dialogues so tone and terms stay consistent.
+
+Write their French versions in assets/data/turkish/fr/dialogues/: the French translations of every line and reply, the scene and the feedback, with the Turkish and the graph unchanged. At B1 and B2 the register questions are subtler (a landlord, a doctor, a job interview): check that the French translation uses vous or tu the way a French speaker would in that situation, and say so in the feedback when Turkish and French differ. Keep the Turkish details of each scene and explain them in French where the English did. Check the French accept lists of typed replies like a lesson's.
+
+Run validate.mjs --lang fr until clean and test.mjs. Play each French dialogue in Chromium with Playwright along two paths, once with the wrong register. Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes. Finish with a row in the FR.md log.
+```
 
 ## 31 · FR-QA-2 · After B2
 
@@ -319,26 +552,111 @@ This conversation is FR-QA-2 of the French edition of Daily Turkish, after A1 to
 Do what FR-QA-1 did (turkish/FR-PROMPTS.md prompt 16) for the B1 and B2 lessons, the B1–B2 dialogues, the TYS test and the culture page. Then check the whole French course so far at 360 px and on desktop, both themes, and run validate.mjs --lang fr --strict and --progress (50 of 60 units). Apply Grégoire's corrections from the log. Update FR.md. Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes. Finish with a row in the FR.md log.
 ```
 
-## 32–38 · FR-C1-1 to FR-C2-3
+## 32 · FR-C1-1 · c1-u01 and c1-u02
 
-Same prompt as 6–8, with the batch name and units changed, and the line about French-language sources:
+Effort: Extra. Focus: modality and certainty.
 
-| Prompt | Batch | Units |
-|---|---|---|
-| 32 | FR-C1-1 | c1-u01, c1-u02 (and levels/c1.json) |
-| 33 | FR-C1-2 | c1-u03, c1-u04 |
-| 34 | FR-C1-3 | c1-u05, c1-u06 |
-| 35 | FR-C1-4 | c1-u07, c1-u08 |
-| 36 | FR-C2-1 | c2-u01, c2-u02 (and levels/c2.json) |
-| 37 | FR-C2-2 | c2-u03, c2-u04 |
-| 38 | FR-C2-3 | c2-u05, c2-u06 |
+```text
+This conversation is content batch FR-C1-1 of the French edition of Daily Turkish: units c1-u01 and c1-u02, plus levels/c1.json.
 
-Extra lines for these batches:
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
 
-- FR-C1-3 (idioms and proverbs): « Give a French equivalent proverb or idiom where one really exists (*Damlaya damlaya göl olur* ≈ *Petit à petit, l'oiseau fait son nid*), mark it as an equivalent, not a translation, and keep the literal translation too. »
-- FR-C1-2 and FR-C2-2 (the Ottoman layer): « Where Turkish borrowed from French (the Tanzimat era onward), say so: a French learner will recognize these words. »
-- FR-C2-1 (press and literature): « Translate literary excerpts yourself only where the English edition did; quote published French translations only within the copyright rules of PROJECT.md 7.7. »
-- FR-C2-3 (translation and style): « c2-u06 is about translating between Turkish and English: rebuild its exercises and guide around Turkish ↔ French translation (the Turkish side unchanged, the French model translations, notes and accept lists new), and list in the log every exercise whose English-specific point couldn't carry over. »
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links. For the interludes, prefer French-language sources where reliable ones exist, and keep the English ones otherwise.
+
+Specific to this batch: stacked modality and -DIr against devoir (ils ont dû vivre ici), il se peut que, sans doute and the French conditionnel de supposition; say where French needs two words for one Turkish suffix.
+
+Run validate.mjs --lang fr --batch C1-1 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
+## 33 · FR-C1-2 · c1-u03 and c1-u04
+
+Effort: Extra. Focus: nominalizations and the Ottoman layer.
+
+```text
+This conversation is content batch FR-C1-2 of the French edition of Daily Turkish: units c1-u03 and c1-u04.
+
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links. For the interludes, prefer French-language sources where reliable ones exist, and keep the English ones otherwise.
+
+Specific to this batch: complex nominalizations against French nominal style (le fait de, savoir si); where Turkish borrowed from French (the Tanzimat era onward), say so: a French learner will recognize these words.
+
+Run validate.mjs --lang fr --batch C1-2 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
+## 34 · FR-C1-3 · c1-u05 and c1-u06
+
+Effort: Extra. Focus: idiom and word order.
+
+```text
+This conversation is content batch FR-C1-3 of the French edition of Daily Turkish: units c1-u05 and c1-u06.
+
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links. For the interludes, prefer French-language sources where reliable ones exist, and keep the English ones otherwise.
+
+Specific to this batch: give a French equivalent proverb or idiom where one really exists (Damlaya damlaya göl olur ≈ Petit à petit, l'oiseau fait son nid), mark it as an equivalent, not a translation, and keep the literal translation too; word order and focus against the French mise en relief (c'est… qui, dislocation: moi, je…).
+
+Run validate.mjs --lang fr --batch C1-3 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
+## 35 · FR-C1-4 · c1-u07 and c1-u08
+
+Effort: Extra. Focus: discourse and speech.
+
+```text
+This conversation is content batch FR-C1-4 of the French edition of Daily Turkish: units c1-u07 and c1-u08.
+
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links. For the interludes, prefer French-language sources where reliable ones exist, and keep the English ones otherwise.
+
+Specific to this batch: discourse markers (kaldı ki, üstelik, oysa) against French connecteurs (d'ailleurs, de plus, or, alors que); spoken Turkish contractions against French oral ones (t'as, chais pas), so the learner sees the same phenomenon.
+
+Run validate.mjs --lang fr --batch C1-4 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
+## 36 · FR-C2-1 · c2-u01 and c2-u02
+
+Effort: Extra. Focus: press and literature.
+
+```text
+This conversation is content batch FR-C2-1 of the French edition of Daily Turkish: units c2-u01 and c2-u02, plus levels/c2.json.
+
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links. For the interludes, prefer French-language sources where reliable ones exist, and keep the English ones otherwise.
+
+Specific to this batch: headline style against French press headlines; translate literary excerpts yourself only where the English edition did, and quote published French translations only within the copyright rules of PROJECT.md 7.7.
+
+Run validate.mjs --lang fr --batch C2-1 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
+## 37 · FR-C2-2 · c2-u03 and c2-u04
+
+Effort: Extra. Focus: Ottoman vocabulary and dialects.
+
+```text
+This conversation is content batch FR-C2-2 of the French edition of Daily Turkish: units c2-u03 and c2-u04.
+
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links. For the interludes, prefer French-language sources where reliable ones exist, and keep the English ones otherwise.
+
+Specific to this batch: where Turkish borrowed from French (the Tanzimat era onward), say so: a French learner will recognize these words; for dialects and the Turkic world, keep the facts and sources, and add French-language sources (for example on Turkic languages) where good ones exist.
+
+Run validate.mjs --lang fr --batch C2-2 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
+## 38 · FR-C2-3 · c2-u05 and c2-u06
+
+Effort: Extra. Focus: humour and translation.
+
+```text
+This conversation is content batch FR-C2-3 of the French edition of Daily Turkish: units c2-u05 and c2-u06.
+
+Read turkish/FR.md in full (style guide, glossary, and the log: what earlier batches decided and left open), turkish/PROJECT.md sections 5 and 7, the part of turkish/CURRICULUM.md for these units, then their English files in assets/data/turkish/. Look at the French files of the previous batch so terms and tone stay consistent.
+
+For each unit, write the French grammar guide, lessons, interlude and unit file in assets/data/turkish/fr/, adapting rather than translating word for word (FR.md). Rewrite any explanation that leans on English grammar or English sounds from French; fold the French `compare` callouts into the explanation as FR.md says; use the glossary terms and add new ones; add the French variants learners will type to the accept lists; keep or add sources to the interludes, check every URL and remove dead links. For the interludes, prefer French-language sources where reliable ones exist, and keep the English ones otherwise.
+
+Specific to this batch: wordplay: explain each pun in French, and give a French pun of the same kind only where one really exists; c2-u06 is about translating between Turkish and English: rebuild its exercises and guide around Turkish ↔ French translation (the Turkish side unchanged, the French model translations, notes and accept lists new), and list in the log every exercise whose English-specific point couldn't carry over.
+
+Run validate.mjs --lang fr --batch C2-3 until clean (parity included), then test.mjs. Play one lesson per unit in French in Chromium with Playwright, answering once right, once with a French variant, once wrong. Re-read every file from disk. In the FR.md log row, list the places Grégoire should read first (choices of term, rewritten explanations, uncertain glosses). Work in the repo on main; don't create a branch, commit or push: Grégoire reviews and pushes.
+```
 
 ## 39 · FR-QA-3 · Final pass
 
