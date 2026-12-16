@@ -19,9 +19,9 @@
 // the root, strings only in the two JSON files. A French page (FR.md 3, 4.2) is its English page with
 // <html lang="fr">, the French strings, its canonical and og:url under https://dailyturkish.app/fr/, og:locale, hreflang,
 // the switch « EN » and its links under /fr/; noindex and without the gregoiremaillard.com redirect (dt-move) while
-// fr.json's "_live" is false. Every line the generator adds carries data-trk-ed, so it can take them out again (and so
-// can the app's build). turkishprivacy.html (by hand at FR-PUBLISH), turkishfeedback.html (FEEDBACK-1; by hand, if a French
-// one is wanted) and turkishget.html (none until FR-APP) aren't here.
+// fr.json's "_live" is false, and once it is true the redirect with /fr kept (FR.md 3.4). Every line the generator adds
+// carries data-trk-ed, so it can take them out again (and so can the app's build). fr/turkishprivacy.html and
+// fr/turkishget.html are written by hand (FR-PUBLISH), turkishfeedback.html has no French page yet (FEEDBACK-1): none is here.
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -66,15 +66,27 @@ const G = makePages({
   href: (page, fr) => (fr ? "/" : "/fr/") + page,
   frLinks: (src, page, state) => {
     // every link of the markup to a course page goes to its French page (4.1), but the privacy policy and the feedback page
-    // (English until someone writes fr/turkishprivacy.html, at FR-PUBLISH, and fr/turkishfeedback.html) and the
-    // get-the-app page (none until FR-APP)
+    // while they have no French page (fr/turkishprivacy.html exists since FR-PUBLISH; fr/turkishfeedback.html doesn't),
+    // and the get-the-app page (the French pages invite no one to the English app, 13.1)
     const english = f => (f === "turkishprivacy.html" || f === "turkishfeedback.html") && !fs.existsSync(path.join(FR_DIR, f));
     src = src.replace(/href="\/(turkish\w*\.html)/g, (m, f) => f === "turkishget.html" || english(f) ? m : `href="/fr/${f}`);
     src = src.replace(/href="\/(turkish(?:privacy|feedback)\.html)"(?![^>]*hreflang)/g, (m, f) => english(f) ? `href="/${f}" hreflang="en"` : m);
+    // the privacy policy the hub's sign-up card links from its script (hub.au.fineUp.html's {privacy})
+    if (!english("turkishprivacy.html")) src = src.replace(/(privacy: ")\/turkishprivacy\.html"/g, '$1/fr/turkishprivacy.html"');
     // the sister course's mark: its French edition (3.3)
     src = src.replace(/(<a class="at-tab at-set at-sis" href=")https:\/\/dailyturkmen\.app\/(")/, "$1https://dailyturkmen.app/fr/$2");
-    // the move to dailyturkish.app (dt-move, 3.4), and the comment above it: not while the French edition isn't live there
+    // the hub's notice for gregoiremaillard.com (hub.dtHome.html, 3.4): dailyturkish.app's French hub
+    src = src.replace(/(<p class="notice" id="dt-home"[^>]*>[^<]*<a href=")https:\/\/dailyturkish\.app\/(")/, "$1https://dailyturkish.app/fr/$2");
+    // the move to dailyturkish.app (dt-move, 3.4), and the comment above it: not while the French edition isn't live there;
+    // once it is, the same page on dailyturkish.app with /fr kept (/fr/turkish.html → /fr/, a guide → /fr/guides/<id>.html).
+    // Done here rather than in the English sources, so the English pages stay byte for byte as they are during the beta.
     if (!state.live) src = src.replace(/[ \t]*<!-- SEO-9:[^\n]*-->\n/, "").replace(/[ \t]*<script id="dt-move">[\s\S]*?<\/script>\n/, "");
+    else src = src.replace(/<script id="dt-move">[\s\S]*?<\/script>/, (js) => {
+      const out = js.replace('var p = l.pathname, q = l.search,', 'var p = l.pathname.replace(/^\\/fr(?=\\/)/, ""), q = l.search,')
+        .replace('l.replace("https://dailyturkish.app" + p + q + l.hash);', 'l.replace("https://dailyturkish.app/fr" + p + q + l.hash);');
+      if ((out.match(/\/fr/g) || []).length !== 2) throw new Error(`fr/${page}: the dt-move script changed; update frLinks in scripts/turkish/pages.mjs`);
+      return out;
+    });
     return src;
   },
   // what a French page must not keep (--check, FR.md 4.1): a link of the markup to an English course page, and the
@@ -119,7 +131,7 @@ const G = makePages({
     @media (max-width: 339px) { .at-hdr .at-wrap:has(.at-lang) .at-set { min-width: 26px; } }`,
   // a page with nothing in French yet: the flashcards without a French deck, the Culture page without its timeline
   soon: page => (page === "turkishcards.html" && !frDeckSize()) || (page === "turkishculture.html" && !frCultureReady()),
-  frAllowed: ["turkishprivacy.html", "turkishfeedback.html", ".DS_Store"],
+  frAllowed: ["turkishprivacy.html", "turkishget.html", "turkishfeedback.html", ".DS_Store"],
 });
 
 export const { PAGES, EDITION_PAGES, SITE, GROUPS, readStrings, markupKeys, scriptKeys, inlineFor, withInline, fill, extract, strip,

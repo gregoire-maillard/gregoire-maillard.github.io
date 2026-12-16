@@ -7,6 +7,10 @@
 //   llms.txt                 a plain index of the site for AI assistants (the llms.txt convention, llmstxt.org)
 // and the "learn it in the course" box (courseCta) that the word list, the verb pages and the cheat sheet end with.
 // Everything comes from the course data (index.json, exams/tys-1.json, dialogues/), so the pages follow the content.
+// For the French edition (FR-PUBLISH, turkish/FR.md 3), FRENCH holds what static.mjs writes in French around the pages it
+// pre-renders (/fr/, /fr/turkishguide.html, /fr/guides/<id>.html): the structured data, the breadcrumbs and the share
+// images' words. The pages' own titles and descriptions are in assets/data/turkish/i18n/fr.json (meta.*, guide.meta.*).
+// The French TYS, conversations and About pages, the word list, verbs, cheat sheet and llms.txt are FR-SEO's.
 
 export const APP_URL = "https://apps.apple.com/app/id6833673702";   // by id: another App Store app is also called "Daily Turkish"
 export const CONTACT = "gregoire.maillard@yahoo.fr";
@@ -266,3 +270,37 @@ ${units.map((u) => { const m = unitMeta.get(u.id); return `- [${m.label}: ${u.in
 - [Sitemap](${SITE}/sitemap.xml)
 `;
 }
+
+// ── the French edition (FR-PUBLISH, turkish/FR.md 3) ──
+// Words French searches use (« apprendre le turc », « cours de turc gratuit », « grammaire turque »), in French typography.
+export const FRENCH = {
+  home: "Daily Turkish",                               // the breadcrumbs' first step, the French hub
+  guides: "Grammaire turque",                          // their second, the French guide index
+  unit: (label, title) => `${label} : ${title}`,   // « A1 · Unité 1 : Lettres et sons »
+  interlude: (label, title) => `${label}, intermède : ${title}`,
+  grammarType: "Guide de grammaire", cultureType: "Intermède culturel", culture: "Culture et histoire turques",
+  level: (cefr) => `CECRL ${cefr}`,
+  // the share images (static.mjs draws them as the English ones, in assets/img/og/fr/)
+  card: {
+    grammar: (cefr, num) => `Grammaire ${cefr} · unité ${num}`, culture: (label) => `Culture turque · ${label}`,
+    altGrammar: (cefr, title) => `Daily Turkish · grammaire turque ${cefr} : ${title}`, altCulture: (title) => `Daily Turkish · culture turque : ${title}`,
+    site: { kicker: "Turc · en français", title: "Apprendre le turc, en partant de zéro", sub: "Un cours de turc gratuit, en français",
+      alt: "Daily Turkish · Apprendre le turc, en partant de zéro" }
+  }
+};
+
+// The French hub's structured data: the page, and the course in French as a translation of the English one (whose
+// WebSite, Organization and Course the English hub describes). The French edition is a beta, written unit by unit.
+export function frenchHomeLd(SITE, ld) {
+  return ld({ "@graph": [
+    { "@type": "WebPage", "@id": SITE + "/fr/#webpage", url: SITE + "/fr/", name: "Apprendre le turc : cours de turc gratuit", inLanguage: "fr",
+      isPartOf: { "@id": SITE + "/#website" }, about: { "@id": SITE + "/fr/#course" } },
+    { "@type": "Course", "@id": SITE + "/fr/#course", name: "Daily Turkish : apprendre le turc en français", url: SITE + "/fr/", inLanguage: "fr",
+      description: "Un cours de turc gratuit pour les francophones qui partent de zéro : des leçons courtes corrigées aussitôt, un guide de grammaire et un intermède culturel dans chaque unité. En version bêta : l’édition française s’écrit unité par unité, d’après l’édition anglaise, qui va de A1 à C2.",
+      teaches: "Langue turque", educationalLevel: "CECRL A1 à C2", isAccessibleForFree: true, provider: { "@id": SITE + "/#org" },
+      translationOfWork: { "@id": SITE + "/#course" }, offers: { "@type": "Offer", price: "0", priceCurrency: "EUR", category: "Gratuit" } }
+  ] });
+}
+// A French guide or interlude (o: name, url, learningResourceType, educationalLevel, teaches), part of the French course.
+export const frenchResourceLd = (SITE, ld, o) => ld({ "@type": "LearningResource", inLanguage: "fr", isAccessibleForFree: true, isPartOf: { "@id": SITE + "/fr/#course" },
+  publisher: { "@id": SITE + "/#org" }, ...o });

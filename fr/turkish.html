@@ -2,6 +2,14 @@
 <!-- © 2026 Grégoire Maillard. All rights reserved. Not open source: see /LICENSE.txt -->
 <html lang="fr">
   <head>
+    <!-- SEO-9: on gregoiremaillard.com, a visitor with no progress saved there (search engines included) goes to the same page on dailyturkish.app, the course's home; learners with progress there stay (PROJECT.md 3). Removed from dailyturkish.app by static.mjs. -->
+    <script id="dt-move">(function (l) {
+      if (!/(^|\.)gregoiremaillard\.com$/.test(l.hostname)) return;
+      try { var s = window.localStorage; if (s.getItem("trk:v1:course") || s.getItem("trk:v1:cards") || s.getItem("trk:v1:settings")) return; } catch (e) { return; }
+      var p = l.pathname.replace(/^\/fr(?=\/)/, ""), q = l.search, m = /^\?id=([a-c][12]-u\d\d-(?:grammar|culture))$/.exec(q);
+      if (p === "/turkish.html") p = "/"; else if (p === "/turkishguide.html" && m) { p = "/guides/" + m[1] + ".html"; q = ""; }
+      l.replace("https://dailyturkish.app/fr" + p + q + l.hash);
+    })(location);</script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-HT8J8ZFYTB"></script>
 <script>
@@ -12,22 +20,21 @@
   gtag('config', 'G-HT8J8ZFYTB');
 </script>
     <meta charset="utf-8">
-    <title data-i18n="meta.hub.title">Daily Turkish · Cours de turc gratuit, de A1 à C2</title>
-    <meta name="description" content="Cours de turc gratuit de A1 à C2 : des leçons courtes corrigées aussitôt, des guides de grammaire, des notes de culture et 1 000 flashcards en répétition espacée." data-i18n-attr="content:meta.hub.description">
+    <title data-i18n="meta.hub.title">Apprendre le turc : cours de turc gratuit · Daily Turkish</title>
+    <meta name="description" content="Apprendre le turc en partant de zéro, en français : un cours de turc gratuit, des leçons courtes corrigées aussitôt et la grammaire turque expliquée pas à pas." data-i18n-attr="content:meta.hub.description">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/png" sizes="64x64" href="/assets/img/daily-turkish-favicon.png">
     <link rel="icon" type="image/svg+xml" href="/assets/img/daily-turkish-favicon.svg">
     <link rel="apple-touch-icon" href="/assets/img/daily-turkish-apple-touch-icon.png">
     <link rel="canonical" href="https://dailyturkish.app/fr/">
-    <meta name="robots" content="noindex" data-trk-ed>
     <meta property="og:locale" content="fr_FR" data-trk-ed>
     <link rel="alternate" hreflang="en" href="https://dailyturkish.app/" data-trk-ed>
     <link rel="alternate" hreflang="fr" href="https://dailyturkish.app/fr/" data-trk-ed>
     <link rel="alternate" hreflang="x-default" href="https://dailyturkish.app/" data-trk-ed>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Daily Turkish">
-    <meta property="og:title" content="Daily Turkish · Cours de turc gratuit, de A1 à C2" data-i18n-attr="content:meta.hub.ogTitle">
-    <meta property="og:description" content="Des leçons courtes, un guide de grammaire et un intermède culturel dans chaque unité, et un paquet de 1 000 flashcards." data-i18n-attr="content:meta.hub.ogDescription">
+    <meta property="og:title" content="Apprendre le turc : cours de turc gratuit, en français" data-i18n-attr="content:meta.hub.ogTitle">
+    <meta property="og:description" content="Des leçons de turc courtes, corrigées aussitôt, un guide de grammaire et un intermède culturel dans chaque unité. Gratuit, sans compte, sans publicité." data-i18n-attr="content:meta.hub.ogDescription">
     <meta property="og:url" content="https://dailyturkish.app/fr/">
 
     <link rel="preload" href="/assets/fonts/inter-fleet.woff2" as="font" type="font/woff2" crossorigin>
@@ -838,10 +845,10 @@
         <header class="hero">
           <p class="kicker" data-i18n="common.kicker">Turc · A1 → C2</p>
           <h1 data-i18n="hub.h1">Apprendre le turc</h1>
-          <p class="notice" id="dt-home" hidden data-i18n-html="hub.dtHome.html">Daily Turkish a maintenant sa propre adresse : <a href="https://dailyturkish.app/">dailyturkish.app</a>. La progression est enregistrée par adresse : pour emporter la tienne, connecte-toi dans <a href="#profile">Mon profil</a> ou utilise Exporter dans les <a href="#settings">Réglages</a>, puis Importer sur dailyturkish.app. Cette page continue aussi de fonctionner.</p>
+          <p class="notice" id="dt-home" hidden data-i18n-html="hub.dtHome.html">Daily Turkish a maintenant sa propre adresse : <a href="https://dailyturkish.app/fr/">dailyturkish.app</a>. La progression est enregistrée par adresse : pour emporter la tienne, connecte-toi dans <a href="#profile">Mon profil</a> ou utilise Exporter dans les <a href="#settings">Réglages</a>, puis Importer sur dailyturkish.app. Cette page continue aussi de fonctionner.</p>
           <script>if (/(^|\.)gregoiremaillard\.com$/.test(location.hostname)) document.getElementById("dt-home").hidden = false;</script>
-          <p class="lede" data-i18n-html="hub.lede.html">De ton premier <i lang="tr">merhaba</i> jusqu’à la lecture de la presse : des leçons courtes corrigées aussitôt, un guide de grammaire et un intermède culturel dans chaque unité, et un paquet des 1 000 mots les plus utiles en répétition espacée.<span id="lede-acct" hidden> Pas besoin de compte : ta progression reste dans ce navigateur, ou <a href="#signup" data-auth="signup">crée un compte gratuit</a> pour la garder en ligne et la retrouver sur n’importe quel appareil.</span></p>
-          <p class="trk-beta" style="margin:10px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)" data-trk-ed="beta">Version bêta : l’édition française s’écrit unité par unité ; ce qui n’est pas encore en français le dit, et le bouton EN l’ouvre en anglais.</p>
+          <p class="lede" data-i18n-html="hub.lede.html">Pour les francophones qui partent de zéro : de ton premier <i lang="tr">merhaba</i> jusqu’à la lecture de la presse, des leçons courtes corrigées aussitôt, un guide de grammaire et un intermède culturel dans chaque unité, et un paquet des 1 000 mots les plus utiles en répétition espacée.<span id="lede-acct" hidden> Pas besoin de compte : ta progression reste dans ce navigateur, ou <a href="#signup" data-auth="signup">crée un compte gratuit</a> pour la garder en ligne et la retrouver sur n’importe quel appareil.</span></p>
+          <p class="trk-beta" style="margin:10px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)" data-trk-ed="beta">Version bêta : le cours passe en français unité par unité ; le bouton EN ouvre le reste en anglais.</p>
         </header>
         <aside class="today" id="today" aria-label="Aujourd’hui" data-i18n-attr="aria-label:hub.today.label">
           <div class="card next"><p class="eyebrow" data-i18n="hub.loading">Chargement du cours…</p></div>
@@ -2019,7 +2026,7 @@
           (up ? '<p class="au-hint" id="au-hint">' + esc(T.t("hub.acct.pwHint")) + "</p>" : "") +
           err + go(esc(T.t(up ? "hub.au.createAccount" : "hub.acct.signIn")), esc(T.t(up ? "hub.au.creatingAccount" : "hub.acct.signingIn"))) + "</form>";
         if (!up) h += '<p class="au-alts"><button type="button" class="linkbtn" data-au="mode-forgot">' + esc(T.t("hub.acct.forgot")) + '</button><button type="button" class="linkbtn" data-au="mode-link">' + esc(T.t("hub.acct.emailLink")) + "</button></p>";
-        return h + '<p class="au-fine">' + (up ? T.t("hub.au.fineUp.html", { where: esc(HERE), privacy: "/turkishprivacy.html" }) : esc(T.t("hub.au.fineIn", { where: HERE }))) + "</p>";
+        return h + '<p class="au-fine">' + (up ? T.t("hub.au.fineUp.html", { where: esc(HERE), privacy: "/fr/turkishprivacy.html" }) : esc(T.t("hub.au.fineIn", { where: HERE }))) + "</p>";
       }
       // Redraws the dialog's body, keeping what's typed and where the cursor is (account updates arrive while typing).
       function drawAuth() {

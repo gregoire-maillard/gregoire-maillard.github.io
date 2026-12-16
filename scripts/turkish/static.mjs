@@ -31,6 +31,19 @@
 // blocks, no redirect script for gregoiremaillard.com (dt-move) and no string markers (data-i18n…, read by
 // scripts/turkish/pages.mjs in the repo only, turkish/FR.md 4.4).
 // The pages keep their scripts: in a browser they render again as usual (progress, speaker buttons, quiz).
+// The French edition (FR-PUBLISH, turkish/FR.md 3), once i18n/fr.json's "_live" is true, the same way under fr/ (the workflow
+// copies fr/turkish*.html, and fr/turkish.html as fr/index.html):
+//   fr/guides/<unit>-grammar.html, -culture.html   one page per guide and interlude in French (a unit not in French yet:
+//                                                  « Bientôt disponible », noindex); the switch « EN » opens the English one
+//   fr/turkishguide.html, fr/turkish.html, fr/index.html   the French index and hub, filled in
+//   assets/img/og/fr/<id>.jpg, assets/img/og/daily-turkish-fr.jpg   the French share images
+//   + in sitemap.xml the French hub, index, privacy policy (and flashcards and Culture once they have French content) and
+//     every guide written in French, with xhtml:link hreflang alternates (en, fr, x-default) on each page that exists in
+//     both editions. While "_beta" is true the English pages carry nothing of the French edition (FR.md 3.5): the sitemap
+//     is where the two meet, and every English file of the mirror is as it was. Once "_beta" is false, each English
+//     static guide also gets its French twin in its switch, notice and hreflang links.
+//   (The French word list, verbs, cheat sheet, TYS, conversations and About pages and llms.txt are FR-SEO's; the French
+//   pages' footers don't link the English ones. The French words around the pages come from static-pages.mjs, FRENCH.)
 // Exits 1 if any page fails to render, so the workflow publishes nothing rather than a broken mirror.
 
 import { createServer } from "node:http";
@@ -41,7 +54,7 @@ import { chromium } from "playwright";
 import { createRequire } from "node:module";
 import { writeVerbPages } from "./static-verbs.mjs";
 import { cheatSheetBody, CHEAT_CSS } from "./static-cheatsheet.mjs";
-import { writeFeaturePages, llmsTxt, courseCta, PAGES_CSS, APP_URL } from "./static-pages.mjs";
+import { writeFeaturePages, llmsTxt, courseCta, PAGES_CSS, APP_URL, FRENCH, frenchHomeLd, frenchResourceLd } from "./static-pages.mjs";
 const M = createRequire(import.meta.url)("../../assets/js/turkish-morph.js");   // the morphology engine, for the verb pages and the cheat sheet
 
 const SITE = "https://dailyturkish.app";
@@ -59,6 +72,37 @@ for (const f of readdirSync(OUT, { recursive: true })) {
   if (!String(f).endsWith(".html")) continue;
   const src = readFileSync(join(OUT, f), "utf8"), out = src.replace(UNMARK, "");
   if (out !== src) writeFileSync(join(OUT, f), out);
+}
+
+// ── the French edition (FR-PUBLISH, FR.md 3): live once fr.json's "_live" is true; in beta while "_beta" is true too ──
+const frPath = join(OUT, "assets/data/turkish/i18n/fr.json");
+const frStrings = existsSync(frPath) ? JSON.parse(readFileSync(frPath, "utf8")) : {};
+const FR_LIVE = frStrings._live === true, FR_PROMOTE = FR_LIVE && frStrings._beta !== true;
+const FR = join(OUT, "fr");
+if (FR_LIVE && !["turkish.html", "index.html", "turkishguide.html", "turkishcards.html", "turkishlesson.html", "turkishculture.html"].every((f) => existsSync(join(FR, f)))) {
+  console.error("turkish-static: fr.json says the French edition is live, but fr/ isn't in the mirror (sync-dailyturkish.yml copies it)");
+  process.exit(2);
+}
+const tf = (k, vars = {}) => {
+  if (typeof frStrings[k] !== "string") throw new Error(`fr.json has no string “${k}”`);
+  return frStrings[k].replace(/\{(\w+)\}/g, (m, v) => (v in vars ? vars[v] : m));
+};
+const indexFr = FR_LIVE ? JSON.parse(readFileSync(join(OUT, "assets/data/turkish/fr/index.json"), "utf8")) : null;
+const unitsFr = FR_LIVE ? indexFr.levels.flatMap((lv) => lv.units) : [];
+const frReady = new Set(unitsFr.filter((u) => u.status === "ready").map((u) => u.id));
+const pair = (en, fr) => [["en", en], ["fr", fr], ["x-default", en]];   // hreflang alternates of a page in both editions
+// The edition's links on a page (the header's switch, and the French-browser notice once out of beta; pages.mjs marks them
+// data-trk-ed="en|fr"), and a static guide's hreflang links: the template's (the index's, data-trk-ed) out, the guide's own
+// in, only when it is written in both editions (FR.md 3.2: an alternate that says « Bientôt disponible » is dropped).
+const edLinks = (src, href) => src.replace(/(<a\b[^>]*?\bhref=")[^"]*("[^>]*\bdata-trk-ed="(?:en|fr)")/g, (m, a, b) => a + href + b);
+const ALT_LINK = /\n[ \t]*<link rel="alternate" hreflang="[^"]*" href="[^"]*" data-trk-ed>/g;
+function guideAlternates(src, id, both, what) {
+  src = src.replace(ALT_LINK, "");
+  if (!both) return src;
+  const re = /(\n([ \t]*)<link rel="canonical" href="[^"]*">)/;
+  if ((src.match(new RegExp(re.source, "g")) || []).length !== 1) throw new Error(`template: expected one canonical in ${what}`);
+  return src.replace(re, (m, line, ind) => line + pair(`${SITE}/guides/${id}.html`, `${SITE}/fr/guides/${id}.html`)
+    .map(([l, h]) => `\n${ind}<link rel="alternate" hreflang="${l}" href="${h}" data-trk-ed>`).join(""));
 }
 
 // ── a static server for the mirror folder ──
@@ -329,11 +373,12 @@ const LEVEL_COLOUR = { a1: "#11847f", a2: "#2452a0", b1: "#2b7d50", b2: "#c2462c
 async function drawShareCards(cardsSrc) {
   const logo = one(cardsSrc, /<svg class="at-logo"[\s\S]*?<\/svg>/, "logo in the header bar").replace(/ width="28" height="28"/, ' width="64" height="64"');
   mkdirSync(join(OUT, "assets/img/og"), { recursive: true });
+  if (shareCards.some((c) => c.name.startsWith("fr/"))) mkdirSync(join(OUT, "assets/img/og/fr"), { recursive: true });
   const card = await context.newPage();
   await card.setViewportSize({ width: 1200, height: 630 });
   for (const c of shareCards) {
     const colour = LEVEL_COLOUR[c.level] || "#287a9e";
-    await card.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
+    await card.setContent(`<!doctype html><html lang="${c.lang || "en"}"><head><meta charset="utf-8"><style>
       @font-face { font-family: "Inter Fleet"; src: url("${BASE}/assets/fonts/inter-fleet.woff2") format("woff2"); font-weight: 100 900; }
       @font-face { font-family: "Lora"; font-style: italic; src: url("${BASE}/assets/fonts/lora-latin-italic.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2013-2026; }
       @font-face { font-family: "Lora"; font-style: italic; src: url("${BASE}/assets/fonts/lora-latin-ext-italic.woff2") format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF; }
@@ -440,7 +485,8 @@ const guideLink = (gp) => {
 const shareCards = [];   // { file (page in OUT), name (image), kicker, title, sub, subTr, level, alt }, drawn once the pages are written
 mkdirSync(join(OUT, "guides"), { recursive: true });
 const sitemap = [];
-let written = 0, soon = 0, wordPages = [], verbPages = [], cheatPage = null, featurePages = [];
+let written = 0, soon = 0, wordPages = [], verbPages = [], cheatPage = null, featurePages = [], writtenFr = 0, soonFr = 0;
+const sitemapFr = [];
 try {
   for (const u of units) {
     for (const kind of ["grammar", "culture"]) {
@@ -449,7 +495,10 @@ try {
       if (!r.main || !/doc-title/.test(r.main)) throw new Error(id + ": no guide rendered");
       const want = `${SITE}/guides/${id}.html`;
       if (r.canonical !== want) throw new Error(`${id}: canonical ${r.canonical}, expected ${want}`);
-      writeFileSync(join(OUT, "guides", id + ".html"), guidePage(r, id, !ready));
+      let out = guidePage(r, id, !ready);
+      // once out of beta (FR.md 3.5), the switch « FR » and the notice open the same guide in French, and hreflang links it
+      if (FR_PROMOTE) out = guideAlternates(edLinks(out, `/fr/guides/${id}.html`), id, ready && frReady.has(u.id), id);
+      writeFileSync(join(OUT, "guides", id + ".html"), out);
       if (ready) {
         written++; sitemap.push({ loc: want, lastmod: lastmod([`assets/data/turkish/${kind}/${u.id}.json`, "turkishguide.html"]) });
         const m = unitMeta.get(u.id), g = kind === "grammar";
@@ -570,6 +619,79 @@ ${courseCta({ title: "Practice it, one step at a time", text: "The course teache
       </ul>`
   }));
 
+  // ── the French edition (FR-PUBLISH, FR.md 3): its guides, index and hub, as above, under fr/ ──
+  if (FR_LIVE) {
+    const unitMetaFr = new Map();
+    indexFr.levels.forEach((lv) => lv.units.forEach((u, i) => unitMetaFr.set(u.id, { label: tf("common.unitLabel", { cefr: lv.cefr, num: i + 1 }), cefr: lv.cefr, num: i + 1,
+      level: lv.id, title: u.title, titleTr: u.titleTr, interlude: u.interlude, points: u.points || [] })));
+    const HOME_CRUMB_FR = [FRENCH.home, SITE + "/fr/"], GUIDES_CRUMB_FR = [FRENCH.guides, SITE + "/fr/turkishguide.html"];
+    // the frame: fr/turkishguide.html as pages.mjs wrote it (no footer line to the English word list, verbs and cheat sheet)
+    const guideSrcFr = readFileSync(join(FR, "turkishguide.html"), "utf8");
+    const guidePageFr = (r, id, noindex) => {
+      let t = setHead(guideSrcFr, { ...r, noindex });
+      t = swap(t, /<header id="rail"><\/header>/, `<header id="rail">${r.rail}</header>`, "#rail of the French guide");
+      t = swap(t, /<div id="main"><p class="loading">[^<]*<\/p><\/div>/, `<div id="main">${r.main}</div>`, "#main of the French guide");
+      t = swap(t, /\n\s*<noscript><p class="notice">[^<]*<\/p><\/noscript>/, "", "noscript of the French guide");
+      const trail = [HOME_CRUMB_FR, GUIDES_CRUMB_FR];
+      if (id) {
+        t = swap(t, /<body>/, `<body data-guide="${attr(id)}">`, "<body> of the French guide");
+        t = edLinks(t, `/guides/${id}.html`);   // the switch « EN »: the same guide in English, also while this one isn't in French yet
+        const m = /^(.+)-(grammar|culture)$/.exec(id), u = unitMetaFr.get(m[1]), g = m[2] === "grammar";
+        const name = g ? FRENCH.unit(u.label, u.title) : FRENCH.interlude(u.label, u.interlude), url = `${SITE}/fr/guides/${id}.html`;
+        trail.push([name, url]);
+        if (!noindex) t = addLd(t, frenchResourceLd(SITE, ld, { name, url, learningResourceType: g ? FRENCH.grammarType : FRENCH.cultureType,
+          educationalLevel: FRENCH.level(u.cefr), teaches: g ? u.points.map((p) => indexFr.points[p] && indexFr.points[p].label).filter(Boolean).join("; ") : FRENCH.culture }), "fr/" + id);
+        t = guideAlternates(t, id, !noindex && unitMeta.get(m[1]).ready, "fr/" + id);
+      }
+      if (!noindex) t = addLd(t, crumbs(trail), id ? "fr/" + id : "fr/turkishguide.html");
+      return t;
+    };
+    mkdirSync(join(FR, "guides"), { recursive: true });
+    for (const u of unitsFr) {
+      for (const kind of ["grammar", "culture"]) {
+        const id = `${u.id}-${kind}`, ready = u.status === "ready";
+        const r = await render(`/fr/turkishguide.html?id=${id}`, guideDone);
+        if (!r.main || !/doc-title/.test(r.main)) throw new Error("fr/" + id + ": no guide rendered");
+        const want = `${SITE}/fr/guides/${id}.html`;
+        if (r.canonical !== want) throw new Error(`fr/${id}: canonical ${r.canonical}, expected ${want}`);
+        if (!ready && !/class="soon-box"/.test(r.main)) throw new Error(`fr/${id}: not in French, but no « Bientôt disponible »`);
+        writeFileSync(join(FR, "guides", id + ".html"), guidePageFr(r, id, !ready));
+        if (ready) {
+          writtenFr++;
+          sitemapFr.push({ loc: want, lastmod: lastmod([`assets/data/turkish/fr/${kind}/${u.id}.json`, "fr/turkishguide.html"]), en: `${SITE}/guides/${id}.html` });
+          const m = unitMetaFr.get(u.id), g = kind === "grammar";
+          shareCards.push({ file: `fr/guides/${id}.html`, name: `fr/${id}`, lang: "fr", level: m.level, kicker: g ? FRENCH.card.grammar(m.cefr, m.num) : FRENCH.card.culture(m.label),
+            title: g ? m.title : m.interlude, sub: g ? m.titleTr : "", subTr: true, alt: g ? FRENCH.card.altGrammar(m.cefr, m.title) : FRENCH.card.altCulture(m.interlude) });
+        }
+        else soonFr++;
+      }
+    }
+    const ixFr = await render("/fr/turkishguide.html", guideDone);
+    if (ixFr.canonical !== SITE + "/fr/turkishguide.html") throw new Error(`fr/turkishguide.html: canonical ${ixFr.canonical}, expected ${SITE}/fr/turkishguide.html`);
+    writeFileSync(join(FR, "turkishguide.html"), guidePageFr(ixFr, null, false));
+
+    // the hub, as the English one: the path, and Today's first cards for a new visitor (the TYS and Conversations cards say
+    // « Bientôt disponible » while nothing of them is in French)
+    const hubFr = await render("/fr/turkish.html", () => !!document.querySelector("#levels details.level") && !!document.querySelector("#today .card.next h3") &&
+      Array.prototype.every.call(document.querySelectorAll("#levels details.level.has-content"), (d) => !!d.querySelector(".lvl-sum")));
+    if (hubFr.canonical !== SITE + "/fr/") throw new Error(`fr/turkish.html: canonical ${hubFr.canonical}, expected ${SITE}/fr/`);
+    const todayFr = await page.evaluate(() => ["#today .card.next", "#today .dlg-mini", "#today .tys-mini"].map((q) => {
+      const el = document.querySelector(q);
+      if (!el) throw new Error("no " + q + " in the French Today");
+      return el.outerHTML;
+    }).join("\n          "));
+    const levelsFr = spriteSvgs(hubFr.levels.replace(/<details\b[^>]*>/g, (t) => t.replace(/ open(?=[ >])/, "")), "dts");
+    for (const f of ["fr/turkish.html", "fr/index.html"]) {
+      let t = readFileSync(join(OUT, f), "utf8");
+      t = swap(t, /<nav class="lvl-nav" id="lvl-nav" aria-label="([^"]*)"><\/nav>/, `<nav class="lvl-nav" id="lvl-nav" aria-label="${attr(tf("hub.path.levels"))}">${hubFr.lvlNav}</nav>`, "#lvl-nav of the French hub");
+      t = swap(t, /<div id="levels"><\/div>/, `<div id="levels">${levelsFr}</div>`, "#levels of the French hub");
+      t = swap(t, /<div class="card next"><p class="eyebrow">[^<]*<\/p><\/div>/, todayFr, "Today's loading card of the French hub");
+      t = swap(t, /\n\s*<p class="notice" id="dt-home" hidden>[\s\S]*?<\/p>\n\s*<script>if \(\/\(\^\|\\\.\)gregoiremaillard[^<]*<\/script>/, "", "gregoiremaillard.com notice of the French hub");
+      writeFileSync(join(OUT, f), addLd(t, frenchHomeLd(SITE, ld), f));
+    }
+    shareCards.push({ file: null, fr: true, name: "daily-turkish-fr", lang: "fr", ...FRENCH.card.site, subTr: false });
+  }
+
   // ── share images: a 1200×630 card per guide and word-list page, and one for every other page ──
   shareCards.push({ file: null, name: "daily-turkish", kicker: "Turkish · A1 → C2", title: "A free Turkish course, from A1 to C2",
     sub: "Lessons, grammar guides and 1,000 flashcards", subTr: false, alt: "Daily Turkish · A free Turkish course, from A1 to C2" });
@@ -584,7 +706,7 @@ server.close();
 
 // ── share-image tags on every page (404 aside): its own card if it has one, else the site's ──
 const cardOf = new Map(shareCards.filter((c) => c.file).map((c) => [c.file, c]));
-const siteCard = shareCards.find((c) => !c.file);
+const siteCard = shareCards.find((c) => !c.file && !c.fr), siteCardFr = shareCards.find((c) => !c.file && c.fr) || siteCard;
 let tagged = 0;
 (function tag(dir, rel) {
   for (const name of readdirSync(dir)) {
@@ -593,7 +715,7 @@ let tagged = 0;
     if (!name.endsWith(".html") || r === "404.html") continue;
     const s = readFileSync(f, "utf8");
     if (/property="og:image"/.test(s)) continue;
-    const c = cardOf.get(r) || siteCard;
+    const c = cardOf.get(r) || (r.startsWith("fr/") ? siteCardFr : siteCard);
     writeFileSync(f, addLd(s, `<meta property="og:image" content="${SITE}/assets/img/og/${c.name}.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -613,7 +735,7 @@ let relinked = 0;
     if (statSync(f).isDirectory()) { if (name !== "assets") relink(f); continue; }
     if (!name.endsWith(".html")) continue;
     const s = readFileSync(f, "utf8");
-    let t = s.replace(/href="\/turkish\.html(?=["#])/g, 'href="/');
+    let t = s.replace(/href="\/turkish\.html(?=["#])/g, 'href="/').replace(/href="\/fr\/turkish\.html(?=["#])/g, 'href="/fr/');
     if (t !== s) relinked++;
     // SEO-9: the redirect for gregoiremaillard.com (dt-move) does nothing here, and the notes in the <style> blocks
     // are for whoever edits the pages, not for visitors and crawlers (Daily Turkmen's pages are left to its own script)
@@ -631,7 +753,31 @@ const head = [
   { loc: SITE + "/turkishculture.html", lastmod: lastmod(["turkishculture.html", "assets/data/turkish/timeline.json"]) },
   { loc: SITE + "/turkishprivacy.html", lastmod: lastmod(["turkishprivacy.html"]) }
 ];
-writeFileSync(join(OUT, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  head.concat(featurePages, sitemap, wordPages, verbPages, cheatPage ? [cheatPage] : []).map((x) => `  <url><loc>${text(x.loc)}</loc><lastmod>${x.lastmod}</lastmod></url>`).join("\n") + "\n</urlset>\n");
+// The French edition (FR-PUBLISH): its hub, index, privacy policy, flashcards and Culture page once they have French content
+// (until then they say « Bientôt disponible » and are noindex, FR.md 3.5) and every guide written in French; on each page
+// that exists in both editions, the hreflang alternates of the two (FR.md 3.2), as xhtml:link (Google's sitemap form of
+// hreflang), on the English entry and on the French one. The English entries keep their order; the French ones follow.
+const frHead = [];
+if (FR_LIVE) {
+  const frData = ["assets/data/turkish/fr/index.json", "assets/data/turkish/i18n/fr.json"];
+  frHead.push({ loc: SITE + "/fr/", lastmod: lastmod(["fr/turkish.html", ...frData]), en: SITE + "/" },
+    { loc: SITE + "/fr/turkishguide.html", lastmod: lastmod(["fr/turkishguide.html", ...frData]), en: SITE + "/turkishguide.html" });
+  if (indexFr.flashcards && indexFr.flashcards.count > 0) frHead.push({ loc: SITE + "/fr/turkishcards.html", lastmod: lastmod(["fr/turkishcards.html", ...frData]), en: SITE + "/turkishcards.html" });
+  if (indexFr.timeline && indexFr.regions) frHead.push({ loc: SITE + "/fr/turkishculture.html", lastmod: lastmod(["fr/turkishculture.html", "assets/data/turkish/fr/timeline.json"]), en: SITE + "/turkishculture.html" });
+  if (existsSync(join(FR, "turkishprivacy.html"))) frHead.push({ loc: SITE + "/fr/turkishprivacy.html", lastmod: lastmod(["fr/turkishprivacy.html"]), en: SITE + "/turkishprivacy.html" });
+  const enOf = new Map(head.concat(sitemap).map((x) => [x.loc, x]));
+  for (const x of frHead.concat(sitemapFr)) {
+    const en = enOf.get(x.en);
+    if (!en) throw new Error(`sitemap: ${x.loc} has no English twin ${x.en}`);
+    x.alts = en.alts = pair(x.en, x.loc);
+  }
+}
+const urls = head.concat(featurePages, sitemap, wordPages, verbPages, cheatPage ? [cheatPage] : [], frHead, sitemapFr);
+const xhtml = urls.some((x) => x.alts);
+writeFileSync(join(OUT, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"' +
+  (xhtml ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : "") + '>\n' +
+  urls.map((x) => `  <url><loc>${text(x.loc)}</loc><lastmod>${x.lastmod}</lastmod>` +
+    (x.alts ? x.alts.map(([l, h]) => `\n    <xhtml:link rel="alternate" hreflang="${l}" href="${text(h)}"/>`).join("") + "\n  " : "") + "</url>").join("\n") + "\n</urlset>\n");
 
+if (FR_LIVE) console.log(`turkish-static: French edition${FR_PROMOTE ? "" : " (beta: the English pages left as they are)"}: ${writtenFr} guide pages, ${soonFr} not in French yet (noindex), index and hub filled in, ${frHead.length + sitemapFr.length} French URLs in the sitemap`);
 console.log(`turkish-static: ${written} guide pages, ${soon} coming-soon pages (noindex), ${wordPages.length} word-list pages, ${verbPages.length} verb pages, the cheat sheet, 404 page, ${shareCards.length} share images on ${tagged} pages, links to /turkish.html made "/" in ${relinked} pages, index and hub filled in, ${featurePages.length} feature pages, llms.txt, sitemap with ${head.length + featurePages.length + sitemap.length + wordPages.length + verbPages.length + 1} URLs`);

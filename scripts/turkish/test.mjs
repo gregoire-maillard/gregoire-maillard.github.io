@@ -1312,7 +1312,10 @@ test("FR-BUILD-2: fr/turkish*.html as pages.mjs writes them: lang, head, noindex
     assert.match(fr, /^<!doctype html>\n<!--[^\n]*-->\n<html lang="fr">/, page);
     assert.ok(fr.includes(`<link rel="canonical" href="${addr}">`) && fr.includes(`<meta property="og:url" content="${addr}">`), `${page}: canonical and og:url ${addr}`);
     assert.ok(fr.includes('<meta property="og:locale" content="fr_FR" data-trk-ed>'), page);
-    assert.equal(/<meta name="robots" content="noindex"/.test(fr), !live || page === "turkishlesson.html" || (page === "turkishcards.html" && !PAGES_MJS.isLive(FR_STRINGS)), `${page}: noindex while _live is false`);
+    // noindex while not live; once live, the lessons (as in English) and a page with nothing in French yet (FR.md 3.5)
+    const soon = (page === "turkishcards.html" && !PAGES_MJS.frDeckSize()) || (page === "turkishculture.html" && !PAGES_MJS.frCultureReady());
+    assert.equal(/<meta name="robots" content="noindex"/.test(fr), !live || page === "turkishlesson.html" || soon, `${page}: noindex while _live is false, and once live while it has nothing in French`);
+    assert.equal(/<link rel="alternate" hreflang/.test(fr), !(live && soon), `${page}: hreflang, but not once live for a page with nothing in French`);
     assert.equal(/id="dt-move"|SEO-9: on gregoiremaillard\.com/.test(fr), live, `${page}: no move to dailyturkish.app while _live is false (FR.md 3.4)`);
     assert.match(fr, /<a class="at-tab at-set at-lang" href="\/turkish\w*\.html" hreflang="en" lang="en" aria-label="English version" title="English version" data-trk-ed="en">EN<\/a>/, `${page}: the switch « EN »`);
     assert.ok(fr.indexOf('class="at-tab at-set at-lang"') < fr.indexOf('class="at-tab at-set at-sis"'), `${page}: the switch comes before the Daily Turkmen mark`);
@@ -1320,12 +1323,68 @@ test("FR-BUILD-2: fr/turkish*.html as pages.mjs writes them: lang, head, noindex
     assert.match(fr, /<style data-trk-ed>[^\n]*\.at-wrap:has\(\.at-lang\)[^\n]*<\/style>/, `${page}: the header's rules with the switch`);
     const markup = PAGES_MJS.strip(fr).replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
     assert.ok(!/href="\/turkish(?!get|privacy|feedback)\w*\.html/.test(markup), `${page}: every course link goes to /fr/`);
-    if (/turkishprivacy\.html/.test(markup)) assert.match(markup, /href="\/turkishprivacy\.html" hreflang="en"/, `${page}: the privacy policy in English until fr/turkishprivacy.html exists`);
+    const frPrivacy = fs.existsSync(path.join(ROOT, "fr/turkishprivacy.html"));
+    if (/turkishprivacy\.html/.test(markup)) assert.match(markup, frPrivacy ? /href="\/fr\/turkishprivacy\.html"/ : /href="\/turkishprivacy\.html" hreflang="en"/, `${page}: the privacy policy in French once fr/turkishprivacy.html exists, else in English`);
+    if (page === "turkish.html") assert.ok(fr.includes(`privacy: "${frPrivacy ? "/fr" : ""}/turkishprivacy.html"`), "the hub's sign-up card links the privacy policy of its edition");
     // the English page: nothing of the French edition while it is in beta (3.5), and strip() gives it back from the French
     if (!PAGES_MJS.stateOf(FR_STRINGS).promote) assert.ok(!/data-trk-ed[\s=>]/.test(src), `${page}: the English page carries nothing of the French edition`);
   }
-  const extra = fs.readdirSync(path.join(ROOT, "fr")).filter(f => !(f in PAGES_MJS.EDITION_PAGES) && !/^(turkishprivacy|turkishfeedback)\.html$|^\.DS_Store$/.test(f));
+  const extra = fs.readdirSync(path.join(ROOT, "fr")).filter(f => !(f in PAGES_MJS.EDITION_PAGES) && !/^(turkishprivacy|turkishget|turkishfeedback)\.html$|^\.DS_Store$/.test(f));
   eqJ(extra, [], "fr/ holds only the generated pages");
+});
+test("FR-PUBLISH: once live, the French pages move gregoiremaillard.com visitors to the same page under dailyturkish.app/fr/ (FR.md 3.4)", () => {
+  if (!PAGES_MJS.isLive(FR_STRINGS)) return;
+  const pages = Object.keys(PAGES_MJS.EDITION_PAGES).map(p => "fr/" + p).concat(["fr/turkishprivacy.html"]);
+  const cases = [["/fr/turkish.html", "", "https://dailyturkish.app/fr/"], ["/fr/turkishguide.html", "?id=a1-u02-grammar", "https://dailyturkish.app/fr/guides/a1-u02-grammar.html"],
+                 ["/fr/turkishguide.html", "", "https://dailyturkish.app/fr/turkishguide.html"], ["/fr/turkishlesson.html", "?id=a1-u01-l02", "https://dailyturkish.app/fr/turkishlesson.html?id=a1-u01-l02"],
+                 ["/fr/turkishprivacy.html", "", "https://dailyturkish.app/fr/turkishprivacy.html"]];
+  for (const f of pages) {
+    const js = (fs.readFileSync(path.join(ROOT, f), "utf8").match(/<script id="dt-move">([\s\S]*?)<\/script>/) || [])[1];
+    assert.ok(js, `${f}: the move to dailyturkish.app`);
+    for (const [pathname, search, want] of cases) {
+      let went = null;
+      const store = {};
+      vm.runInNewContext(js, { location: { hostname: "gregoiremaillard.com", pathname, search, hash: "", replace: u => { went = u; } }, window: { localStorage: { getItem: k => store[k] || null } } });
+      assert.equal(went, want, `${f}: ${pathname}${search}`);
+      store["trk:v1:course"] = "{}"; went = null;
+      vm.runInNewContext(js, { location: { hostname: "gregoiremaillard.com", pathname, search, hash: "", replace: u => { went = u; } }, window: { localStorage: { getItem: k => store[k] || null } } });
+      assert.equal(went, null, `${f}: a learner with progress on gregoiremaillard.com stays`);
+    }
+  }
+});
+test("FR-PUBLISH: fr/turkishprivacy.html says what turkishprivacy.html says, in French (FR.md 4.1)", () => {
+  const f = path.join(ROOT, "fr/turkishprivacy.html");
+  if (!fs.existsSync(f)) return;
+  const fr = fs.readFileSync(f, "utf8"), en = fs.readFileSync(path.join(ROOT, "turkishprivacy.html"), "utf8");
+  assert.match(fr, /^<!doctype html>\n<!--[^\n]*-->\n<!--[^\n]*-->\n<html lang="fr">/);
+  for (const l of ["en", "fr", "x-default"]) assert.ok(fr.includes(`<link rel="alternate" hreflang="${l}" href="https://dailyturkish.app/${l === "fr" ? "fr/" : ""}turkishprivacy.html">`), l);
+  assert.ok(fr.includes('<link rel="canonical" href="https://dailyturkish.app/fr/turkishprivacy.html">'));
+  const count = (s, re) => (s.match(re) || []).length, body = s => s.slice(s.indexOf("<body>"));
+  assert.equal(count(body(fr), /<h2>/g), count(body(en), /<h2>/g), "the same sections");
+  assert.equal(count(body(fr), /<li>/g), count(body(en), /<li>/g), "the same points");
+  const day = (en.match(/Last updated (\d+) (\w+) (\d{4})/) || []).slice(1);
+  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const mois = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  assert.ok(fr.includes(`Mise à jour le ${day[0]} ${mois[months.indexOf(day[1])]} ${day[2]}`), "the same date");
+  // the same frame: the English head, but for the dt-move script, the language, title, description and the French links
+  const head = s => s.slice(s.indexOf("<!-- Google tag"), s.indexOf("<meta charset")) + s.slice(s.indexOf("<style>"), s.indexOf("</style>"));
+  assert.equal(head(fr).replace("      .other { font-size: 14px; margin: 0 0 20px; }\n", ""), head(en));
+  assert.ok(fr.includes('<a class="brand" href="/fr/turkish.html">') && fr.includes('<a href="/turkishprivacy.html" hreflang="en" lang="en">English version</a>'));
+  assert.ok(!/href="\/turkish(?!privacy)\w*\.html/.test(body(fr)), "links to the French course");
+});
+test("FR-PUBLISH: fr/turkishget.html opens the same app as turkishget.html, with its own QR code (FR.md 13.1)", () => {
+  const f = path.join(ROOT, "fr/turkishget.html");
+  if (!fs.existsSync(f)) return;
+  const fr = fs.readFileSync(f, "utf8"), getapp = fs.readFileSync(path.join(ROOT, "assets/js/turkish-getapp.js"), "utf8");
+  const id = getapp.match(/var APP_ID = "(\d+)"/)[1];
+  assert.match(fr, /<html lang="fr" data-ga-page="get">/);
+  assert.match(fr, /<meta name="robots" content="noindex">/);
+  assert.ok(!/<script[^>]*src="[^"]*turkish-getapp\.js/.test(fr), "turkish-getapp.js does nothing on French pages, so the page doesn't load it");
+  const stores = [...fr.matchAll(/https:\/\/apps\.apple\.com\/app\/id(\d+)/g)].map(m => m[1]);
+  assert.ok(stores.length >= 3 && stores.every(x => x === id), `every App Store link is id${id}, as APP_ID in turkish-getapp.js`);
+  const qr = fr.match(/<path d="(M[^"]+)" fill="#151A23"\/>/);
+  assert.ok(qr && /^(M\d+ \d+h\d+v1h-\d+z)+$/.test(qr[1]) && qr[1] !== getapp.match(/var QR_PATH = "([^"]+)"/)[1], "a QR code of its own (dailyturkish.app/fr/get/)");
+  assert.ok(fr.includes('href="https://dailyturkish.app/fr/"'), "« Ou continue sur le site »: the French hub");
 });
 test("FR-BUILD-2: once live (preview), the English pages get the switch « FR », hreflang, the notice, the hub's redirect and the same header rules", () => {
   const en = PAGES_MJS.readStrings("en"), fr = PAGES_MJS.readStrings("fr");

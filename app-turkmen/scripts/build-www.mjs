@@ -24,7 +24,8 @@
 //     line (every line scripts/turkmen/pages.mjs marks data-tkm-ed, TM-FR.md 3.3 and 4.5), and gives the English hub a
 //     redirect of its own, to fr/ when the stored edition (localStorage tkm:v1:edition, the website's key) is French;
 //   - leaves out the header's Daily Turkish mark and sends the other links to Daily Turkish to
-//     https://dailyturkish.app/ (they open in Safari), as the mirror does;
+//     https://dailyturkish.app/ (they open in Safari), as the mirror does; the French pages' to its French edition,
+//     https://dailyturkish.app/fr/ (since Daily Turkish's FR-PUBLISH, turkish/FR.md 3.3);
 //   - leaves out the invitations to get the app (GETAPP-TK): the script assets/js/turkmen-getapp.js (not in FILES)
 //     and the About slot #getapp-about, and fails if an App Store link is left;
 //   - says "on this iPhone" where the pages say "in this browser";
@@ -130,7 +131,7 @@ const TEA_ABOUT = /<h2>(?:Support|Soutenir) Daily Turkmen<\/h2>[\s\S]*?buymeacof
 // No invitation to get the app inside the app (GETAPP-TK): assets/js/turkmen-getapp.js is not in FILES.
 const GETAPP = /\s*<script defer src="\/assets\/js\/turkmen-getapp\.js"><\/script>/;
 const GETAPP_ABOUT = /\s*<div id="getapp-about"><\/div>(?:<!--[\s\S]*?-->)?/;
-const SISTER = /\s*<a class="at-tab at-set at-sis" href="\/turkish\.html"[^>]*>[\s\S]*?<\/a>/;   // the header's Daily Turkish mark
+const SISTER = /\s*<a class="at-tab at-set at-sis" href="(?:\/fr)?\/turkish\.html"[^>]*>[\s\S]*?<\/a>/;   // the header's Daily Turkish mark (/fr/ on French pages)
 // The French edition's lines (pages.mjs writes each on its own line, marked data-tkm-ed; TM-FR.md 4.5): none while
 // fr.json's "_live" is false, the switch, hreflang, the notice and the hub's redirect once it is true.
 const EDITION = /^[ \t]*<[^\n]*\sdata-tkm-ed(?:[\s=>])[^\n]*\n/gm;
@@ -176,7 +177,8 @@ for (const ed of EDITIONS) for (const page of PAGES) {
   }
   html = html.replace(TEA_FOOT, "").replace(TEA_ABOUT, "").replace(SISTER, "").replace(GETAPP, "").replace(GETAPP_ABOUT, "").replace(EDITION, "");
   // Daily Turkish is another site here: its links open dailyturkish.app in Safari.
-  html = html.replace(/href="\/turkish\.html"/g, 'href="https://dailyturkish.app/"').replace(/href="\/turkish([a-z]+)\.html/g, 'href="https://dailyturkish.app/turkish$1.html');
+  html = html.replace(/href="\/fr\/turkish\.html"/g, 'href="https://dailyturkish.app/fr/"').replace(/href="\/fr\/turkish([a-z]+)\.html/g, 'href="https://dailyturkish.app/fr/turkish$1.html')
+    .replace(/href="\/turkish\.html"/g, 'href="https://dailyturkish.app/"').replace(/href="\/turkish([a-z]+)\.html/g, 'href="https://dailyturkish.app/turkish$1.html');
   // Progress lives on the phone.
   if (page === "index.html") html = ed.fr ? edit(name, html, FR_TEXT.storage[0], FR_TEXT.storage[1])
     : edit(page, html, "in this browser's storage only, and clearing your browsing data erases it", "on this iPhone only, and deleting the app erases it");

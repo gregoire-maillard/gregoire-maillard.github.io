@@ -13,9 +13,27 @@
     const diff = Math.round((mondayOf(date) - mondayOf(parseISO(startISO))) / DAY);
     return Math.max(0, Math.floor(diff / 7));
   }
-  function weekInfo(abs, plan) {
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  /** Where a Monday sits in its calendar month: { wom (0-based), nWeeks (4 or 5), month, year, monthName }.
+      A week belongs to the month its Monday is in. */
+  function monthWeek(date) {
+    const mon = mondayOf(date), y = mon.getFullYear(), m = mon.getMonth();
+    const first = new Date(y, m, 1); first.setDate(1 + (8 - first.getDay()) % 7);          // first Monday of the month
+    let n = 0; for (const d = new Date(first); d.getMonth() === m; d.setDate(d.getDate() + 7)) n++;
+    return { wom: Math.round((mon - first) / DAY / 7), nWeeks: n, month: m, year: y, monthName: MONTHS[m], monday: mon };
+  }
+  /** Week info for absolute week `abs` since the start date. Program months are calendar months:
+      week 1 Base, 2 Build, 3 Push, last week Easy (a 5-week month gets a second Build week).
+      block = calendar months since the start month (picks the exercise rotation). */
+  function weekInfo(abs, plan, startISO) {
     const len = plan.weeks.length;
-    return { abs, block: Math.floor(abs / len), wib: abs % len, cfg: plan.weeks[abs % len] };
+    if (!startISO) return { abs, block: Math.floor(abs / len), wib: abs % len, wom: abs % len, nWeeks: len, monthName: 'Month ' + (Math.floor(abs / len) + 1), cfg: plan.weeks[abs % len] };
+    const start = mondayOf(parseISO(startISO)), mon = new Date(start); mon.setDate(mon.getDate() + abs * 7);
+    const mw = monthWeek(mon), s0 = monthWeek(start);
+    const map = mw.nWeeks === 5 ? [0, 1, 1, 2, 3] : [0, 1, 2, 3];
+    const wib = Math.min(len - 1, map[mw.wom] != null ? map[mw.wom] : len - 1);
+    const block = Math.max(0, (mw.year * 12 + mw.month) - (s0.year * 12 + s0.month));
+    return { abs, block, wib, wom: mw.wom, nWeeks: mw.nWeeks, monthName: mw.monthName, year: mw.year, cfg: plan.weeks[wib] };
   }
 
   function exerciseFor(slot, block, swaps) {
@@ -44,6 +62,6 @@
     return { warm, work, cool, total: warm + work + cool, items };
   }
 
-  const api = { DAY, mondayOf, isoDate, parseISO, weekIndex, weekInfo, exerciseFor, setsFor, exerciseTime, sessionTime };
+  const api = { DAY, MONTHS, monthWeek, mondayOf, isoDate, parseISO, weekIndex, weekInfo, exerciseFor, setsFor, exerciseTime, sessionTime };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.GymCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

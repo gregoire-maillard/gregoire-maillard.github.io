@@ -487,14 +487,16 @@ ${courseCta({ title: "Practice it, one step at a time", text: "The course teache
 await browser.close();
 server.close();
 
-// ── the links to Daily Turkish: its hub is "/" on dailyturkish.app, its other pages keep their names there ──
+// ── the links to Daily Turkish: its hub is "/" on dailyturkish.app, its other pages keep their names there; the French
+// pages link its French edition (/fr/turkish.html → https://dailyturkish.app/fr/, turkish/FR.md 3.3) ──
 let relinked = 0;
 (function relink(dir) {
   for (const name of readdirSync(dir)) {
     const f = join(dir, name);
     if (statSync(f).isDirectory()) { relink(f); continue; }
     if (!name.endsWith(".html")) continue;
-    const s = readFileSync(f, "utf8"), t = s.replace(/href="\/turkish\.html(?=["#])/g, 'href="https://dailyturkish.app/').replace(/href="\/turkish/g, 'href="https://dailyturkish.app/turkish');
+    const s = readFileSync(f, "utf8"), t = s.replace(/href="\/fr\/turkish\.html(?=["#])/g, 'href="https://dailyturkish.app/fr/').replace(/href="\/fr\/turkish/g, 'href="https://dailyturkish.app/fr/turkish')
+      .replace(/href="\/turkish\.html(?=["#])/g, 'href="https://dailyturkish.app/').replace(/href="\/turkish/g, 'href="https://dailyturkish.app/turkish');
     if (t !== s) { writeFileSync(f, t); relinked++; }
   }
 })(TM);

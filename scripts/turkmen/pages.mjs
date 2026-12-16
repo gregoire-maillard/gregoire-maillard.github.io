@@ -64,8 +64,13 @@ const G = makePages({
   frLinks: src => {
     // the privacy policy is English until FR-PUBLISH writes turkmen/fr/privacy.html (4.2): link the English one meanwhile
     if (!fs.existsSync(path.join(FR_DIR, "privacy.html"))) src = src.replace(/href="privacy\.html"/g, 'href="../privacy.html" hreflang="en"');
+    // Daily Turkish (the header's mark, About, My Profile): its French edition since its FR-PUBLISH (turkish/FR.md 3.3),
+    // /fr/turkish.html here, https://dailyturkish.app/fr/ on dailyturkmen.app (scripts/turkmen/static.mjs)
+    src = src.replace(/href="\/turkish\.html(?=["#])/g, 'href="/fr/turkish.html');
     return src;
   },
+  // what a French page must not keep (--check): a link to the English edition of Daily Turkish
+  frForbid: [[/href="\/turkish\.html/, "a link to Daily Turkish in English (turkish/FR.md 3.3: its French edition)"]],
   frHead: src => {
     // the share image with French words on it (FR-PUBLISH, 3.2), once it is in the repo
     if (fs.existsSync(path.join(ROOT, "assets/img/daily-turkmen-share-fr.png"))) src = src.replace(/(<meta property="og:image" content="[^"]*\/daily-turkmen-share)(\.png")/, "$1-fr$2");

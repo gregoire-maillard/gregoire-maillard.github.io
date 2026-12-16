@@ -7,8 +7,9 @@
    - schemes   : reps (or seconds, for holds) + level for each set, per week of the month
                  (compound lifts, isolation moves, bodyweight moves)
    - sessions  : Upper / Lower / Full body / Abs → their exercises.
-                 An exercise slot's `rotation` lists one exercise per month
-                 (month 1 = weeks 1–4, month 2 = weeks 5–8, month 3 = 9–12, then it loops).
+                 An exercise slot's `rotation` lists one exercise per calendar month
+                 (1st month of the program, 2nd month, 3rd month, then it loops).
+   A week belongs to the month its Monday is in.
    - exercises : name, type, animation (see moves.js), muscles to highlight, cues, alternatives
    Muscles you can highlight: chest, back, lowerBack, shoulders, biceps, triceps, abs,
    glutes, quads, hamstrings, calves, hipFlexors.
@@ -26,7 +27,8 @@ window.GYM_PLAN = {
     B: { name: 'Bodyweight', hint: 'No weight — use the assisted machine if needed' }
   },
 
-  // A month = 4 weeks. Each week lists the sets as [reps, level].
+  // Weeks of each calendar month: 1 Base, 2 Build, 3 Push, last week Easy (5-week months get a second Build week).
+  // Each week lists the sets as [reps, level].
   weeks: [
     { name: 'Base' },
     { name: 'Build' },
