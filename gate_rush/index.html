@@ -179,6 +179,8 @@
   #intro.gone { opacity: 0; }
   #intro .to { font-family: var(--head); font-weight: 800; font-size: 18px; margin: 4px 0; }
   #intro .go { font-size: 13px; color: #3a3a3f; }
+  #intro .rivalLine { display: flex; gap: 6px; align-items: center; justify-content: center; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12.5px; color: #3a3a3f; }
+  #intro .rivalLine .ico { color: #ff9f1c; flex: none; font-size: 15px; }
   #floats { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
   .float { position: absolute; transform: translate(-50%, -50%); font-family: var(--head); font-size: 15px; font-weight: 800; white-space: nowrap; animation: floatUp 1.2s ease-out forwards; }
   .float.say { background: #fff; color: var(--ink); border-radius: 999px; padding: 5px 11px; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
@@ -267,6 +269,8 @@
   .scTop b { font-family: var(--head); font-weight: 800; font-size: 22px; line-height: 1.1; display: inline-flex; align-items: center; gap: 4px; }
   .scTop b .ico { font-size: 18px; stroke-width: 2.8; color: #ff4d5e; }
   .scTop .r { text-align: right; }
+  .scTop .m { text-align: center; }
+  .scTop .m b .ico { color: #ff9f1c; stroke-width: 2.2; }
   .scTop .r b span { font-size: 13px; font-weight: 700; margin-left: 4px; }
   .scBar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 11px 0 5px; }
   .scBar span { height: 8px; border-radius: 8px; background: rgba(255,255,255,.18); overflow: hidden; display: block; }
@@ -284,6 +288,7 @@
   .diffTag.Medium { background: #fff4d6; color: #8a5a00; }
   .diffTag.Hard { background: #ffe6d9; color: #b23c00; }
   .diffTag.Expert { background: #fde2e4; color: #b0001e; }
+  .diffTag.Legend { background: #efe3ff; color: #6a1fb0; }
   .passTop.locked .diffTag { filter: grayscale(1); opacity: .6; }
   #introAp .diffTag { white-space: nowrap; text-transform: none; }
   .passRoute { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 10px 0 12px; }
@@ -420,6 +425,12 @@
   .rankRow.me em small { color: #b8b8bd; }
   .rankGap { text-align: center; color: #a1a1a6; font-weight: 800; letter-spacing: .3em; line-height: .6; }
   .rankNote { font-size: 13px; color: #4a4a50; margin: 12px 0 0; line-height: 1.45; }
+  .misSub { font-size: 12.5px; color: #4a4a50; margin: 4px 2px 0; line-height: 1.4; text-align: left; }
+  .hbMis { display: grid; grid-template-columns: 20px 1fr auto; gap: 8px; align-items: center; padding: 5px 4px; font-size: 12.5px; line-height: 1.25; }
+  .hbMis .ico { font-size: 15px; color: #ff9f1c; }
+  .hbMis em { font-style: normal; font-family: var(--head); font-weight: 800; font-size: 12px; color: #c9c9cf; white-space: nowrap; }
+  .hbMis.done { color: #8e8e93; text-decoration: line-through; }
+  .hbMis.done .ico { color: #34c759; }
   .nickRow { display: flex; gap: 8px; margin-top: 12px; }
   .nickRow input {
     flex: 1; min-width: 0; font-family: var(--head); font-weight: 800; font-size: 16px; color: var(--ink);
@@ -427,6 +438,12 @@
   }
   .nickRow input:focus { box-shadow: inset 0 0 0 1.5px var(--ink); }
   .nickRow .btn { padding: 12px 18px; }
+  .acctForm { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .acctForm input { font-family: var(--head); font-weight: 800; font-size: 16px; color: var(--ink); border: 0; border-radius: 999px; background: var(--soft); padding: 12px 16px; outline: none; }
+  .acctForm input:focus { box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .acctRow { display: flex; justify-content: flex-start; margin-top: 8px; }
+  .linkBtn { border: 0; background: none; color: var(--red); font-family: var(--head); font-weight: 800; font-size: 13px; padding: 10px 2px 0; cursor: pointer; display: block; }
+  #nickForm.hidden { display: none; }
   .winRank { font-size: 13px; color: #3a3a3f; margin: 10px 0 0; display: flex; align-items: center; justify-content: center; gap: 6px; }
   .winRank .ico { color: var(--red); font-size: 16px; }
   .xpbar { height: 5px; background: rgba(255,255,255,.18); border-radius: 5px; margin: 10px 0 5px; overflow: hidden; position: relative; z-index: 1; }
@@ -550,6 +567,7 @@
     <button id="statusCard" class="statusCard" aria-label="Status details">
       <div class="scTop">
         <div><small>Status</small><b><span id="scTier">Member</span><span data-icon="chevR"></span></b></div>
+        <div class="m" title="Days in a row you caught a flight"><small>Streak</small><b><span data-icon="flame"></span><span id="scStreak">0</span></b></div>
         <div class="r"><small>Balance</small><b><span id="homeBal" style="font-size:inherit;margin:0;font-weight:800">0</span><span>pts</span></b></div>
       </div>
       <div class="scBar" id="scBar"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
@@ -587,7 +605,7 @@
       <button id="crewBtn"><span data-icon="group"></span>Crew</button>
       <button id="shopBtn"><span data-icon="shopbag"></span>Shop</button>
       <button id="rankBtn"><span data-icon="podium"></span>Ranking</button>
-      <button id="achBtn"><span data-icon="trophy"></span>Missions</button>
+      <button id="achBtn"><span data-icon="trophy"></span>Trophies</button>
     </nav>
   </div>
 </div>
@@ -603,7 +621,7 @@
 <div id="tiers" class="overlay modal hidden">
   <div class="card">
     <div class="big">Status</div>
-    <p class="sub">Every flight earns XP. Longer flights earn more, and so do the points you collect.</p>
+    <p class="sub">Every flight earns XP: longer flights earn more, and so do the points you collect. Each status also needs as many lifetime AEO points, the score on the leaderboard: 25,000 for 25K, 50,000 for 50K, 100,000 for Super Elite.</p>
     <div id="tierList" class="list"></div>
     <div class="row-btns"><button id="tiersClose" class="btn wide">Got it</button></div>
   </div>
@@ -611,10 +629,7 @@
 
 <div id="achs" class="overlay modal hidden">
   <div class="card">
-    <div class="big">Missions</div>
-    <div class="label" id="misSub"></div>
-    <div id="misList" class="list"></div>
-    <div class="big" style="margin-top:22px">Achievements</div>
+    <div class="big">Achievements</div>
     <div class="label" id="achCount">0 of 19</div>
     <div id="achList" class="list"></div>
     <div class="row-btns"><button id="achClose" class="btn wide">Close</button></div>
@@ -643,6 +658,10 @@
       <input id="nickInput" maxlength="16" placeholder="Your nickname" aria-label="Nickname" enterkeyhint="done" spellcheck="false">
       <button id="nickSave" class="btn red" type="submit">Save</button>
     </form>
+    <div class="sect">Today’s missions</div>
+    <p class="misSub" id="misSub"></p>
+    <div id="misList" class="list"></div>
+    <div id="acctBox"></div>
     <div class="row-btns"><button id="rankClose" class="btn wide" type="button">Close</button></div>
   </div>
 </div>
@@ -794,6 +813,33 @@
       pieces: [['sakura', 3], ['vending', 2], ['woodbench', 1]],
       mix: { small1: 1.4, small2: 2.55, row3: 2, trams: 2.7, walkers: 1.6, trolley: 1.45, buggy: 1.8, movingTram: 1.7, big: 0.92 },
       crowd: { families: true, scrubbers: true, walk: [0.9, 1.65] } },
+    { code: 'CMN', city: 'Casablanca', airport: 'Casablanca Mohammed V', welcome: 'MARHABA  ·  BIENVENUE À CASABLANCA  ·  WELCOME', to: 'YUL', toCity: 'Montréal', gate: 'B14', km: 5790,
+      price: 1100, blurb: 'Zellige tiles, brass lanterns and mint tea.',
+      len: 760, time: 56, speed: [12.7, 17.1], gap: [0.65, 0.95], diff: 'Expert', pts: 4,
+      gateWord: (g) => `PORTE ${g}  ·  GATE`, gatesWord: (r) => `PORTES ${r}  ·  GATES`, lanterns: '#f2b134', wood: true,
+      theme: { floor: ['#f3ecdf', '#eadfcc'], side: '#b9874f', accent: '#006233', wall: '#f4ead8', signBg: '#006233', signFg: '#ffffff', fog: '#efe3cf' },
+      outside: { ground: '#8a7a64', line: '#e9c46a', palms: true, minaret: true },
+      pieces: [['zellige', 3], ['palm', 3], ['mintTea', 2], ['archway', 2]],
+      mix: { small1: 1.3, small2: 2.6, row3: 2.1, trams: 2.8, walkers: 1.65, trolley: 1.5, buggy: 1.85, movingTram: 1.75, big: 0.95 },
+      crowd: { families: true, scrubbers: true, walk: [0.9, 1.7] } },
+    { code: 'PVG', city: 'Shanghai', airport: 'Shanghai Pudong', welcome: 'WELCOME TO SHANGHAI PUDONG', to: 'YVR', toCity: 'Vancouver', gate: 'D72', km: 9060,
+      price: 1400, blurb: 'Bamboo, dumplings and the Pudong skyline.',
+      len: 780, time: 56, speed: [13, 17.5], gap: [0.63, 0.93], diff: 'Legend', pts: 5,
+      gateWord: (g) => `GATE ${g}`, lightBands: true, pieceChance: 0.4,
+      theme: { floor: ['#eef0f3', '#e2e6ea'], side: '#8fa3b5', accent: '#c8102e', wall: '#e9edf2', signBg: '#0d2a4a', signFg: '#ffffff', fog: '#dfe3ea' },
+      outside: { ground: '#5b626c', line: '#e9c46a', pudong: true },
+      pieces: [['bamboo', 3], ['dumpling', 2], ['lion', 2], ['maglev', 1.5]],
+      mix: { small1: 1.2, small2: 2.65, row3: 2.2, trams: 2.9, walkers: 1.7, trolley: 1.55, buggy: 1.9, movingTram: 1.8, big: 1.0 },
+      crowd: { families: true, scrubbers: true, walk: [0.95, 1.75] } },
+    { code: 'IKA', city: 'Tehran', airport: 'Tehran Imam Khomeini', welcome: 'KHOSH AMADID  ·  WELCOME TO TEHRAN', to: 'YYZ', toCity: 'Toronto', gate: 'A21', km: 9890,
+      price: 1700, blurb: 'Turquoise tiles, Persian carpets and pomegranates.',
+      len: 800, time: 56, speed: [13.3, 17.9], gap: [0.61, 0.9], diff: 'Legend', pts: 5,
+      gateWord: (g) => `GATE ${g}`, lanterns: '#2bb3c0', pieceChance: 0.4,
+      theme: { floor: ['#f1ebe0', '#e6dccb'], side: '#2a9d8f', accent: '#0f7c8c', wall: '#f2e8d8', signBg: '#0f5c6e', signFg: '#ffffff', fog: '#e8e2d6' },
+      outside: { ground: '#7d7266', line: '#e9c46a', azadi: true, damavand: true },
+      pieces: [['tilewall', 3], ['carpet', 3], ['pomegranate', 2], ['samovar', 2]],
+      mix: { small1: 1.1, small2: 2.7, row3: 2.3, trams: 3.0, walkers: 1.75, trolley: 1.6, buggy: 1.95, movingTram: 1.85, big: 1.05 },
+      crowd: { families: true, scrubbers: true, walk: [1.0, 1.8] } },
   ];
   const FREE = ['YUL', 'YYZ', 'YVR', 'YYC'];          // open from the start; the others are bought with AEO points
   // Online leaderboard (Supabase). Leave empty and the leaderboard stays local until it is switched on.
@@ -831,12 +877,12 @@
   ];
 
   const TIERS = [
-    { name: 'Member',      xp: 0,    perk: 'Welcome aboard!' },
-    { name: '25K',         xp: 200,  perk: '+5 s on every boarding clock' },
-    { name: '35K',         xp: 600,  perk: 'Your reward bar fills faster' },
-    { name: '50K',         xp: 1200, perk: 'Start every flight with an amenity kit' },
-    { name: '75K',         xp: 2000, perk: 'Partner products are worth double' },
-    { name: 'Super Elite', xp: 3000, perk: 'Golden luggage and another +5 s' },
+    { name: 'Member',      xp: 0,    pts: 0,      perk: 'Welcome aboard!' },
+    { name: '25K',         xp: 200, pts: 25000,  perk: '+5 s on every boarding clock' },
+    { name: '35K',         xp: 600, pts: 35000,  perk: 'Your reward bar fills faster' },
+    { name: '50K',         xp: 1200, pts: 50000, perk: 'Start every flight with an amenity kit' },
+    { name: '75K',         xp: 2000, pts: 75000, perk: 'Partner products are worth double' },
+    { name: 'Super Elite', xp: 3000, pts: 100000, perk: 'Golden luggage and another +5 s' },
   ];
 
   const CHARACTERS = [
@@ -860,10 +906,10 @@
 
   const TUTORIAL = [
     { art: [['move', 'ink']], title: 'Swipe to move', touch: 'You run on your own. Swipe left or right to change lanes, up to jump over barriers, down to roll under them.', kbd: 'You run on your own. ← → (or A, D) change lanes, ↑ (or W) jumps over barriers, ↓ (or S) rolls under them.' },
-    { art: [['wine', 'LCBO'], ['coffee', 'Starbucks'], ['car', 'Uber']], title: 'Earn with partners', touch: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… They fill your reward bar: when it’s full, tap the reward to use it. Harder airports pay up to 4× points. Back home, spend your points on new airports and boosts.', kbd: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… They fill your reward bar: when it’s full, press Space to use the reward. Harder airports pay up to 4× points. Back home, spend your points on new airports and boosts.' },
+    { art: [['wine', 'LCBO'], ['coffee', 'Starbucks'], ['car', 'Uber']], title: 'Earn with partners', touch: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… They fill your reward bar: when it’s full, tap the reward to use it. Harder airports pay up to 5× points. Back home, spend your points on new airports and boosts.', kbd: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… They fill your reward bar: when it’s full, press Space to use the reward. Harder airports pay up to 5× points. Back home, spend your points on new airports and boosts.' },
     { art: [['magnet', 'red'], ['sneaker', 'ink'], ['double', 'ink']], title: 'Grab power-ups', touch: 'Magnets pull products in, Super Sneakers jump higher, 2× doubles your points. Run up the yellow belt loaders to surf on the shuttle roofs!', kbd: 'Magnets pull products in, Super Sneakers jump higher, 2× doubles your points. Run up the yellow belt loaders to surf on the shuttle roofs!' },
     { art: [['bag', 'red']], title: 'Watch your bag', touch: 'Traffic can snag the bag you pull behind you. Lost & found drops it further ahead: grab it, you can’t board without it!', kbd: 'Traffic can snag the bag you pull behind you. Lost & found drops it further ahead: grab it, you can’t board without it!' },
-    { art: [['clock', 'ink'], ['leaf', 'red']], title: 'Catch your flight', touch: 'Reach your gate before boarding closes. Each bump costs seconds, two in a row and security stops you. Take the stairs up to the Maple Leaf Lounge to skip the crowds, and listen for announcements: delays, gate changes, power cuts…', kbd: 'Reach your gate before boarding closes. Each bump costs seconds, two in a row and security stops you. Take the stairs up to the Maple Leaf Lounge to skip the crowds, and listen for announcements: delays, gate changes, power cuts…' },
+    { art: [['clock', 'ink'], ['leaf', 'red']], title: 'Catch your flight', touch: 'Reach your gate before boarding closes. Each bump costs seconds, two in a row and security stops you. Take the stairs up to the Maple Leaf Lounge to skip the crowds, and listen for announcements: delays, gate changes, power cuts… A rival passenger races you to the gate: beat them without a single slip for bonus points.', kbd: 'Reach your gate before boarding closes. Each bump costs seconds, two in a row and security stops you. Take the stairs up to the Maple Leaf Lounge to skip the crowds, and listen for announcements: delays, gate changes, power cuts… A rival passenger races you to the gate: beat them without a single slip for bonus points.' },
   ];
 
   /* =====================================================================
@@ -941,6 +987,10 @@
     crash: ['M12 2.8l1.9 5.1 5.3-2.1-2.5 5 4.9 2.3-5.3 1.5 1.5 5.3-4.5-3.1L12 21.2l-1.3-5.2-4.5 3.1 1.5-5.3-5.3-1.5 4.9-2.3-2.5-5 5.3 2.1z'],
     shuttle: [R(5, 3, 14, 15.5, 3), 'M5 10.5h14', 'M8 14.5h.1M16 14.5h.1', 'M7.5 18.5v2M16.5 18.5v2'],
     bolt: ['M13.5 2.5L5.5 13.5h6l-1 8 8-11h-6z'],
+    cloud: ['M7 18.5h10a4 4 0 0 0 .6-8 5.6 5.6 0 0 0-10.8 1.4A3.4 3.4 0 0 0 7 18.5z'],
+    drop: ['M12 3.5c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z'],
+    music: ['M9 18V6l10-2.2V16', C(6.6, 18, 2.4), C(16.6, 16, 2.4)],
+    flame: ['M12 2.8c.9 3.3 4.8 5.2 4.8 10a4.8 4.8 0 0 1-9.6 0c0-2.2 1.1-3.6 2.2-4.6.2 1.7 1 2.8 2.1 3C10.9 8.7 11.3 5.6 12 2.8z'],
     podium: ['M9 20.5V9.5h6v11', 'M3 20.5V13.5h6M15 20.5v-9h6v9', 'M2 20.5h20', 'M12 3.2l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z'],
     globe: ['M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0', 'M3.6 9h16.8M3.6 15h16.8', 'M12 3c-3 3.4-3 14.6 0 18M12 3c3 3.4 3 14.6 0 18'],
   });
@@ -965,7 +1015,7 @@
     try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch (e) { return {}; }
   })());
   if (!save.best || typeof save.best !== 'object') save.best = {};
-  save.stats = Object.assign({ items: {}, rewards: 0, bags: 0, crew: [] }, save.stats || {});
+  save.stats = Object.assign({ items: {}, rewards: 0, bags: 0, crew: [], caught: 0, km: 0, rivals: 0, roofs: 0, lounges: 0 }, save.stats || {});
   if (typeof save.stats.pts !== 'number') save.stats.pts = save.balance;       // AEO points earned over all flights
   if (!Array.isArray(save.owned)) save.owned = [...FREE, ...(save.unlocked >= 4 ? ['LHR'] : [])];
   for (const c of FREE) if (!save.owned.includes(c)) save.owned.push(c);
@@ -974,12 +1024,32 @@
   if (!(save.sel >= 0 && save.sel < ROUTE.length)) save.sel = 0;
   const owns = (i) => save.owned.includes(ROUTE[i].code);
   const nextOwned = (i) => { for (let k = 1; k <= ROUTE.length; k++) { const j = (i + k) % ROUTE.length; if (owns(j)) return j; } return i; };
+  // After a flight you catch, the next one leaves from where you landed (or from another airport you own)
+  function nextAfterWin(i) {
+    const dest = ROUTE.findIndex((r) => r.code === ROUTE[i].to);
+    if (dest >= 0 && dest !== i && owns(dest)) return dest;
+    const others = ROUTE.map((_, j) => j).filter((j) => j !== i && owns(j));
+    return others.length ? pick(others) : i;
+  }
   save.ach = save.ach || {};
   if (!CHARACTERS.some((c) => c.id === save.char)) save.char = 'standby';
-  const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* storage unavailable */ } };
+  let onPersist = null;          // the online account syncs after each save
+  const persist = () => { save.t = Date.now(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* storage unavailable */ } if (onPersist) onPersist(); };
   let saveDirty = false;
 
-  const tierIdx = (xp = save.xp) => { let i = 0; TIERS.forEach((t, k) => { if (xp >= t.xp) i = k; }); return i; };
+  // A status needs its XP and as many lifetime AEO points (your leaderboard score): 25,000 for 25K, and so on
+  const tierIdx = (xp = save.xp, pts = save.stats.pts) => { let i = 0; TIERS.forEach((t, k) => { if (xp >= t.xp && pts >= (t.pts || 0)) i = k; }); return i; };
+  const tierFrac = (a, b) => Math.min(clamp((save.xp - a.xp) / (b.xp - a.xp), 0, 1), clamp((save.stats.pts - a.pts) / (b.pts - a.pts), 0, 1));
+  function tierGap(next) {
+    const parts = [];
+    if (save.xp < next.xp) parts.push(`${(next.xp - save.xp).toLocaleString('en-CA')} XP`);
+    if (save.stats.pts < next.pts) parts.push(`${(next.pts - save.stats.pts).toLocaleString('en-CA')} pts`);
+    return parts.join(' + ');
+  }
+  // Calendar days in the player's own time zone, for the daily missions and the streak
+  const dayKey = (off = 0) => { const d = new Date(); d.setDate(d.getDate() + off); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  save.streak = Object.assign({ n: 0, best: 0, last: '' }, save.streak || {});
+  const streakNow = () => (save.streak.last === dayKey() || save.streak.last === dayKey(-1) ? save.streak.n : 0);
   const perk = {
     time: () => (tierIdx() >= 1 ? 5 : 0) + (tierIdx() >= 5 ? 5 : 0),
     cost: () => (tierIdx() >= 2 ? 30 : REWARD_COST),
@@ -1013,13 +1083,17 @@
   // Quality steps: the game starts at the first one and steps down by itself if frames take too long
   const DPR = window.devicePixelRatio || 1;
   const QUALITY = [
-    { dpr: Math.min(DPR, isTouch ? 2 : 1.5), shadow: isTouch ? 1024 : 1536 },
-    { dpr: Math.min(DPR, 1.25), shadow: 1024 },
-    { dpr: 1, shadow: 1024 },
-    { dpr: 0.85, shadow: 512 },
+    { dpr: Math.min(DPR, isTouch ? 1.75 : 1.5), shadow: isTouch ? 1024 : 1536, shadows: true },
+    { dpr: Math.min(DPR, 1.35), shadow: 1024, shadows: true },
+    { dpr: Math.min(DPR, 1.15), shadow: 512, shadows: true },
+    { dpr: 1, shadow: 512, shadows: false },
+    { dpr: 0.85, shadow: 512, shadows: false },
   ];
+  // Start one step better than where this device ended up last time
+  const Q_KEY = 'gateRush.quality';
   let qi = 0;
-  renderer.setPixelRatio(QUALITY[0].dpr);
+  try { qi = clamp((parseInt(localStorage.getItem(Q_KEY), 10) || 0) - 1, 0, QUALITY.length - 1); } catch (e) { qi = 0; }
+  renderer.setPixelRatio(QUALITY[qi].dpr);
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xdfe6ee, 30, 82);
@@ -1031,7 +1105,8 @@
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffffff, 0.52);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(QUALITY[0].shadow, QUALITY[0].shadow);
+  sun.shadow.mapSize.set(QUALITY[qi].shadow, QUALITY[qi].shadow);
+  sun.castShadow = QUALITY[qi].shadows;
   Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 20, bottom: -20, near: 1, far: 60 });
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.02;
@@ -1058,6 +1133,8 @@
   function applyQuality() {
     const Q = QUALITY[qi];
     renderer.setPixelRatio(Q.dpr);
+    sun.castShadow = Q.shadows;
+    try { localStorage.setItem(Q_KEY, String(qi)); } catch (e) { /* ignore */ }
     if (sun.shadow.mapSize.x !== Q.shadow) {
       sun.shadow.mapSize.set(Q.shadow, Q.shadow);
       if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
@@ -1069,7 +1146,7 @@
     if (perfLocked || (st !== 'play' && st !== 'home') || rawDt > 0.25) return;
     perfT += rawDt; perfN++;
     if (rawDt > 1 / 30) perfSlow++;                // a frame that visibly hitches
-    if (perfT > 2.5) {
+    if (perfT > 2) {
       if ((perfT / perfN > 1 / 50 || perfSlow > perfN * 0.08) && qi < QUALITY.length - 1) { qi++; applyQuality(); }
       perfT = 0; perfN = 0; perfSlow = 0;
     }
@@ -1471,6 +1548,9 @@
         box(b, 0.26, 0.03, 0.12, '#1d3557', 0, 0.82, -0.18, false);
     }
     if (id !== 'rm') rEyes(r);
+    r.own = [];
+    for (const pv of [...r.legs, ...r.arms]) r.own.push(...bake(pv));
+    r.own.push(...bake(r.body, new Set([...r.legs, ...r.arms])));
     return r;
   }
   function poseRun(r, ph, amp) {
@@ -2224,13 +2304,14 @@
       else if (z <= gen.nextWalk) { used = PAT.walkway(z); gen.nextWalk = z - rand(110, 170); }
       else {
         const rush = evt.rush && z <= evt.rush.from && z > evt.rush.to;      // rush hour: many more people
-        let k = weighted(Object.entries(level.mix).filter(([key, w]) => w > 0 && PAT[key]).map(([key, w]) => [key, rush && (key === 'walkers' || key === 'trolley') ? w * 4 + 1 : w]));
+        const calm = evt.calm && z <= evt.calm.from && z > evt.calm.to;      // everyone stopped to look outside
+        let k = calm ? 'small1' : weighted(Object.entries(level.mix).filter(([key, w]) => w > 0 && PAT[key]).map(([key, w]) => [key, rush && (key === 'walkers' || key === 'trolley') ? w * 4 + 1 : w]));
         if (k === gen.lastPat && (k === 'big' || k === 'trams' || k === 'row3') && Math.random() < 0.6) k = 'small1';
         used = PAT[k](z);
         if (used === null) { k = 'small2'; used = PAT.small2(z); }
         gen.lastPat = k;
       }
-      const gap = Math.max(6, speedAt(z) * rand(level.gap[0], level.gap[1]));
+      const gap = Math.max(6, speedAt(z) * rand(level.gap[0], level.gap[1])) * (evt.calm && z <= evt.calm.from && z > evt.calm.to ? 1.8 : 1);
       if (z <= gen.nextPower) { placePower(z - used - gap * 0.5); gen.nextPower = z - rand(90, 140); }
       gen.z = z - used - gap;
     }
@@ -2281,7 +2362,153 @@
   }
 
   // Airport-specific set pieces. Each returns how many metres of the side it takes.
+  let rugTexCache = null;
+  function rugTex() {                           // a Persian rug: border, field and a central medallion
+    if (rugTexCache) return rugTexCache;
+    rugTexCache = canvasTex(256, 384, (g, w, h) => {
+      g.fillStyle = '#7a1424'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#1d3557'; g.fillRect(14, 14, w - 28, h - 28);
+      g.fillStyle = '#8b1e2d'; g.fillRect(30, 30, w - 60, h - 60);
+      g.strokeStyle = '#e9c46a'; g.lineWidth = 4; g.strokeRect(22, 22, w - 44, h - 44);
+      for (let y = 24; y < h - 24; y += 22) for (const x of [7, w - 7]) { g.fillStyle = '#e9c46a'; g.fillRect(x - 3, y, 6, 8); }
+      g.save(); g.translate(w / 2, h / 2);
+      for (const [r, c] of [[92, '#1d3557'], [70, '#e9c46a'], [50, '#2a9d8f'], [26, '#f2e8d8'], [12, '#7a1424']]) {
+        g.fillStyle = c; g.beginPath(); g.moveTo(0, -r * 1.3); g.lineTo(r, 0); g.lineTo(0, r * 1.3); g.lineTo(-r, 0); g.closePath(); g.fill();
+      }
+      g.restore();
+      g.fillStyle = '#e9c46a';
+      for (const [x, y] of [[48, 48], [w - 48, 48], [48, h - 48], [w - 48, h - 48]]) { g.beginPath(); g.arc(x, y, 12, 0, Math.PI * 2); g.fill(); }
+    });
+    return rugTexCache;
+  }
+  const rugMat = () => rugMat.m || (rugMat.m = new THREE.MeshLambertMaterial({ map: rugTex() }));
+  const planeGeo = (w, h) => planeGeo[w + 'x' + h] || (planeGeo[w + 'x' + h] = new THREE.PlaneGeometry(w, h));
   const PIECES = {
+    zellige(ch, s, z) {                         // CMN: a wall of zellige mosaic with a cedar bench
+      const g = ch.group, x = s * 5.62, cols = ['#1f6f8b', '#2e8b57', '#f2c14e', '#c1272d', '#f7f2e8', '#1f6f8b'];
+      box(g, 0.24, 2.6, 3.6, '#f4ead8', x, 0, z - 1.8);
+      for (let i = 0; i < 8; i++) for (let k = 0; k < 5; k++) {
+        const c = (i + k) % 2 ? cols[(i * 3 + k) % 6] : '#f7f2e8';
+        box(g, 0.05, 0.36, 0.36, c, x - s * 0.14, 0.3 + k * 0.42, z - 0.3 - i * 0.42, false);
+      }
+      box(g, 0.26, 0.2, 3.7, '#c9a227', x - s * 0.02, 2.6, z - 1.8, false);
+      box(g, 0.6, 0.4, 2.0, '#7a4e2d', s * 4.0, 0, z - 1.8);
+      return 4.1;
+    },
+    palm(ch, s, z) {                            // CMN: a date palm in a tiled planter
+      const g = ch.group, x = s * 4.3;
+      box(g, 1.0, 0.5, 1.0, '#1f6f8b', x, 0, z - 0.6);
+      box(g, 1.04, 0.08, 1.04, '#f2c14e', x, 0.5, z - 0.6, false);
+      for (let i = 0; i < 6; i++) box(g, 0.24 - i * 0.012, 0.42, 0.24 - i * 0.012, i % 2 ? '#8b6b47' : '#7a5c3c', x + i * 0.02 * s, 0.55 + i * 0.42, z - 0.6);
+      for (let a = 0; a < 7; a++) {
+        const f = box(g, 0.14, 0.05, 1.5, pick(['#3f8441', '#4f9a50', '#2f6b3a']), x, 3.05, z - 0.6, false);
+        f.rotation.set(0.45, (a / 7) * Math.PI * 2, 0);
+        f.position.x += Math.sin((a / 7) * Math.PI * 2) * 0.6; f.position.z += Math.cos((a / 7) * Math.PI * 2) * 0.6;
+      }
+      return 2.2;
+    },
+    mintTea(ch, s, z) {                         // CMN: a mint tea counter
+      const g = ch.group, x = s * 4.3;
+      box(g, 1.6, 0.85, 0.6, '#7a4e2d', x, 0, z);
+      box(g, 1.62, 0.05, 0.62, '#c9a227', x, 0.85, z, false);
+      box(g, 0.22, 0.22, 0.22, '#d9dde2', x - 0.4, 0.9, z, false);
+      box(g, 0.04, 0.1, 0.18, '#d9dde2', x - 0.4, 1.0, z - 0.16, false);
+      for (let i = 0; i < 5; i++) box(g, 0.08, 0.13, 0.08, '#4caf50', x + i * 0.16, 0.9, z, false);
+      box(g, 1.8, 1.5, 0.1, '#006233', x, 0, z - 0.9);
+      const sg = signMesh(1.5, 0.42, 0.08, labelTex('MINT TEA', '#f4ead8', '#006233', 512, 144, 72, true), '#c9a227');
+      sg.position.set(x, 1.75, z - 0.84); g.add(sg);
+      return 2.5;
+    },
+    archway(ch, s, z) {                         // CMN: a horseshoe arch in carved plaster
+      const g = ch.group, x = s * 5.55, c = '#efe3cb', t = '#1f6f8b';
+      for (const dz of [-0.2, -2.2]) { box(g, 0.4, 2.6, 0.4, c, x, 0, z + dz); box(g, 0.42, 0.3, 0.42, t, x, 0.0, z + dz, false); }
+      const steps = [[0, 2.6, 2.4], [0.25, 2.9, 2.0], [0.55, 3.15, 1.5], [0.9, 3.35, 0.9]];
+      for (const [, y, w] of steps) box(g, 0.4, 0.3, w, c, x, y, z - 1.2, false);
+      box(g, 0.42, 0.14, 2.6, t, x, 3.65, z - 1.2, false);
+      box(g, 0.1, 2.4, 1.6, '#2e8b57', x + s * 0.18, 0, z - 1.2, false);
+      return 2.8;
+    },
+    bamboo(ch, s, z) {                          // PVG: a bamboo grove in a long planter
+      const g = ch.group, x = s * 4.4;
+      box(g, 0.9, 0.4, 2.4, '#4a4f57', x, 0, z - 1.2);
+      for (let i = 0; i < 9; i++) {
+        const h = rand(2.4, 3.6), bx = x + rand(-0.3, 0.3), bz = z - 0.2 - rand(0, 2.0);
+        box(g, 0.08, h, 0.08, pick(['#6a994e', '#7cb518', '#588157']), bx, 0.4, bz, false);
+        for (let y = 0.9; y < h; y += 0.55) box(g, 0.1, 0.03, 0.1, '#386641', bx, 0.4 + y, bz, false);
+        box(g, 0.5, 0.04, 0.16, '#6a994e', bx + 0.18, 0.4 + h - 0.2, bz, false);
+      }
+      return 2.8;
+    },
+    dumpling(ch, s, z) {                        // PVG: a dumpling stall with bamboo steamers
+      const g = ch.group, x = s * 4.3;
+      box(g, 1.6, 0.85, 0.6, '#8b1e2d', x, 0, z);
+      box(g, 1.62, 0.05, 0.62, '#2b2d42', x, 0.85, z, false);
+      for (let i = 0; i < 3; i++) for (let k = 0; k < 3 - i % 2; k++) box(g, 0.34, 0.14, 0.34, '#c8a165', x - 0.5 + i * 0.5, 0.9 + k * 0.15, z, false);
+      box(g, 1.8, 1.5, 0.1, '#8b1e2d', x, 0, z - 0.9);
+      const sg = signMesh(1.5, 0.42, 0.08, labelTex('DUMPLINGS', '#ffd166', '#8b1e2d', 512, 144, 70), '#8b1e2d');
+      sg.position.set(x, 1.75, z - 0.84); g.add(sg);
+      box(g, 0.3, 0.36, 0.3, bmat('#ff4d4d'), x + s * 0.9, 1.9, z - 0.6, false);
+      return 2.5;
+    },
+    lion(ch, s, z) {                            // PVG: a pair of stone guardian lions
+      const g = ch.group, x = s * 4.5, st = '#b8b2a7', dk = '#9a948a';
+      for (const dz of [-0.4, -2.2]) {
+        box(g, 0.8, 0.5, 0.8, dk, x, 0, z + dz);
+        box(g, 0.5, 0.5, 0.6, st, x, 0.5, z + dz);
+        box(g, 0.46, 0.42, 0.4, st, x, 1.0, z + dz - 0.1);
+        box(g, 0.56, 0.3, 0.12, dk, x, 1.1, z + dz + 0.14, false);
+        box(g, 0.16, 0.16, 0.16, '#8b1e2d', x + 0.14, 0.5, z + dz - 0.36, false);
+      }
+      return 2.8;
+    },
+    maglev(ch, s, z) {                          // PVG: a board for the maglev into the city
+      const g = ch.group, x = s * 4.2;
+      for (const dx of [-0.7, 0.7]) box(g, 0.08, 2.2, 0.08, '#555', x + dx, 0, z, false);
+      const sg = signMesh(1.9, 0.6, 0.08, labelTex('MAGLEV  ·  431 km/h', '#0d2a4a', '#7ae582', 512, 160, 62), '#0d2a4a');
+      sg.position.set(x, 2.2 + 0.3, z); g.add(sg);
+      box(g, 1.6, 0.3, 0.4, '#e9edf2', x, 0.4, z - 0.5);
+      box(g, 0.4, 0.3, 0.4, '#c8102e', x - 0.8, 0.4, z - 0.5, false);
+      return 2;
+    },
+    tilewall(ch, s, z) {                        // IKA: a wall of turquoise tiles with a pointed arch niche
+      const g = ch.group, x = s * 5.62, cols = ['#0f7c8c', '#2bb3c0', '#f2e8d8', '#c9a227', '#1d4e89'];
+      box(g, 0.24, 3.2, 3.8, '#1d4e89', x, 0, z - 1.9);
+      for (let i = 0; i < 8; i++) for (let k = 0; k < 6; k++) box(g, 0.05, 0.4, 0.4, cols[(i + 2 * k) % 5], x - s * 0.14, 0.4 + k * 0.45, z - 0.25 - i * 0.45, false);
+      box(g, 0.06, 1.7, 1.1, '#f2e8d8', x - s * 0.17, 0.4, z - 1.9, false);
+      box(g, 0.06, 0.4, 0.6, '#f2e8d8', x - s * 0.17, 2.1, z - 1.9, false);
+      box(g, 0.7, 0.4, 2.2, '#6b4f3a', s * 4.0, 0, z - 1.9);
+      return 4.2;
+    },
+    carpet(ch, s, z) {                          // IKA: Persian carpets hanging on a rail, more rolled up below
+      const g = ch.group, x = s * 5.5;
+      for (const dx of [-0.8, 0.8]) box(g, 0.06, 2.8, 0.06, '#5a4c40', x, 0, z - 1.4 + dx, false);
+      box(g, 0.08, 0.06, 2.0, '#5a4c40', x, 2.8, z - 1.4, false);
+      const rug = new THREE.Mesh(planeGeo(1.5, 2.2), rugMat());
+      rug.rotation.y = -s * Math.PI / 2; rug.position.set(x - s * 0.06, 1.65, z - 1.4); g.add(rug);
+      for (let i = 0; i < 3; i++) { const r = box(g, 0.26, 0.26, 1.3, pick(['#8b1e2d', '#1d4e89', '#7a4e2d']), s * 4.6, i < 2 ? 0 : 0.26, z - 0.8 - (i % 2) * 0.3 - (i === 2 ? 0.15 : 0)); r.rotation.y = 0.1 * s; }
+      return 2.8;
+    },
+    pomegranate(ch, s, z) {                     // IKA: pomegranates and pistachios
+      const g = ch.group, x = s * 4.3;
+      box(g, 1.6, 0.8, 0.6, '#6b4f3a', x, 0, z);
+      for (let i = 0; i < 4; i++) for (let k = 0; k < 4 - i; k++) box(g, 0.16, 0.16, 0.16, i % 2 ? '#a4161a' : '#c1121f', x - 0.62 + k * 0.18 + i * 0.09, 0.8 + i * 0.15, z - 0.1, false);
+      for (const dx of [0.35, 0.62]) { box(g, 0.24, 0.1, 0.24, '#d9cba8', x + dx, 0.8, z, false); box(g, 0.2, 0.06, 0.2, '#9bbf4a', x + dx, 0.9, z, false); }
+      box(g, 1.8, 1.5, 0.1, '#0f5c6e', x, 0, z - 0.9);
+      const sg = signMesh(1.5, 0.42, 0.08, labelTex('POMEGRANATES', '#f2e8d8', '#a4161a', 512, 144, 56), '#c9a227');
+      sg.position.set(x, 1.75, z - 0.84); g.add(sg);
+      return 2.5;
+    },
+    samovar(ch, s, z) {                         // IKA: a tea house corner with a brass samovar
+      const g = ch.group, x = s * 4.4;
+      box(g, 1.2, 0.5, 1.4, '#8b1e2d', x, 0, z - 0.8);
+      box(g, 1.22, 0.04, 1.42, '#c9a227', x, 0.5, z - 0.8, false);
+      box(g, 0.3, 0.42, 0.3, '#c9a227', x, 0.54, z - 0.5);
+      box(g, 0.18, 0.14, 0.18, '#c9a227', x, 0.96, z - 0.5, false);
+      box(g, 0.14, 0.1, 0.14, '#ffffff', x, 1.1, z - 0.5, false);
+      for (const dz of [-0.9, -1.2]) box(g, 0.07, 0.1, 0.07, '#a4161a', x - 0.25, 0.54, z + dz, false);
+      for (const dz of [0.15, -1.75]) box(g, 1.0, 0.35, 0.4, '#1d4e89', x, 0, z + dz);
+      return 2.6;
+    },
     greenwall(ch, s, z) {                       // YUL: living green wall
       const g = ch.group, x = s * 5.62;
       box(g, 0.3, 3.4, 4.2, '#2f6b35', x, 0, z - 2.1);
@@ -2520,7 +2747,7 @@
     m.traverse((o) => { if (o.isMesh) o.material = mat('#' + o.material.color.clone().lerp(fog, 0.38).getHexString()); });
     m.position.y -= 0; m.updateMatrixWorld(true);
     const geo = groupToGeo(m); own.push(geo);
-    const mesh = new THREE.Mesh(geo, farMat); g.add(mesh);
+    const mesh = new THREE.Mesh(geo, farMat); mesh.userData.far = true; g.add(mesh);
     return mesh;
   }
   function cone(g, x, z, layers, scale) {         // a stepped voxel mountain: [width, height, colour] from the base up
@@ -2553,6 +2780,50 @@
     for (let i = 0; i < 9; i++) box(m, rand(1.2, 2.4), rand(2.5, 7), rand(1.2, 2.0), pick(['#7d8a99', '#9aa5b1', '#5c677d']), rand(-7, 7), 0, rand(-6, 6), false);
     g.add(m);
   }
+  function palmTree(g, x, z) {
+    const m = new THREE.Group(); m.position.set(x, -0.3, z); m.scale.setScalar(rand(1.6, 2.2));
+    for (let i = 0; i < 6; i++) box(m, 0.26, 0.5, 0.26, i % 2 ? '#8b6b47' : '#7a5c3c', i * 0.04, i * 0.5, 0, false);
+    for (let a = 0; a < 6; a++) { const f = box(m, 0.16, 0.06, 1.7, pick(['#3f8441', '#4f9a50']), 0.2, 3.0, 0, false); f.rotation.set(0.5, (a / 6) * Math.PI * 2, 0); }
+    g.add(m);
+  }
+  function minaret(s, z) {                      // Casablanca: a tall square minaret with green tiles near the top
+    const m = new THREE.Group(); m.position.set(s * 34, -0.3, z);
+    box(m, 3.4, 1.2, 3.4, '#d9cdb5', 0, 0, 0, false);
+    box(m, 2.4, 17, 2.4, '#e8dcc3', 0, 1.2, 0, false);
+    for (const y of [5, 9.5, 14]) box(m, 2.5, 0.5, 2.5, '#2e8b6e', 0, y, 0, false);
+    box(m, 2.8, 0.6, 2.8, '#2e8b6e', 0, 18.2, 0, false);
+    box(m, 1.4, 3.2, 1.4, '#e8dcc3', 0, 18.8, 0, false);
+    box(m, 1.6, 0.5, 1.6, '#2e8b6e', 0, 22, 0, false);
+    box(m, 0.3, 1.6, 0.3, '#c9a227', 0, 22.5, 0, false);
+    box(m, 9, 3.2, 7, '#e8dcc3', -s * 6, 0, 3, false);
+    box(m, 9.2, 0.5, 7.2, '#2e8b6e', -s * 6, 3.2, 3, false);
+    return m;
+  }
+  function pudong(s, z) {                       // Shanghai: Oriental Pearl Tower, a twisting glass tower and a stepped one
+    const m = new THREE.Group(); m.position.set(s * 36, -0.3, z);
+    for (const [dx, dz] of [[-1.2, -0.5], [1.2, -0.5], [0, 1.2]]) box(m, 0.5, 6, 0.5, '#c9ced6', dx, 0, dz, false);
+    box(m, 3.4, 3.0, 3.4, '#d6457a', 0, 4.6, 0, false);
+    box(m, 0.8, 9, 0.8, '#c9ced6', 0, 7.6, 0, false);
+    box(m, 2.2, 2.0, 2.2, '#d6457a', 0, 13.6, 0, false);
+    box(m, 0.3, 5, 0.3, '#c9ced6', 0, 15.6, 0, false);
+    box(m, 0.9, 0.9, 0.9, '#d6457a', 0, 17.6, 0, false);
+    for (let i = 0; i < 12; i++) { const w = 3.4 - i * 0.16; const b = box(m, w, 2.1, w, i % 2 ? '#9fb8cc' : '#b3c8d9', -s * 8, i * 2.1, -7, false); b.rotation.y = i * 0.12; }
+    for (let i = 0; i < 7; i++) box(m, 3 - i * 0.32, 2.6, 3 - i * 0.32, '#8a96a3', -s * 3.5, i * 2.6, -13, false);
+    box(m, 0.25, 3, 0.25, '#8a96a3', -s * 3.5, 18.2, -13, false);
+    for (let i = 0; i < 8; i++) box(m, rand(2, 3.4), rand(4, 10), rand(2, 3), pick(['#7d8a99', '#9aa5b1', '#b0bac6']), rand(-12, 12), 0, rand(-20, 8), false);
+    return m;
+  }
+  function azadi(s, z) {                        // Tehran: the Azadi Tower, an inverted Y in white stone
+    const m = new THREE.Group(); m.position.set(s * 32, -0.3, z);
+    const c = '#ebe3d4', t = '#4fa3b3';
+    box(m, 12, 0.5, 6, '#cfc6b4', 0, 0, 0, false);
+    for (const sx of [-1, 1]) { const l = box(m, 2.4, 9.4, 4, c, sx * 3.1, 0.2, 0, false); l.rotation.z = sx * 0.22; }
+    box(m, 6.6, 3, 4.2, c, 0, 8.6, 0, false);
+    box(m, 6.8, 0.3, 4.4, t, 0, 8.4, 0, false);
+    box(m, 3.6, 2.6, 3.4, c, 0, 11.6, 0, false);
+    box(m, 1.9, 1.3, 1.9, t, 0, 14.2, 0, false);
+    return m;
+  }
   function outside(ch, za, zb) {
     const g = ch.group, O = level.outside, d = za - zb, mid = (za + zb) / 2;
     const gm = texMat(O.ground, TEX.asphalt);
@@ -2566,9 +2837,11 @@
       if (O.snow) for (let i = 0; i < 4; i++) box(g, rand(1, 2.6), rand(0.2, 0.5), rand(0.8, 2.2), '#f7fafc', s * rand(13, 24), -0.3, mid + rand(-10, 10));
       if (O.puddles) for (let i = 0; i < 4; i++) box(g, rand(0.8, 2), 0.012, rand(0.5, 1.2), '#7d8a99', s * rand(7, 20), -0.3, mid + rand(-10, 10), false);
       if (O.mountains && Math.random() < 0.7) mountain(g, s * rand(40, 48), mid + rand(-6, 6));
+      if (O.palms) for (let i = 0; i < 2; i++) if (Math.random() < 0.6) palmTree(g, s * rand(14, 30), mid + rand(-10, 10));
     }
     const own = ch.own;
     const VOLC = [[11, 1.6, '#6d5d52'], [8.6, 1.5, '#7a695d'], [6.4, 1.3, '#867464'], [4.4, 0.9, '#f4f1ec'], [2.6, 0.35, '#e9e4dc']];
+    const DAMA = [[13, 1.3, '#7a6d62'], [10.4, 1.25, '#857769'], [7.8, 1.15, '#918373'], [5.4, 1.0, '#f4f1ec'], [3.2, 0.6, '#ffffff']];
     const FUJI = [[13, 1.4, '#566a86'], [10.4, 1.3, '#62779a'], [7.8, 1.2, '#7086aa'], [5.4, 1.0, '#f5f7fb'], [3.2, 0.55, '#ffffff']];
     for (const [zz, sx] of [[-70, -1], [-330, 1], [-560, -1]]) {
       if (!(za >= zz && zb < zz)) continue;
@@ -2579,6 +2852,10 @@
       }
       if (O.fuji) landmark(g, own, cone(g, -sx * 46, zz, FUJI, 2.8));
       if (O.eiffel) landmark(g, own, eiffel(-sx, zz + 10));
+      if (O.minaret) landmark(g, own, minaret(-sx, zz + 8));
+      if (O.pudong) landmark(g, own, pudong(-sx, zz + 6));
+      if (O.azadi) landmark(g, own, azadi(-sx, zz + 8));
+      if (O.damavand) landmark(g, own, cone(g, sx * 46, zz - 30, DAMA, 3.0));
     }
     if (O.eiffel) for (const s of [-1, 1]) if (Math.random() < 0.5) {
       const m = new THREE.Group(); m.position.set(s * rand(28, 40), -0.3, mid + rand(-8, 8));
@@ -2819,10 +3096,11 @@
         }
       }
     }
-    if (level.lanterns) {                       // NRT: red paper lanterns along both sides
+    if (level.lanterns) {                       // NRT red paper lanterns, CMN brass, IKA turquoise
+      const LC = level.lanterns === true ? '#e53935' : level.lanterns;
       for (let zz = Math.floor(za / 5) * 5 - 2.5; zz > zb; zz -= 5) for (const s of [-1, 1]) {
         box(g, 0.02, 0.5, 0.02, '#333', s * 4.3, 6.1, zz, false);
-        box(g, 0.42, 0.56, 0.42, bmat('#e53935'), s * 4.3, 5.54, zz, false);
+        box(g, 0.42, 0.56, 0.42, bmat(LC), s * 4.3, 5.54, zz, false);
         box(g, 0.46, 0.06, 0.46, '#212121', s * 4.3, 6.08, zz, false);
         box(g, 0.46, 0.06, 0.46, '#212121', s * 4.3, 5.5, zz, false);
       }
@@ -2956,6 +3234,8 @@
     yield;
     yield* bakeSteps(g, dyn, ch.own);
     freeze(g, dyn);
+    ch.far = g.children.filter((o) => o.userData.far);
+    for (const o of ch.far) { g.remove(o); scene.add(o); }
     scene.add(g);
     chunks.push(ch);
   }
@@ -2967,6 +3247,7 @@
   function removeChunk(i) {
     const ch = chunks[i];
     scene.remove(ch.group);
+    for (const o of ch.far || []) scene.remove(o);
     for (const geo of ch.own) geo.dispose();
     chunks.splice(i, 1);
   }
@@ -3207,6 +3488,7 @@
   }
   function stumble(pen, side) {
     if (P.shield) { breakShield('Amenity kit to the rescue!'); return; }
+    rivalSlip();
     timeLeft = Math.max(0, timeLeft - pen);
     flight.bumps++;
     P.slow = 1; P.invuln = side ? 0.35 : 0.7; P.stumbleT = 0.45; P.roll = 0;
@@ -3215,6 +3497,74 @@
     P.chase = CHASE_T;
     say(pick(['Oops!', 'Pardon!', 'Sorry!', 'Excusez-moi!']) + `  −${pen} s`, player.position, 'bad');
     toast('Security is on your heels, careful!', 'badge');
+  }
+
+  /* ---------- Rival passenger: racing you to the same gate. Beat them without a single slip for a bonus ---------- */
+  const RIVAL_PACE = 0.985, RIVAL_SLIP = 9, RIVAL_BONUS = 40;
+  const RIVAL_NAMES = ['Alex', 'Sam', 'Jordan', 'Morgan', 'Charlie', 'Dominique', 'Kim', 'Robin', 'Noor', 'Mateo', 'Yuki', 'Amina'];
+  const rival = { r: null, z: 0, x: 0, y: 0, vy: 0, lane: 1, on: false, done: false, phase: 0, name: '', look: 0 };
+  const rivalTag = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.3, 4), new THREE.MeshBasicMaterial({ color: '#ff9f1c' }));
+  rivalTag.rotation.x = Math.PI;
+  const rivalBonus = () => RIVAL_BONUS * (level.pts || 1);
+  function resetRival() {
+    if (rival.r) { scene.remove(rival.r.root); for (const g of rival.r.own || []) g.dispose(); }
+    const ids = CHARACTERS.map((c) => c.id).filter((id) => id !== save.char);
+    rival.r = buildRunner(pick(ids));
+    rival.r.root.traverse((o) => { if (o.isMesh) o.castShadow = false; });
+    rival.r.root.add(rivalTag);
+    scene.add(rival.r.root);
+    Object.assign(rival, { z: 0.4, lane: pick([-1, 1]), y: 0, vy: 0, on: true, done: false, phase: 0, name: pick(RIVAL_NAMES), look: 0 });
+    rival.x = rival.lane * LW;
+    flight.rivalLost = false; flight.rivalWon = false; flight.rivalBonus = 0;
+    rival.r.root.position.set(rival.x, 0, rival.z); rival.r.root.visible = true;
+  }
+  function hideRival() { rival.on = false; if (rival.r) rival.r.root.visible = false; }
+  // Metres until the next thing blocking lane L ahead of z
+  function clearAhead(L, z) {
+    let d = 40;
+    for (const o of obs) {
+      if (o.lane !== L || o.hit || o.knock || !o.boxes.length || o.z + o.zmin > z + 0.5) continue;
+      d = Math.min(d, Math.max(0, z - (o.z + o.zmax)));
+    }
+    return d;
+  }
+  // A slip (bump, snatched or missed bag) lets the rival through
+  function rivalSlip() {
+    if (!rival.on || rival.done || state !== 'play') return;
+    if (rival.z > P.z - RIVAL_SLIP) { rival.z = P.z - RIVAL_SLIP; say(`${rival.name} slips past you!`, player.position, 'bad'); }
+  }
+  function updateRival(dt) {
+    const R = rival;
+    if (!R.r) return;
+    if (!R.on) { R.r.root.visible = false; return; }
+    const run = (state === 'play' && started) || state === 'won';
+    if (run && !R.done) {
+      R.z -= speedAt(Math.min(R.z, 0)) * RIVAL_PACE * dt;
+      R.look -= dt;
+      if (R.look <= 0) {                      // a few times a second, take the clearest lane next to them
+        R.look = 0.12;
+        const here = clearAhead(R.lane, R.z);
+        if (here < 14) {
+          let best = R.lane, bd = here;
+          for (const L of [R.lane - 1, R.lane + 1]) if (L >= -1 && L <= 1) { const d = clearAhead(L, R.z); if (d > bd + 2) { bd = d; best = L; } }
+          R.lane = best;
+        }
+        if (clearAhead(R.lane, R.z) < 1.6 && R.y === 0) R.vy = 9;     // boxed in: jump
+      }
+      if (R.z <= -level.len) {
+        R.done = true;
+        if (state === 'play') { flight.rivalLost = true; pa(`${R.name} boarded before you`, 'fast'); }
+      }
+      R.phase += dt * (speedAt(R.z) * 1.3 + 3);
+      poseRun(R.r, R.phase, R.y > 0.05 ? 0.3 : 0.95);
+    } else if (R.done && R.z > -level.len - 12) {   // walks down the jet bridge
+      R.z -= 4 * dt; R.phase += dt * 8; poseRun(R.r, R.phase, 0.6);
+    } else poseRun(R.r, 0, 0);
+    R.x += clamp(R.lane * LW - R.x, -LANE_SPEED * 0.8 * dt, LANE_SPEED * 0.8 * dt);
+    R.vy -= G * dt; R.y = Math.max(0, R.y + R.vy * dt); if (R.y === 0) R.vy = Math.max(0, R.vy);
+    R.r.root.position.set(R.x, R.y, R.z);
+    rivalTag.position.y = 2.1 + Math.sin(time * 4) * 0.06;
+    R.r.root.visible = !(R.done && R.z < -level.len - 9) && P.z - R.z < 86;
   }
 
   /* ---------- Your bag can be taken away ---------- */
@@ -3241,6 +3591,7 @@
       if (P.z < BAG.z - 1.2) {
         timeLeft = Math.max(0, timeLeft - PENALTY.bag);
         say(`Missed your bag!  −${PENALTY.bag} s`, player.position, 'bad');
+        rivalSlip();
         Snd.play('bump');
         dropBagAhead();
       }
@@ -3248,6 +3599,7 @@
   }
   function snagBag(o) {
     if (P.shield) { breakShield('Amenity kit saved your bag!'); return; }
+    rivalSlip();
     BAG.state = 'carried'; BAG.mover = o; BAG.t = 0.9;
     BAG.off = clamp(lug.position.x - o.x, -0.15, 0.15);
     flight.bagLost = true;
@@ -3297,8 +3649,8 @@
     if (c.big) missionEv('arch');
     Snd.play(c.big ? 'partner' : 'coin');
     if (Object.keys(st).length >= PARTNERS.length) unlock('hopper');
-    if ((st.LCBO || 0) >= 30) unlock('sommelier');
-    if ((st.Starbucks || 0) >= 30) unlock('caffeine');
+    if ((st.LCBO || 0) >= 60) unlock('sommelier');
+    if ((st.Starbucks || 0) >= 60) unlock('caffeine');
   }
   function collectPower(u) {
     u.taken = true;
@@ -3332,7 +3684,8 @@
   function speedNow() {
     let v = speedAt(P.z);
     if (P.fly > 0) v *= 1.45;
-    else if (onWalkway()) v *= 1.3;
+    else if (onWalkway() && !evt.strike) v *= 1.3;              // a strike stops the walkways
+    if (evt.boost) v *= evt.boost.m;                            // tailwinds, maglev… or thin air
     return v * (1 - 0.5 * clamp(P.slow, 0, 1));
   }
 
@@ -3368,7 +3721,7 @@
       if (P.y <= g) {
         if (!P.onGround && P.vy < -4) { P.bump = 0.6; Snd.play('land'); }
         P.y = g; P.vy = 0; P.onGround = true; P.coyote = 0.1;
-        if (g > 1.4) { unlock('surfer'); if (!P.roof) missionEv('surf'); }
+        if (g > 1.4) { unlock('surfer'); if (!P.roof) { missionEv('surf'); if (++save.stats.roofs >= 100) unlock('roofs'); } }
         P.roof = g > 1.4;
       } else if (P.onGround && P.vy <= 0 && P.y - g < 0.2) { P.y = g; P.vy = 0; }   // walking down stairs
       else if (P.y > g + 0.03) P.onGround = false;
@@ -3391,6 +3744,7 @@
           Snd.play('partner');
           unlock('lounge');
           missionEv('lounge');
+          if (++save.stats.lounges >= 25) unlock('regular');
         }
       }
     }
@@ -3459,9 +3813,26 @@
   function win() {
     if (BAG.state !== 'held') { BAG.state = 'held'; BAG.mover = null; }
     state = 'won';
+    if (rival.on && !flight.rivalLost && rival.z > -level.len) {      // you reached the gate first
+      flight.rivalWon = true; flight.rivalBonus = rivalBonus();
+      earned += flight.rivalBonus; save.balance += flight.rivalBonus; save.stats.pts += flight.rivalBonus;
+      save.stats.rivals++;
+      missionEv('rival');
+      if (save.stats.rivals >= 10) unlock('rival10');
+      if (level.diff === 'Legend') unlock('untouch');
+    }
     flight.bonusPct = Math.round(misBonus() * 100);
     flight.bonus = Math.round(earned * misBonus());     // mission sets: a bonus on every flight you catch
     if (flight.bonus) { earned += flight.bonus; save.balance += flight.bonus; save.stats.pts += flight.bonus; }
+    // Daily streak: the first flight you catch each day keeps it going and pays a bonus
+    flight.streakBonus = 0;
+    if (save.streak.last !== dayKey()) {
+      save.streak.n = save.streak.last === dayKey(-1) ? save.streak.n + 1 : 1;
+      save.streak.last = dayKey(); save.streak.best = Math.max(save.streak.best, save.streak.n);
+      flight.streakBonus = 20 * Math.min(save.streak.n, 15);
+      earned += flight.streakBonus; save.balance += flight.streakBonus; save.stats.pts += flight.streakBonus;
+    }
+    save.stats.caught++; save.stats.km += level.km;
     const flightXp = Math.round(level.km / 10);
     const pointsXp = Math.round(earned / 2);
     const before = tierIdx();
@@ -3469,7 +3840,7 @@
     if (!save.done.includes(levelIdx)) save.done.push(levelIdx);
     const last = false;
     if (level.to === 'YUL') save.trips++;
-    save.sel = nextOwned(levelIdx);
+    save.sel = nextAfterWin(levelIdx);
     if (!save.stats.crew.includes(save.char)) save.stats.crew.push(save.char);
     const spare = Math.ceil(timeLeft);
     missionEv('win', { spare });
@@ -3485,6 +3856,15 @@
     if (spare <= 3) unlock('close');
     if (spare >= 15) unlock('early');
     if (save.stats.crew.length >= CHARACTERS.length) unlock('crew');
+    if (save.stats.caught >= 50) unlock('road');
+    if (save.stats.km >= 100000) unlock('miles');
+    if (flight.bumps === 0 && level.pts >= 4) unlock('flawless');
+    if (flight.bumps === 0 && flight.gateChanged) unlock('planb');
+    if (earned >= 1500) unlock('jackpot');
+    if (save.streak.best >= 7) unlock('streak7');
+    if (save.streak.best >= 30) unlock('streak30');
+    if (save.stats.pts >= 100000) unlock('six');
+    if (ACH.find((a) => a.id === 'silk').prog()[0] >= 3) unlock('silk');
     checkTierAch();
     Snd.play('win');
     setTimeout(showWin, 1700);
@@ -3545,14 +3925,28 @@
     { id: 'lounge',    icon: 'leaf',     name: 'Lounge access',       desc: 'Step into a Maple Leaf Lounge.' },
     { id: 'powered',   icon: 'bolt',     name: 'Fully charged',       desc: 'Grab all three power-ups in one flight.' },
     { id: 'hopper',    icon: 'shopbag',  name: 'Partner hopper',      desc: 'Earn with all 8 partners.', prog: () => [Object.keys(save.stats.items).length, PARTNERS.length] },
-    { id: 'sommelier', icon: 'glass',    name: 'Sommelier',           desc: 'Grab 30 bottles from LCBO.', prog: () => [itemCount('LCBO'), 30] },
-    { id: 'caffeine',  icon: 'coffee',   name: 'Caffeinated',         desc: 'Grab 30 coffees from Starbucks.', prog: () => [itemCount('Starbucks'), 30] },
-    { id: 'spender',   icon: 'gift',     name: 'Big spender',         desc: 'Redeem 5 rewards.', prog: () => [save.stats.rewards, 5] },
+    { id: 'sommelier', icon: 'glass',    name: 'Sommelier',           desc: 'Grab 60 bottles from LCBO.', prog: () => [itemCount('LCBO'), 60] },
+    { id: 'caffeine',  icon: 'coffee',   name: 'Caffeinated',         desc: 'Grab 60 coffees from Starbucks.', prog: () => [itemCount('Starbucks'), 60] },
+    { id: 'spender',   icon: 'gift',     name: 'Big spender',         desc: 'Redeem 15 rewards.', prog: () => [save.stats.rewards, 15] },
     { id: 'elite',     icon: 'diamond',  name: 'Elite',               desc: 'Reach 50K status.' },
     { id: 'super',     icon: 'crown',    name: 'Super Elite',         desc: 'Reach the top status.' },
     { id: 'globe',     icon: 'globe',    name: 'Globetrotter',        desc: 'Unlock every airport.', prog: () => [save.owned.length, ROUTE.length] },
     { id: 'world',     icon: 'plane',    name: 'Frequent flyer',      desc: 'Catch a flight from every airport.', prog: () => [save.done.length, ROUTE.length] },
     { id: 'crew',      icon: 'group',    name: 'Whole crew',          desc: 'Catch a flight with every character.', prog: () => [save.stats.crew.length, CHARACTERS.length] },
+    { id: 'road',      icon: 'takeoff',  name: 'Road warrior',        desc: 'Catch 50 flights.', prog: () => [save.stats.caught, 50] },
+    { id: 'miles',     icon: 'globe',    name: 'Million miler',       desc: 'Fly 100,000 km.', prog: () => [save.stats.km, 100000] },
+    { id: 'flawless',  icon: 'halo',     name: 'Flawless',            desc: 'Catch an Expert or Legend flight without a single bump.' },
+    { id: 'planb',     icon: 'plane',    name: 'Plan B',              desc: 'Catch a flight after a gate change, without a single bump.' },
+    { id: 'jackpot',   icon: 'trophy',   name: 'Jackpot',             desc: 'Earn 1,500 AEO points in one flight.' },
+    { id: 'rival10',   icon: 'fast',     name: 'Arch-rival',          desc: 'Beat your rival passenger 10 times.', prog: () => [save.stats.rivals, 10] },
+    { id: 'untouch',   icon: 'crown',    name: 'Untouchable',         desc: 'Beat your rival on a Legend flight.' },
+    { id: 'streak7',   icon: 'flame',    name: 'Week streak',         desc: 'Catch a flight 7 days in a row.', prog: () => [save.streak.best, 7] },
+    { id: 'streak30',  icon: 'flame',    name: 'Creature of habit',   desc: 'Catch a flight 30 days in a row.', prog: () => [save.streak.best, 30] },
+    { id: 'daily10',   icon: 'check',    name: 'Mission accomplished', desc: 'Finish all three daily missions on 10 different days.', prog: () => [save.missions.set, 10] },
+    { id: 'roofs',     icon: 'shuttle',  name: 'Roof runner',         desc: 'Land on 100 shuttle roofs.', prog: () => [save.stats.roofs, 100] },
+    { id: 'regular',   icon: 'leaf',     name: 'Lounge regular',      desc: 'Step into the Maple Leaf Lounge 25 times.', prog: () => [save.stats.lounges, 25] },
+    { id: 'silk',      icon: 'mountain', name: 'Silk Road',           desc: 'Catch a flight from Casablanca, Shanghai and Tehran.', prog: () => [['CMN', 'PVG', 'IKA'].filter((c) => save.done.includes(ROUTE.findIndex((L) => L.code === c))).length, 3] },
+    { id: 'six',       icon: 'diamond',  name: 'Six figures',         desc: 'Earn 100,000 AEO points over all your flights.', prog: () => [save.stats.pts, 100000] },
   ];
   const achQueue = [];
   let achBusy = false;
@@ -3578,14 +3972,12 @@
     if (t >= 5) unlock('super');
   }
   function renderAchs() {
-    $('misSub').textContent = misSub();
-    $('misList').innerHTML = misRows();
     const n = ACH.filter((a) => save.ach[a.id]).length;
     $('achCount').textContent = `${n} of ${ACH.length} unlocked`;
     $('achList').innerHTML = ACH.map((a) => {
       const done = !!save.ach[a.id];
       let right = done ? ico('check') : ico('lock');
-      if (!done && a.prog) { const [c, t] = a.prog(); right = `${Math.min(c, t)}/${t}`; }
+      if (!done && a.prog) { const [c, t] = a.prog(); right = `${Math.min(c, t).toLocaleString('en-CA')}/${t.toLocaleString('en-CA')}`; }
       return `<div class="achRow ${done ? 'done' : 'locked'}"><span class="ai">${disc(a.icon, done ? '' : 'soft')}</span><div><b>${a.name}</b><span>${a.desc}</span></div><em>${right}</em></div>`;
     }).join('');
   }
@@ -3597,7 +3989,7 @@
   const MIS_STEP = 0.1, MIS_MAX = 10;
   const MISSIONS = {
     partner: { w: 3, icon: (m) => (PARTNERS.find((p) => p.name === m.p) || PARTNERS[0]).product,
-      make: (L) => ({ p: pick(PARTNERS).name, n: 12 + 4 * L }), text: (m) => `Grab ${m.n} products from ${m.p}`,
+      make: (L, r) => ({ p: PARTNERS[Math.floor(r() * PARTNERS.length)].name, n: 12 + 4 * L }), text: (m) => `Grab ${m.n} products from ${m.p}`,
       on: (e, a, m) => (e === 'item' && a.partner && a.partner.name === m.p ? m.prog + 1 : null) },
     items1: { w: 2, icon: () => 'shopbag', make: (L) => ({ n: 35 + 10 * L }), text: (m) => `Grab ${m.n} products in one flight`,
       on: (e, a, m) => (e === 'item' ? Math.max(m.prog, itemsN) : null) },
@@ -3620,25 +4012,46 @@
       on: (e, a, m) => (e === 'arch' ? m.prog + 1 : null) },
     reward: { w: 1.5, icon: () => 'gift', make: (L) => ({ n: 2 + Math.floor(L / 2) }), text: (m) => `Use ${m.n} rewards`,
       on: (e, a, m) => (e === 'reward' ? m.prog + 1 : null) },
-    harder: { w: 1.5, icon: () => 'mountain', make: () => ({ n: 1, min: save.owned.length > 4 && Math.random() < 0.5 ? 3 : 2 }),
+    harder: { w: 1.5, icon: () => 'mountain', make: (L, r) => ({ n: 1, min: save.owned.length > 4 && r() < 0.5 ? 3 : 2 }),
       text: (m) => (m.min >= 3 ? 'Catch a Hard or Expert flight' : 'Catch a Medium or harder flight'),
       on: (e, a, m) => (e === 'win' && level.pts >= m.min ? 1 : null) },
     gatechg: { w: 1, icon: () => 'plane', make: () => ({ n: 1 }), text: () => 'Catch a flight after a gate change',
       on: (e) => (e === 'win' && flight.gateChanged ? 1 : null) },
+    rival: { w: 2, icon: () => 'fast', make: (L) => ({ n: 1 + Math.floor(L / 3) }), text: (m) => (m.n > 1 ? `Beat your rival passenger ${m.n} times` : 'Beat your rival passenger to the gate'),
+      on: (e, a, m) => (e === 'rival' ? m.prog + 1 : null) },
   };
-  function makeMissions(set) {
-    const L = Math.min(set, 8), list = [];
+  // The day's three missions are the same for everyone (picked from the date); targets grow with your mission level
+  function seeded(str) {
+    let h = 1779033703 ^ str.length;
+    for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+    return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+  }
+  function weightedR(list, r) {
+    let tot = 0; for (const [, w] of list) tot += w;
+    let x = r() * tot;
+    for (const [k, w] of list) { x -= w; if (x <= 0) return k; }
+    return list[list.length - 1][0];
+  }
+  function makeMissions(set, day) {
+    const L = Math.min(set, 8), r = seeded('gate-rush-' + day), list = [];
     while (list.length < 3) {
-      const t = weighted(Object.entries(MISSIONS).filter(([k]) => !list.some((m) => m.t === k)).map(([k, D]) => [k, D.w]));
-      list.push(Object.assign({ t, prog: 0, done: false, pts: 20 + 10 * L }, MISSIONS[t].make(L)));
+      const t = weightedR(Object.entries(MISSIONS).filter(([k]) => !list.some((m) => m.t === k)).map(([k, D]) => [k, D.w]), r);
+      list.push(Object.assign({ t, prog: 0, done: false, pts: 20 + 10 * L }, MISSIONS[t].make(L, r)));
     }
     return list;
   }
-  if (!save.missions || !Array.isArray(save.missions.list) || save.missions.list.length !== 3 || save.missions.list.some((m) => !MISSIONS[m.t])) {
-    save.missions = { set: 0, list: makeMissions(0) };
+  if (!save.missions || typeof save.missions !== 'object') save.missions = { set: 0 };
+  if (!(save.missions.set >= 0)) save.missions.set = 0;
+  function ensureDaily() {
+    const M = save.missions, today = dayKey();
+    if (M.day === today && Array.isArray(M.list) && M.list.length === 3 && !M.list.some((m) => !MISSIONS[m.t])) return;
+    M.day = today; M.list = makeMissions(M.set, today);
+    persist();
   }
+  ensureDaily();
   const misBonus = () => Math.min(save.missions.set, MIS_MAX) * MIS_STEP;
   function missionEv(e, a) {
+    ensureDaily();
     const M = save.missions;
     for (const m of M.list) {
       if (m.done) continue;
@@ -3652,97 +4065,159 @@
         if (!achBusy) nextAch();
       }
     }
-    if (M.list.every((m) => m.done)) {
-      M.set++;
-      M.list = makeMissions(M.set);
+    if (M.list.every((m) => m.done) && M.doneDay !== M.day) {
+      M.doneDay = M.day; M.set++;
       const b = Math.round(misBonus() * 100);
-      achQueue.push({ icon: 'trophy', name: `+${b}% points on every flight you catch`, label: `Mission set ${M.set} complete` });
+      achQueue.push({ icon: 'trophy', name: `+${b}% points on every flight you catch`, label: 'All of today’s missions done' });
       if (!achBusy) nextAch();
+      if (M.set >= 10) unlock('daily10');
       persist();
     }
   }
   function misRows() {
+    ensureDaily();
     return save.missions.list.map((m) => {
       const D = MISSIONS[m.t];
       return `<div class="achRow ${m.done ? 'done' : 'locked'}"><span class="ai">${disc(D.icon(m), m.done ? '' : 'soft')}</span><div><b>${D.text(m)}</b><span>Reward: ${m.pts} AEO points</span></div><em>${m.done ? ico('check') : `${m.prog}/${m.n}`}</em></div>`;
     }).join('');
   }
   function misSub() {
+    ensureDaily();
     const s = save.missions.set, b = Math.round(misBonus() * 100);
-    if (s >= MIS_MAX) return `Set ${s + 1} · your bonus is maxed out at +${b}% on every flight you catch`;
-    return `Set ${s + 1} · ` + (b ? `your bonus is +${b}% on every flight you catch. Finish all three for +${b + 10}%` : 'finish all three for +10% points on every flight you catch');
+    if (save.missions.list.every((m) => m.done)) return `All done for today! Your bonus is +${b}% on every flight you catch. New missions tomorrow.`;
+    if (s >= MIS_MAX) return `New every day. Your bonus is maxed out at +${b}% on every flight you catch.`;
+    return 'New every day, the same for everyone. ' + (b ? `Your bonus is +${b}% on every flight you catch: finish all three for +${b + 10}%.` : 'Finish all three for +10% points on every flight you catch, for good.');
   }
 
   /* =====================================================================
-     Flight events: most flights get a surprise or two, announced over the PA
+     Flight events: most flights get a surprise or two, announced over the PA.
+     Every airport also has its own, and each flight gets at least one of them.
      ===================================================================== */
-  const EVENTS = { delay: 1.2, final: 2, gate: 2, wet: 1.6, dark: 1.6, rush: 1.6, promo: 2 };
-  const evt = { plan: [], wet: 0, dark: 0, darkK: 0, final: 0, promo: null, promoT: 0, rush: null };
-  const WET_T = 7, DARK_T = 8, FINAL_T = 6, PROMO_T = 10;
+  const GENERIC_EVENTS = [
+    { type: 'delay', w: 1.2, icon: 'clock', msg: () => `Flight to ${level.toCity} delayed: +8 s on the clock` },
+    { type: 'final', w: 2 },
+    { type: 'gate', w: 2 },
+    { type: 'wet', w: 1.4, icon: 'drop', msg: 'Wet floor! Lane changes slide for a few seconds' },
+    { type: 'fog', w: 1.4, color: '#15181f', dim: 1, t: 8, icon: 'bolt', chip: 'Power cut', msg: 'Power cut! Lights are out for a few seconds' },
+    { type: 'rush', w: 1.4, icon: 'group', msg: 'Rush hour: big crowds ahead' },
+    { type: 'promo', w: 2 },
+  ];
+  const AIRPORT_EVENTS = {
+    YUL: [{ type: 'fog', color: '#f2f5f9', dim: 0.1, t: 8, icon: 'cloud', chip: 'Blizzard', msg: 'Blizzard! Snow whites out the concourse' },
+      { type: 'delay', icon: 'clock', msg: 'De-icing delay: +8 s on the clock' }],
+    YYZ: [{ type: 'rush', icon: 'group', msg: 'Hockey fans heading to the game: crowds ahead' },
+      { type: 'final', msg: 'Pearson is busy: final call for your flight! The clock runs fast, products count double' }],
+    YVR: [{ type: 'wet', t: 8, icon: 'drop', msg: 'Vancouver rain leaks through a skylight: wet floor' },
+      { type: 'calm', icon: 'leaf', msg: 'Orcas spotted outside! Everyone stops to watch: the way ahead clears' }],
+    YYC: [{ type: 'rush', hats: 0.9, icon: 'group', msg: 'Stampede week: cowboys crowd the concourse' },
+      { type: 'boost', mult: 1.2, t: 6, icon: 'fast', chip: 'Chinook', msg: 'Chinook tailwind: you run 20% faster for 6 s' }],
+    LHR: [{ type: 'fog', color: '#aeb4bc', dim: 0.35, t: 9, icon: 'cloud', chip: 'Fog', msg: 'A pea-souper rolls in: thick London fog' },
+      { type: 'delay', icon: 'clock', msg: 'Tea break for the crew: boarding delayed, +8 s' }],
+    MEX: [{ type: 'double', t: 10, icon: 'music', msg: 'A mariachi band plays: products count double for 10 s' },
+      { type: 'boost', mult: 0.85, t: 6, icon: 'mountain', chip: 'Thin air', msg: 'Thin air at 2,240 m: you run slower for 6 s' }],
+    CDG: [{ type: 'strike', icon: 'badge', msg: 'Grève ! The moving walkways stop for the rest of the flight. Boarding delayed, +6 s' },
+      { type: 'promo', p: 'DINR', msg: 'Boulangerie hour: DINR products count ×3 for 10 s' }],
+    NRT: [{ type: 'boost', mult: 1.2, t: 6, double: true, icon: 'fast', chip: 'Shinkansen', msg: 'Shinkansen spirit: 20% faster and double points for 6 s' },
+      { type: 'fog', color: '#8f9aab', dim: 0.45, t: 8, wet: true, icon: 'cloud', chip: 'Typhoon', msg: 'Typhoon warning: rain and wind, the floor gets slippery' }],
+    CMN: [{ type: 'fog', color: '#d9b47a', dim: 0.25, t: 9, icon: 'cloud', chip: 'Sandstorm', msg: 'Chergui wind: a sandstorm blows over the runway' },
+      { type: 'promo', p: 'eStore', msg: 'Souk sale: eStore products count ×3 for 10 s' }],
+    PVG: [{ type: 'boost', mult: 1.3, t: 5, icon: 'fast', chip: 'Maglev', msg: 'Maglev mode: 30% faster for 5 s' },
+      { type: 'rush', icon: 'group', msg: 'Golden Week: huge crowds ahead' }],
+    IKA: [{ type: 'double', t: 10, icon: 'leaf', msg: 'Nowruz celebrations: products count double for 10 s' },
+      { type: 'delay', icon: 'clock', msg: 'Chai break for the gate crew: boarding delayed, +8 s' }],
+  };
+  const evt = { plan: [], wet: 0, wetT: 7, fog: null, fogC: new THREE.Color(), darkK: 0, final: 0, promo: null, promoT: 0, rush: null, calm: null, boost: null, strike: false };
+  const FINAL_T = 6, PROMO_T = 10;
   function planEvents() {
-    Object.assign(evt, { plan: [], wet: 0, dark: 0, final: 0, promo: null, promoT: 0, rush: null });
-    const n = [1, 2, 2, 3][(level.pts || 1) - 1] || 1;   // harder flights, more surprises
-    let pool = Object.entries(EVENTS);
+    Object.assign(evt, { plan: [], wet: 0, fog: null, final: 0, promo: null, promoT: 0, rush: null, calm: null, boost: null, strike: false });
+    const n = [1, 2, 2, 3, 3][(level.pts || 1) - 1] || 1;          // harder flights, more surprises
+    const own = (AIRPORT_EVENTS[level.code] || []).map((e) => Object.assign({ w: 3 }, e));
+    let pool = GENERIC_EVENTS.concat(own);
+    const picks = [];
     for (let i = 0; i < n; i++) {
-      const k = weighted(pool);
-      pool = pool.filter(([q]) => q !== k);
-      evt.plan.push({ at: 0.16 + (0.6 / n) * (i + Math.random() * 0.7), k });
+      const e = i === 0 && own.length ? pick(own) : weighted(pool.map((q) => [q, q.w]));
+      picks.push(e);
+      pool = pool.filter((q) => q !== e && q.type !== (e.type === 'gate' ? 'gate' : '-'));
     }
+    picks.sort(() => Math.random() - 0.5);
+    picks.forEach((e, i) => evt.plan.push({ at: 0.16 + (0.6 / n) * (i + Math.random() * 0.7), e }));
   }
   function pa(msg, icon) {
     toast(msg, icon);
     Snd.play('gate');
   }
-  function fireEvent(k) {
-    if (k === 'gate' && !(level.len + P.z > 190)) k = 'delay';     // too close to the gate to move it
-    if (k === 'delay') {
-      timeLeft += 8;
-      pa(`Flight to ${level.toCity} delayed: +8 s on the clock`, 'clock');
-      say('+8 s', player.position, 'say');
-    } else if (k === 'final') {
+  const txt = (m) => (typeof m === 'function' ? m() : m);
+  function fireEvent(e) {
+    if (typeof e === 'string') e = GENERIC_EVENTS.find((q) => q.type === e) || (e === 'dark' ? GENERIC_EVENTS[4] : { type: e });
+    let t = e.type;
+    if (t === 'gate' && !(level.len + P.z > 190)) t = 'delay';     // too close to the gate to move it
+    if (t === 'delay') {
+      timeLeft += e.add || 8;
+      pa(e.msg ? txt(e.msg) : `Flight to ${level.toCity} delayed: +8 s on the clock`, e.icon || 'clock');
+      say(`+${e.add || 8} s`, player.position, 'say');
+    } else if (t === 'final') {
       evt.final = FINAL_T; fx.double = Math.max(fx.double, FINAL_T);
-      pa('Final boarding call! The clock runs fast, but products count double', 'double');
-    } else if (k === 'gate') {
+      pa(e.msg || 'Final boarding call! The clock runs fast, but products count double', 'double');
+    } else if (t === 'gate') {
       level.gate = level.gate[0] + (parseInt(level.gate.slice(1), 10) + randInt(4, 12));
       level.len += 60; timeLeft += 4; flight.gateChanged = true;
       pa(`Gate change! Now boarding at gate ${level.gate}, 60 m further: +4 s`, 'plane');
       say(`Gate ${level.gate}`, player.position, 'bad');
-    } else if (k === 'wet') {
-      evt.wet = WET_T;
-      pa('Wet floor! Lane changes slide for a few seconds', 'move');
-    } else if (k === 'dark') {
-      evt.dark = DARK_T;
-      pa('Power cut! Lights are out for a few seconds', 'bolt');
-    } else if (k === 'rush') {
+    } else if (t === 'wet') {
+      evt.wet = evt.wetT = e.t || 7;
+      pa(txt(e.msg), e.icon || 'drop');
+    } else if (t === 'fog') {
+      evt.fog = { dim: e.dim || 0, t: e.t || 8, T: e.t || 8, chip: e.chip, icon: e.icon };
+      evt.fogC.set(e.color);
+      if (e.wet) evt.wet = evt.wetT = e.t || 8;
+      pa(txt(e.msg), e.icon || 'cloud');
+    } else if (t === 'rush') {
       evt.rush = { from: gen.z, to: gen.z - 140 };
-      pa('Rush hour: big crowds ahead', 'group');
-    } else if (k === 'promo') {
-      const p = pick(PARTNERS);
+      if (e.hats) level.hats = e.hats;
+      pa(txt(e.msg), e.icon || 'group');
+    } else if (t === 'calm') {
+      evt.calm = { from: gen.z, to: gen.z - 120 };
+      pa(txt(e.msg), e.icon || 'leaf');
+    } else if (t === 'boost') {
+      evt.boost = { m: e.mult, t: e.t, T: e.t, chip: e.chip, icon: e.icon };
+      if (e.double) fx.double = Math.max(fx.double, e.t);
+      pa(txt(e.msg), e.icon || 'fast');
+    } else if (t === 'double') {
+      fx.double = Math.max(fx.double, e.t || 10);
+      pa(txt(e.msg), e.icon || 'double');
+    } else if (t === 'strike') {
+      evt.strike = true; timeLeft += 6;
+      pa(txt(e.msg), e.icon || 'badge');
+    } else if (t === 'promo') {
+      const p = (e.p && PARTNERS.find((q) => q.name === e.p)) || pick(PARTNERS);
       evt.promo = p.name; evt.promoT = PROMO_T;
-      pa(`${p.name} promo: their products count ×3 for ${PROMO_T} s`, p.product);
+      pa(e.msg ? txt(e.msg) : `${p.name} promo: their products count ×3 for ${PROMO_T} s`, p.product);
     }
   }
   function eventsTick(dt) {
     evt.wet = Math.max(0, evt.wet - dt);
-    evt.dark = Math.max(0, evt.dark - dt);
+    if (evt.fog) { evt.fog.t -= dt; if (evt.fog.t <= 0) evt.fog = null; }
+    if (evt.boost) { evt.boost.t -= dt; if (evt.boost.t <= 0) evt.boost = null; }
     evt.final = Math.max(0, evt.final - dt);
     if (evt.promoT > 0) { evt.promoT = Math.max(0, evt.promoT - dt); if (!evt.promoT) evt.promo = null; }
-    if (evt.plan.length && !P.auto && -P.z / level.len >= evt.plan[0].at) fireEvent(evt.plan.shift().k);
+    if (evt.plan.length && !P.auto && -P.z / level.len >= evt.plan[0].at) fireEvent(evt.plan.shift().e);
   }
-  // Power cut: lights dim and the fog closes in, then everything comes back
-  const DARK_C = new THREE.Color('#15181f'), _fogC = new THREE.Color();
+  // Fog-type events (power cut, blizzard, sandstorm…): the fog closes in and takes the event's colour
+  const _fogC = new THREE.Color();
+  let fogDim = 0;
   function eventsFx(dt) {
-    const target = evt.dark > 0 && state === 'play' ? 1 : 0, k0 = evt.darkK;
+    const target = evt.fog && state === 'play' ? 1 : 0, k0 = evt.darkK;
+    if (evt.fog) fogDim = evt.fog.dim;
     evt.darkK = clamp(k0 + clamp(target - k0, -dt * 1.2, dt * 3), 0, 1);
     if (k0 === 0 && evt.darkK === 0) return;
     const k = evt.darkK;
-    hemi.intensity = 0.66 * (1 - 0.7 * k); sun.intensity = 0.52 * (1 - 0.85 * k);
-    _fogC.set(level.theme.fog).lerp(DARK_C, 0.8 * k);
+    hemi.intensity = 0.66 * (1 - 0.7 * fogDim * k); sun.intensity = 0.52 * (1 - 0.85 * fogDim * k);
+    _fogC.set(level.theme.fog).lerp(evt.fogC, 0.85 * k);
     scene.fog.color.copy(_fogC); scene.background.copy(_fogC); renderer.setClearColor(_fogC);
-    scene.fog.near = 30 - 18 * k; scene.fog.far = 82 - 36 * k;
+    scene.fog.near = 30 - 20 * k; scene.fog.far = 82 - 40 * k;
   }
   function resetEventsFx() {
-    evt.darkK = 0; evt.dark = 0;
+    evt.darkK = 0; evt.fog = null; fogDim = 0;
     hemi.intensity = 0.66; sun.intensity = 0.52;
     scene.fog.near = 30; scene.fog.far = 82;
   }
@@ -4018,14 +4493,20 @@
     els.fill.style.width = clamp(-P.z / level.len, 0, 1) * 100 + '%';
     const chips = [];
     const bar = (t, d) => `<i><b style="width:${Math.round((t / d) * 100)}%"></b></i>`;
+    if (rival.on && state === 'play' && started && !rival.done) {
+      const d = Math.round(P.z - rival.z);
+      chips.push(['', 'fast', d > 0 ? `${rival.name} ${d} m ahead` : d < 0 ? `${rival.name} ${-d} m behind` : `Neck and neck with ${rival.name}`, '']);
+    }
     if (P.chase > 0 && state === 'play') chips.push(['alert', 'badge', 'Security!', bar(P.chase, CHASE_T)]);
     if (BAG.state !== 'held') chips.push(['alert', 'bag', 'Bag lost! Grab it ahead', '']);
     if (P.shield) chips.push(['', 'kit', 'Amenity kit', '']);
     if (P.fly > 0) chips.push(['', 'fast', 'Fast Track', bar(P.fly, FLY_T)]);
     for (const k of ['magnet', 'sneakers', 'double']) if (fx[k] > 0) chips.push(['', POWER[k].icon, POWER[k].name, bar(fx[k], POWER[k].dur)]);
     if (evt.final > 0) chips.push(['alert', 'clock', 'Final call', bar(evt.final, FINAL_T)]);
-    if (evt.wet > 0) chips.push(['', 'move', 'Wet floor', bar(evt.wet, WET_T)]);
-    if (evt.dark > 0) chips.push(['', 'bolt', 'Power cut', bar(evt.dark, DARK_T)]);
+    if (evt.wet > 0 && !(evt.fog && evt.fog.chip)) chips.push(['', 'drop', 'Wet floor', bar(evt.wet, evt.wetT)]);
+    if (evt.fog) chips.push(['', evt.fog.icon || 'cloud', evt.fog.chip || 'Fog', bar(evt.fog.t, evt.fog.T)]);
+    if (evt.boost) chips.push([evt.boost.m < 1 ? 'alert' : '', evt.boost.icon || 'fast', evt.boost.chip || 'Boost', bar(evt.boost.t, evt.boost.T)]);
+    if (evt.strike) chips.push(['', 'badge', 'Walkways stopped', '']);
     if (evt.promo) chips.push(['', (PARTNERS.find((p) => p.name === evt.promo) || PARTNERS[0]).product, `${evt.promo} ×3`, bar(evt.promoT, PROMO_T)]);
     const sig = chips.map((c) => c.join('')).join('|');
     if (sig !== effectsSig) { effectsSig = sig; els.effects.innerHTML = chips.map((c) => `<div class="chip ${c[0]}">${ico(c[1])}${c[2]}${c[3]}</div>`).join(''); }
@@ -4034,13 +4515,14 @@
   /* =====================================================================
      Screens
      ===================================================================== */
-  function xpProgress(xp) {
-    const i = tierIdx(xp), cur = TIERS[i], next = TIERS[i + 1];
+  function xpProgress() {
+    const i = tierIdx(), cur = TIERS[i], next = TIERS[i + 1];
     if (!next) return { pct: 100, label: 'Top status reached!' };
-    return { pct: ((xp - cur.xp) / (next.xp - cur.xp)) * 100, label: `${next.xp - xp} XP to ${next.name}` };
+    return { pct: tierFrac(cur, next) * 100, label: `${tierGap(next)} to ${next.name}` };
   }
   const flightNo = (i) => 'GR ' + (201 + i);
   function renderHome() {
+    ensureDaily();
     const i = save.sel, L = ROUTE[i], mine = owns(i);
     $('passFlight').innerHTML = (save.done.includes(i) ? ico('check') : '') + flightNo(i);
     $('passFrom').textContent = L.code; $('passFromCity').textContent = L.city;
@@ -4086,10 +4568,10 @@
       const k = boosts.sort((a, b) => b.price - a.price)[0];
       hot = true; icon = k.icon;
       html = `Redeem <b>${k.price} pts</b>: ${k.name} for your next flight`;
-    } else if (save.missions.list.some((m) => !m.done)) {
+    } else if ((ensureDaily(), save.missions.list.some((m) => !m.done))) {
       const m = save.missions.list.find((q) => !q.done), D = MISSIONS[m.t];
       icon = D.icon(m); go = 'mis';
-      html = `Mission: ${D.text(m)} <b>${m.prog}/${m.n}</b><i><u style="width:${Math.round((m.prog / m.n) * 100)}%"></u></i>`;
+      html = `Today’s mission: ${D.text(m)} <b>${m.prog}/${m.n}</b><i><u style="width:${Math.round((m.prog / m.n) * 100)}%"></u></i>`;
     } else if (air) {
       icon = 'plane';
       html = `<b>${(air.L.price - bal).toLocaleString('en-CA')} pts</b> to go to unlock ${air.L.city}<i><u style="width:${Math.round((bal / air.L.price) * 100)}%"></u></i>`;
@@ -4101,7 +4583,7 @@
     $('tipTxt').innerHTML = html;
   }
   $('homeTip').addEventListener('click', () => {
-    if ($('homeTip').dataset.go === 'mis') { renderAchs(); open('achs'); return; }
+    if ($('homeTip').dataset.go === 'mis') { renderRank(); open('rank'); return; }
     armed = null; renderShop(); open('shop');
   });
   // Computer: the top 5 in the corner of the home screen
@@ -4118,9 +4600,14 @@
       html += top.map((r, k) => `<div class="hbRow${k === 0 ? ' top1' : ''}${mine && mine.rank === k + 1 && r.nick === save.nick ? ' me' : ''}"><span class="n">${k + 1}</span><b>${esc(r.nick)}</b><em>${Number(r.points).toLocaleString('en-CA')}</em></div>`).join('');
       if (mine && mine.rank > top.length) html += `<div class="hbRow me"><span class="n">${mine.rank}</span><b>${esc(save.nick)}</b><em>${Number(mine.points).toLocaleString('en-CA')}</em></div>`;
       html = `<div class="hbList">${html}</div>`;
+      html += `<div class="hbHead" style="margin:12px 0 4px"><span>Today’s missions</span>${ico('flame')}</div>` + save.missions.list.map((m) => {
+        const D = MISSIONS[m.t];
+        return `<div class="hbMis${m.done ? ' done' : ''}">${ico(m.done ? 'check' : D.icon(m))}<span>${D.text(m)}</span><em>${m.done ? '' : `${m.prog}/${m.n}`}</em></div>`;
+      }).join('');
       if (!save.nick) html += `<small>Join with your ${save.stats.pts.toLocaleString('en-CA')} pts:</small><form class="hbJoin" autocomplete="off"><input maxlength="16" placeholder="Your nickname" aria-label="Nickname" spellcheck="false"><button type="submit">Join</button></form>`;
       el.innerHTML = html;
       el.querySelector('.hbList').addEventListener('click', () => { renderRank(); open('rank'); });
+      for (const r of el.querySelectorAll('.hbMis')) r.addEventListener('click', () => { renderRank(); open('rank'); });
       const f = el.querySelector('.hbJoin');
       if (f) f.addEventListener('submit', (e) => { e.preventDefault(); setNick(f.querySelector('input'), () => renderHomeBoard(true)); });
       el.classList.add('on');
@@ -4136,14 +4623,14 @@
     const i = tierIdx(), next = TIERS[i + 1];
     $('scTier').textContent = TIERS[i].name;
     $('homeBal').textContent = save.balance.toLocaleString('en-CA');
-    $('scXp').textContent = save.xp.toLocaleString('en-CA') + ' XP';
-    $('scNext').textContent = next ? `${(next.xp - save.xp).toLocaleString('en-CA')} XP to ${next.name}` : 'Top status reached';
-    [...$('scTicks').children].forEach((el, k) => el.classList.toggle('on', save.xp >= TIERS[k + 1].xp || k === i));
+    $('scXp').textContent = `${save.xp.toLocaleString('en-CA')} XP · ${save.stats.pts.toLocaleString('en-CA')} pts`;
+    $('scNext').textContent = next ? `${tierGap(next)} to ${next.name}` : 'Top status reached';
+    $('scStreak').textContent = streakNow();
+    [...$('scTicks').children].forEach((el, k) => el.classList.toggle('on', i >= k + 1 || k === i));
     const fills = [...$('scBar').querySelectorAll('i')];
     const set = () => fills.forEach((f, k) => {
-      const a = TIERS[k].xp, b = TIERS[k + 1].xp;
       f.style.transitionDelay = (k * 0.08) + 's';
-      f.style.width = clamp((save.xp - a) / (b - a), 0, 1) * 100 + '%';
+      f.style.width = (i > k ? 1 : i < k ? 0 : tierFrac(TIERS[k], TIERS[k + 1])) * 100 + '%';
     });
     requestAnimationFrame(() => requestAnimationFrame(set));
   }
@@ -4154,6 +4641,7 @@
   $('nextLeg').addEventListener('click', () => { if (save.sel < ROUTE.length - 1) pickLeg(save.sel + 1); });
   function showHome() {
     state = 'home';
+    hideRival();
     ['win', 'miss', 'pause', 'tutorial', 'tiers', 'achs', 'crew', 'shop', 'rank'].forEach((id) => $(id).classList.add('hidden'));
     $('count').classList.add('hidden');
     document.body.classList.remove('ingame');
@@ -4187,7 +4675,7 @@
     $('tierList').innerHTML = TIERS.map((t, i) => `
       <div class="tierRow ${i === cur ? 'cur' : ''} ${i > cur ? 'locked' : ''}">
         <span class="tn">${t.name}</span>
-        <div>${t.perk}<small>${t.xp ? t.xp.toLocaleString('en-CA') + ' XP' : 'Where everyone starts'}${i === cur ? ' · current' : ''}</small></div>
+        <div>${t.perk}<small>${t.xp ? `${t.xp.toLocaleString('en-CA')} XP + ${t.pts.toLocaleString('en-CA')} lifetime pts` : 'Where everyone starts'}${i === cur ? ' · current' : ''}</small></div>
       </div>`).join('');
   }
   function renderCrew() {
@@ -4299,6 +4787,9 @@
     return `<div class="rankRow${me ? ' me' : ''}${n === 1 ? ' top1' : ''}"><span class="n">${n === 1 ? ico('crown') : n ? '#' + n : '·'}</span><b>${esc(nick)}</b><em>${fmtPts(pts)}</em></div>`;
   }
   async function renderRank() {
+    $('misSub').textContent = misSub();
+    $('misList').innerHTML = misRows();
+    if (typeof renderAcct === 'function') renderAcct();
     const list = $('rankList'), note = $('rankNote'), me = save.nick || 'You';
     $('nickInput').value = save.nick;
     $('nickSave').textContent = save.nick ? 'Rename' : 'Save';
@@ -4332,6 +4823,113 @@
     return true;
   }
   $('nickForm').addEventListener('submit', (e) => { e.preventDefault(); setNick($('nickInput'), renderRank); });
+  /* Accounts: your nickname + a password you choose, so your progress follows you to any browser.
+     No email. Saves live in Supabase (see accounts.sql), the password is stored hashed. */
+  const ACCT_KEY = 'gateRush.account';
+  let acct = null;
+  try { acct = JSON.parse(localStorage.getItem(ACCT_KEY) || 'null'); } catch (e) { acct = null; }
+  let acctMode = 'create', acctArmed = false;
+  const Acct = {
+    on: () => !!(acct && acct.token),
+    timer: 0,
+    queue() { if (!Acct.on() || !LB.ready()) return; clearTimeout(Acct.timer); Acct.timer = setTimeout(Acct.sync, 3000); },
+    async sync() {
+      if (!Acct.on() || !LB.ready()) return;
+      try {
+        const r = await LB.call('gate_rush_sync', { p_token: acct.token, p_save: save });
+        if (r && r.error === 'signed out') Acct.out(true);
+      } catch (e) { /* offline: it goes up with the next save */ }
+    },
+    keep(nick, token) { acct = { nick, token }; try { localStorage.setItem(ACCT_KEY, JSON.stringify(acct)); } catch (e) { /* private mode */ } },
+    out(silent) {
+      acct = null; try { localStorage.removeItem(ACCT_KEY); } catch (e) { /* ignore */ }
+      if (!silent) toast('Signed out. Your progress stays on this browser too.', 'check');
+      renderAcct();
+    },
+    // Take the account's progress on this browser (after signing in, or when another browser saved more recently)
+    adopt(nick, token, srv) {
+      Acct.keep(nick, token);
+      if (!srv || typeof srv !== 'object') { Acct.sync(); return false; }
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(srv)); sessionStorage.setItem('gateRush.adopted', '1'); } catch (e) { return false; }
+      location.reload();
+      return true;
+    },
+  };
+  onPersist = Acct.queue;
+  function renderAcct() {
+    const box = $('acctBox');
+    if (!box) return;
+    $('nickForm').classList.toggle('hidden', Acct.on());
+    if (!LB.ready()) { box.innerHTML = ''; return; }
+    if (Acct.on()) {
+      box.innerHTML = `<div class="sect">Your account</div><p class="misSub">Signed in as <b>${esc(acct.nick)}</b>. Your progress is saved online: sign in with the same nickname and password on any browser to pick up where you left off.</p>
+        <div class="acctRow"><button id="acctOut" class="btn ghost sm" type="button">Sign out</button></div>`;
+      $('acctOut').addEventListener('click', () => Acct.out());
+      return;
+    }
+    const create = acctMode === 'create';
+    box.innerHTML = `<div class="sect">${create ? 'Play on any browser' : 'Sign in'}</div>
+      <p class="misSub">${create ? 'Pick a password to keep your points, status, airports and streak, and play with your nickname on any browser. No email needed.' : 'Sign in with your nickname and password to bring your progress to this browser.'}</p>
+      <form id="acctForm" class="acctForm" autocomplete="on">
+        <input id="acctNick" maxlength="16" placeholder="Nickname" aria-label="Nickname" autocomplete="username" spellcheck="false" value="${esc(create ? save.nick : '')}">
+        <input id="acctPass" type="password" maxlength="64" placeholder="${create ? 'Choose a password (4+ characters)' : 'Password'}" aria-label="Password" autocomplete="${create ? 'new-password' : 'current-password'}">
+        <button id="acctGo" class="btn red" type="submit">${create ? 'Create account' : 'Sign in'}</button>
+      </form>
+      <button id="acctSwitch" class="linkBtn" type="button">${create ? 'Already have an account? Sign in' : 'New here? Create an account'}</button>`;
+    $('acctSwitch').addEventListener('click', () => { acctMode = create ? 'login' : 'create'; acctArmed = false; renderAcct(); });
+    $('acctForm').addEventListener('submit', (e) => { e.preventDefault(); create ? acctCreate() : acctLogin(); });
+    $('acctForm').addEventListener('pointerdown', (e) => e.stopPropagation());
+  }
+  async function acctCreate() {
+    const nick = $('acctNick').value.trim().replace(/\s+/g, ' '), pass = $('acctPass').value;
+    if (!NICK_OK.test(nick)) { toast('Nickname: 2 to 16 letters, numbers, spaces, dots or dashes', 'help'); $('acctNick').focus(); return; }
+    if (pass.length < 4) { toast('Pick a password of at least 4 characters', 'lock'); $('acctPass').focus(); return; }
+    $('acctGo').disabled = true;
+    try {
+      if (nick !== save.nick) { save.nick = nick; persist(); }
+      const r = await LB.call('gate_rush_register', { p_nick: nick, p_pass: pass, p_player: save.pid, p_save: save });
+      if (r.error === 'taken') { toast('That nickname already has an account. Sign in, or pick another nickname.', 'lock'); return; }
+      if (r.error || !r.token) { toast('Couldn’t create the account. Check the nickname and password.', 'help'); return; }
+      Acct.keep(r.nick, r.token);
+      toast(`Account created! Sign in as ${r.nick} on any browser.`, 'check');
+      LB.submit();
+      renderRank();
+    } catch (e) { toast('Can’t reach the server right now. Try again in a moment.', 'help'); }
+    finally { const b = $('acctGo'); if (b) b.disabled = false; }
+  }
+  async function acctLogin() {
+    const nick = $('acctNick').value.trim(), pass = $('acctPass').value;
+    if (!nick || !pass) { toast('Enter your nickname and password', 'lock'); return; }
+    $('acctGo').disabled = true;
+    try {
+      const r = await LB.call('gate_rush_login', { p_nick: nick, p_pass: pass });
+      if (r.error === 'locked') { toast('Too many tries. Wait 5 minutes and try again.', 'lock'); return; }
+      if (r.error || !r.token) { toast('Wrong nickname or password', 'lock'); acctArmed = false; return; }
+      const theirs = (r.save && r.save.stats && r.save.stats.pts) || 0;
+      if (r.save && save.stats.pts > 0 && !acctArmed) {      // this browser has progress of its own: ask once
+        acctArmed = true;
+        $('acctGo').textContent = 'Replace this browser’s progress';
+        toast(`This browser’s ${save.stats.pts.toLocaleString('en-CA')} pts will be replaced by ${r.nick}’s ${theirs.toLocaleString('en-CA')} pts. Tap again to confirm.`, 'help');
+        return;
+      }
+      toast(`Welcome back, ${r.nick}!`, 'check');
+      Acct.adopt(r.nick, r.token, r.save);
+      renderRank();
+    } catch (e) { toast('Can’t reach the server right now. Try again in a moment.', 'help'); }
+    finally { const b = $('acctGo'); if (b) b.disabled = false; }
+  }
+  // On start: if another browser saved more recently, continue from there
+  async function acctStartup() {
+    if (sessionStorage.getItem('gateRush.adopted')) { sessionStorage.removeItem('gateRush.adopted'); toast(`Signed in as ${acct ? acct.nick : ''}: your progress is here`, 'check'); return; }
+    if (!Acct.on() || !LB.ready()) return;
+    try {
+      const r = await LB.call('gate_rush_load', { p_token: acct.token });
+      if (r.error) { Acct.out(true); toast('You were signed out. Sign in again from the leaderboard.', 'help'); return; }
+      if (r.save && (r.save.t || 0) > (save.t || 0) + 2000 && state === 'home') Acct.adopt(r.nick, acct.token, r.save);
+      else if (!r.save || (save.t || 0) > (r.save.t || 0)) Acct.sync();
+    } catch (e) { /* offline */ }
+  }
+
   // Flight cards: the top 5 for everyone, with the nickname box under it for those not on the board yet
   async function showJoin(id, mine) {
     const f = $(id);
@@ -4404,7 +5002,7 @@
     if (id === 'time') timeLeft += 10;
     if (id === 'kit') P.shield = true;
     if (id === 'fast') startFly();
-    if (save.stats.rewards >= 5) unlock('spender');
+    if (save.stats.rewards >= 15) unlock('spender');
     Snd.play('redeem');
     say(rw.name, player.position, 'say');
     return true;
@@ -4455,14 +5053,17 @@
     $('winRoute').textContent = d.route;
     $('winPts').textContent = earned;
     $('winMult').textContent = [level.pts > 1 ? `${level.diff} route: every product counted ×${level.pts}.` : '',
-      flight.bonus ? `Mission bonus +${flight.bonusPct}%: +${flight.bonus} pts.` : ''].filter(Boolean).join(' ');
+      flight.rivalWon ? `You beat ${rival.name} to the gate: +${flight.rivalBonus} pts.` : flight.rivalLost ? `${rival.name} boarded first.` : '',
+      flight.bonus ? `Mission bonus +${flight.bonusPct}%: +${flight.bonus} pts.` : '',
+      flight.streakBonus ? `Day ${save.streak.n} streak: +${flight.streakBonus} pts.` : ''].filter(Boolean).join(' ');
     $('winMsg').classList.toggle('hidden', !earned);
+    $('winZero').textContent = 'You made it! Grab partner products next time to earn AEO points.';
     $('winZero').classList.toggle('hidden', !!earned);
     $('winTime').textContent = d.spare + 's';
     $('winItems').textContent = itemsN;
     $('winXp').textContent = '+' + d.xp;
     $('winTier').textContent = TIERS[d.after].name;
-    const pr = xpProgress(save.xp);
+    const pr = xpProgress();
     $('winNext').textContent = pr.label;
     $('winXpFill').style.width = '0%';
     setTimeout(() => { $('winXpFill').style.width = pr.pct + '%'; }, 60);
@@ -4472,7 +5073,7 @@
       up.classList.remove('hidden');
     } else up.classList.add('hidden');
     const next = ROUTE[save.sel];
-    $('nextBtn').textContent = `Next flight: ${next.code} → ${next.to}`;
+    $('nextBtn').textContent = next.code === level.to ? `Connecting flight: ${next.code} → ${next.to}` : `Next flight: ${next.code} → ${next.to}`;
     const wr = $('winRank');
     wr.classList.add('hidden');
     showJoin('winJoin');
@@ -4538,6 +5139,7 @@
     timeLeft = level.time + perk.time();
     P.shield = perk.shield();
     planEvents();
+    resetRival();
     flight.boosts = save.boosts; save.boosts = {}; persist();
     if (flight.boosts.time) timeLeft += 8;
     if (flight.boosts.kit) P.shield = true;
@@ -4546,6 +5148,9 @@
     if (!ib) { ib = document.createElement('div'); ib.id = 'introBoost'; ib.className = 'label'; ib.style.marginTop = '6px'; $('intro').appendChild(ib); }
     ib.textContent = on.length ? 'Boosts on: ' + on.join(', ') : '';
     ib.classList.toggle('hidden', !on.length);
+    let ir = $('introRival');
+    if (!ir) { ir = document.createElement('div'); ir.id = 'introRival'; ir.className = 'rivalLine'; $('intro').appendChild(ir); }
+    ir.innerHTML = `${ico('fast')}<span>Race <b>${esc(rival.name)}</b> to the gate. Beat them without a single slip: <b>+${rivalBonus()} pts</b></span>`;
     live.on = false; earnEl.classList.remove('on');
     drawOffer(false);
     $('route').textContent = `${level.code} → ${level.to}`;
@@ -4654,9 +5259,11 @@
      Main loop
      ===================================================================== */
   let lastFrame = performance.now(), hudClock = 0, saveClock = 0;
+  let dtS = 1 / 60;
   function frame(now) {
     const raw = (now - lastFrame) / 1000;
-    const dt = Math.min(0.05, raw);
+    dtS += (Math.min(raw, 0.1) - dtS) * 0.3;              // a steadier step: uneven frame times read as judder
+    const dt = Math.min(0.05, raw > 0.1 ? raw : dtS);
     perfTick(raw, state);
     lastFrame = now;
     if (state === 'count') {
@@ -4687,6 +5294,7 @@
       updateObstacles(dt);
       updatePlayerVisual(dt);
       updateChaser(dt);
+      updateRival(dt);
       updateCamera(dt);
       updateItems(dt);
       updateEarn(dt);
@@ -4710,6 +5318,7 @@
   fontsReady.then(() => {
     showHome();
     requestAnimationFrame(frame);
+    acctStartup();
   });
 
   // Handy for testing from the browser console
