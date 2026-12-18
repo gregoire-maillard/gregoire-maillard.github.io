@@ -459,6 +459,15 @@
   .hpStats span { display: inline-flex; align-items: center; gap: 4px; }
   .hpStats .ico { font-size: 14px; color: #ff4d5e; }
   .hpStats span + span .ico { color: #ff9f1c; }
+  .mProf { display: flex; align-items: center; gap: 8px; background: rgba(12,12,14,.82); color: #fff; border-radius: 16px; padding: 8px 8px 8px 14px; min-height: 44px; }
+  .mProf:empty { display: none; }
+  .mpWho { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; font-family: var(--head); font-weight: 800; font-size: 13px; cursor: pointer; }
+  .mpWho b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 3.5em; flex: 0 1 auto; }
+  .mpWho span { flex: none; }
+  .mpWho span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; color: #e4e4e7; }
+  .mpWho .ico { font-size: 14px; color: #ff4d5e; }
+  .mpWho .st .ico { color: #ff9f1c; }
+  #mProfGo { flex: none; border: 0; border-radius: 999px; background: var(--red); color: #fff; font-family: var(--head); font-weight: 800; font-size: 12.5px; padding: 8px 12px; }
   .homeAcct .misSub { color: #c9c9cf; font-size: 12px; margin: 0 0 4px; }
   .homeAcct .acctForm input { background: rgba(255,255,255,.14); color: #fff; font-size: 13px; padding: 9px 12px; }
   .homeAcct .acctForm input::placeholder { color: #a1a1a6; }
@@ -588,6 +597,7 @@
   <div id="homeBoard" class="homeBoard" role="region" aria-label="Leaderboard"></div>
   <div id="homeAcct" class="homeBoard homeAcct" role="region" aria-label="Your account"></div>
   <div class="homeMain">
+    <div id="mProf" class="mProf"></div>
     <button id="statusCard" class="statusCard" aria-label="Status details">
       <div class="scTop">
         <div><small>Status</small><b><span id="scTier">Member</span><span data-icon="chevR"></span></b></div>
@@ -3874,8 +3884,8 @@
       earned += flight.streakBonus; save.balance += flight.streakBonus; save.stats.pts += flight.streakBonus;
     }
     save.stats.caught++; save.stats.km += level.km;
-    const flightXp = Math.round(level.km / 10);
-    const pointsXp = Math.round(earned / 2);
+    const flightXp = Math.round(level.km / 20);          // XP: 1 per 20 km flown + 1 per 5 points earned
+    const pointsXp = Math.round(earned / 5);
     const before = tierIdx();
     save.xp += flightXp + pointsXp;
     if (!save.done.includes(levelIdx)) save.done.push(levelIdx);
@@ -3917,7 +3927,7 @@
   };
   function endRun(kind, sub, delay) {
     state = 'over'; overKind = kind;
-    save.xp += Math.round(earned / 2);
+    save.xp += Math.round(earned / 5);
     save.best[level.code] = Math.max(save.best[level.code] || 0, earned);
     persist(); saveDirty = false;
     LB.submit();
@@ -4908,7 +4918,22 @@
   };
   onPersist = Acct.queue;
   // Drawn in the leaderboard window, and on a computer also in a panel on the left of the home screen
+  // Phones: a strip at the top of home with your name, rank and streak, or an invitation to sign in or sign up
+  let mRankAsked = false;
+  function renderMobileProf() {
+    const el = $('mProf');
+    if (!el) return;
+    if (isDesk()) { el.innerHTML = ''; return; }
+    if (LB.ready() && save.nick && !LB.last && !mRankAsked) { mRankAsked = true; LB.submit().then(() => renderMobileProf()); }
+    const m = LB.last, n = streakNow();
+    const rank = save.nick && m ? `#${m.rank.toLocaleString('en-CA')} of ${m.players.toLocaleString('en-CA')}` : save.nick ? '…' : 'Not ranked';
+    const btn = LB.ready() && !Acct.on() ? '<button id="mProfGo" type="button">Sign in / Sign up</button>' : '';
+    el.innerHTML = `<div class="mpWho"><b>${esc(save.nick || 'Guest')}</b>${save.nick ? `<span>${ico('podium')}${rank}</span>` : ''}<span class="st" title="Daily streak">${ico('flame')}${n}</span></div>${btn}`;
+    if (btn) $('mProfGo').addEventListener('click', showWelcome);
+    el.querySelector('.mpWho').addEventListener('click', () => { renderRank(); open('rank'); });
+  }
   function renderAcct() {
+    renderMobileProf();
     $('nickForm').classList.toggle('hidden', Acct.on());
     acctInto($('acctBox'), 'acct', false);
     // First visit: the welcome card carries the same form once a choice is made
@@ -4996,6 +5021,9 @@
   function maybeWelcome() {
     let seen = false; try { seen = !!localStorage.getItem(WEL_KEY); } catch (e) { seen = true; }
     if (seen || Acct.on() || !LB.ready() || state !== 'home') return;
+    showWelcome();
+  }
+  function showWelcome() {
     welPicked = false; $('welChoice').classList.remove('hidden'); $('welBox').innerHTML = '';
     open('welcome');
   }
