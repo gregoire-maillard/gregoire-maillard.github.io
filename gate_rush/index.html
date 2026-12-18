@@ -4824,7 +4824,7 @@
   }
   $('nickForm').addEventListener('submit', (e) => { e.preventDefault(); setNick($('nickInput'), renderRank); });
   /* Accounts: your nickname + a password you choose, so your progress follows you to any browser.
-     No email. Saves live in Supabase (see accounts.sql), the password is stored hashed. */
+     No email. Saves live in Supabase (see scripts/gate-rush-accounts.sql), the password is stored hashed. */
   const ACCT_KEY = 'gateRush.account';
   let acct = null;
   try { acct = JSON.parse(localStorage.getItem(ACCT_KEY) || 'null'); } catch (e) { acct = null; }
@@ -4872,7 +4872,7 @@
       <p class="misSub">${create ? 'Pick a password to keep your points, status, airports and streak, and play with your nickname on any browser. No email needed.' : 'Sign in with your nickname and password to bring your progress to this browser.'}</p>
       <form id="acctForm" class="acctForm" autocomplete="on">
         <input id="acctNick" maxlength="16" placeholder="Nickname" aria-label="Nickname" autocomplete="username" spellcheck="false" value="${esc(create ? save.nick : '')}">
-        <input id="acctPass" type="password" maxlength="64" placeholder="${create ? 'Choose a password (4+ characters)' : 'Password'}" aria-label="Password" autocomplete="${create ? 'new-password' : 'current-password'}">
+        <input id="acctPass" type="password" maxlength="64" placeholder="${create ? 'Password (4+ characters)' : 'Password'}" aria-label="Password" autocomplete="${create ? 'new-password' : 'current-password'}">
         <button id="acctGo" class="btn red" type="submit">${create ? 'Create account' : 'Sign in'}</button>
       </form>
       <button id="acctSwitch" class="linkBtn" type="button">${create ? 'Already have an account? Sign in' : 'New here? Create an account'}</button>`;
