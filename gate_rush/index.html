@@ -587,7 +587,7 @@
       <button id="crewBtn"><span data-icon="group"></span>Crew</button>
       <button id="shopBtn"><span data-icon="shopbag"></span>Shop</button>
       <button id="rankBtn"><span data-icon="podium"></span>Ranking</button>
-      <button id="achBtn"><span data-icon="trophy"></span>Trophies</button>
+      <button id="achBtn"><span data-icon="trophy"></span>Missions</button>
     </nav>
   </div>
 </div>
@@ -611,7 +611,10 @@
 
 <div id="achs" class="overlay modal hidden">
   <div class="card">
-    <div class="big">Achievements</div>
+    <div class="big">Missions</div>
+    <div class="label" id="misSub"></div>
+    <div id="misList" class="list"></div>
+    <div class="big" style="margin-top:22px">Achievements</div>
     <div class="label" id="achCount">0 of 19</div>
     <div id="achList" class="list"></div>
     <div class="row-btns"><button id="achClose" class="btn wide">Close</button></div>
@@ -657,6 +660,7 @@
   <div class="card">
     <div class="label" id="pauseSub"></div>
     <div class="big">Paused</div>
+    <div id="pauseMis" class="list"></div>
     <div class="row-btns">
       <button id="resumeBtn" class="btn red wide">Resume</button>
       <button id="restartBtn" class="btn ghost wide">Restart this flight</button>
@@ -859,7 +863,7 @@
     { art: [['wine', 'LCBO'], ['coffee', 'Starbucks'], ['car', 'Uber']], title: 'Earn with partners', touch: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… They fill your reward bar: when it’s full, tap the reward to use it. Harder airports pay up to 4× points. Back home, spend your points on new airports and boosts.', kbd: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… They fill your reward bar: when it’s full, press Space to use the reward. Harder airports pay up to 4× points. Back home, spend your points on new airports and boosts.' },
     { art: [['magnet', 'red'], ['sneaker', 'ink'], ['double', 'ink']], title: 'Grab power-ups', touch: 'Magnets pull products in, Super Sneakers jump higher, 2× doubles your points. Run up the yellow belt loaders to surf on the shuttle roofs!', kbd: 'Magnets pull products in, Super Sneakers jump higher, 2× doubles your points. Run up the yellow belt loaders to surf on the shuttle roofs!' },
     { art: [['bag', 'red']], title: 'Watch your bag', touch: 'Traffic can snag the bag you pull behind you. Lost & found drops it further ahead: grab it, you can’t board without it!', kbd: 'Traffic can snag the bag you pull behind you. Lost & found drops it further ahead: grab it, you can’t board without it!' },
-    { art: [['clock', 'ink'], ['leaf', 'red']], title: 'Catch your flight', touch: 'Reach your gate before boarding closes. Each bump costs seconds, two in a row and security stops you. Take the stairs up to the Maple Leaf Lounge to skip the crowds.', kbd: 'Reach your gate before boarding closes. Each bump costs seconds, two in a row and security stops you. Take the stairs up to the Maple Leaf Lounge to skip the crowds.' },
+    { art: [['clock', 'ink'], ['leaf', 'red']], title: 'Catch your flight', touch: 'Reach your gate before boarding closes. Each bump costs seconds, two in a row and security stops you. Take the stairs up to the Maple Leaf Lounge to skip the crowds, and listen for announcements: delays, gate changes, power cuts…', kbd: 'Reach your gate before boarding closes. Each bump costs seconds, two in a row and security stops you. Take the stairs up to the Maple Leaf Lounge to skip the crowds, and listen for announcements: delays, gate changes, power cuts…' },
   ];
 
   /* =====================================================================
@@ -1023,7 +1027,8 @@
   const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 160);
   let camD = 7, camBaseY = 4, baseFov = 60, camX = 0, camY = 0, camZ = 7, shake = 0;
 
-  scene.add(new THREE.HemisphereLight(0xfffaf2, 0x8a8f99, 0.66));
+  const hemi = new THREE.HemisphereLight(0xfffaf2, 0x8a8f99, 0.66);
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffffff, 0.52);
   sun.castShadow = true;
   sun.shadow.mapSize.set(QUALITY[0].shadow, QUALITY[0].shadow);
@@ -2218,7 +2223,8 @@
       else if (z <= gen.nextArch) { used = PAT.arch(z); gen.nextArch = z - rand(80, 120); }
       else if (z <= gen.nextWalk) { used = PAT.walkway(z); gen.nextWalk = z - rand(110, 170); }
       else {
-        let k = weighted(Object.entries(level.mix).filter(([key, w]) => w > 0 && PAT[key]));
+        const rush = evt.rush && z <= evt.rush.from && z > evt.rush.to;      // rush hour: many more people
+        let k = weighted(Object.entries(level.mix).filter(([key, w]) => w > 0 && PAT[key]).map(([key, w]) => [key, rush && (key === 'walkers' || key === 'trolley') ? w * 4 + 1 : w]));
         if (k === gen.lastPat && (k === 'big' || k === 'trams' || k === 'row3') && Math.random() < 0.6) k = 'small1';
         used = PAT[k](z);
         if (used === null) { k = 'small2'; used = PAT.small2(z); }
@@ -3134,9 +3140,9 @@
 
   function resetPlayer() {
     Object.assign(P, { lane: 0, prevLane: 0, x: 0, y: 0, z: 0, vy: 0, onGround: true, coyote: 0, roll: 0, fly: 0, invuln: 0, shield: false,
-      slow: 0, chase: 0, startChase: 0, stumbleT: 0, bump: 0, auto: false, crashT: 0 });
+      slow: 0, chase: 0, startChase: 0, stumbleT: 0, bump: 0, auto: false, crashT: 0, roof: false });
     Object.assign(BAG, { state: 'held', mover: null, off: 0, t: 0, x: 0, z: 0, inv: 0 });
-    flight.bumps = 0; flight.bagLost = false; flight.powers.clear();
+    flight.bumps = 0; flight.bagLost = false; flight.powers.clear(); flight.bonus = 0; flight.gateChanged = false;
     fx.magnet = fx.sneakers = fx.double = 0;
   }
   resetPlayer();
@@ -3279,7 +3285,7 @@
     c.taken = true;
     if (c.mesh) { scene.remove(c.mesh); c.mesh = null; }
     const raw = c.base * perk.mult() * (fx.double > 0 ? 2 : 1);
-    const v = raw * (level.pts || 1);                   // harder flights pay more
+    const v = raw * (level.pts || 1) * (evt.promo === c.partner.name ? 3 : 1);   // harder flights pay more, promos triple
     earned += v; itemsN++;
     save.balance += v; save.stats.pts += v; saveDirty = true;
     const full = perk.cost(), was = charge;
@@ -3287,6 +3293,8 @@
     if (charge >= full && was < full && state === 'play') rewardReady();
     const st = save.stats.items; st[c.partner.name] = (st[c.partner.name] || 0) + 1;
     earnPop(v, c.partner, new THREE.Vector3(P.x, P.y + 1.35, P.z), c.big);
+    missionEv('item', c);
+    if (c.big) missionEv('arch');
     Snd.play(c.big ? 'partner' : 'coin');
     if (Object.keys(st).length >= PARTNERS.length) unlock('hopper');
     if ((st.LCBO || 0) >= 30) unlock('sommelier');
@@ -3298,6 +3306,7 @@
     fx[u.kind] = POWER[u.kind].dur;
     flight.powers.add(u.kind);
     if (flight.powers.size >= 3) unlock('powered');
+    missionEv('power');
     say(POWER[u.kind].name, player.position, 'say');
     Snd.play('power');
   }
@@ -3346,7 +3355,8 @@
     P.z -= v * h;
     if (P.auto) P.lane = 0;
     const prevX = P.x;
-    P.x += clamp(P.lane * LW - P.x, -LANE_SPEED * h, LANE_SPEED * h);
+    const ls = LANE_SPEED * (evt.wet > 0 ? 0.4 : 1);            // wet floor: lane changes slide
+    P.x += clamp(P.lane * LW - P.x, -ls * h, ls * h);
     if (P.fly > 0) {
       const g = groundAt(P.x, P.z, P.y);
       P.y += (Math.max(FLY_H, g + 0.5) - P.y) * Math.min(1, h * 5);
@@ -3358,7 +3368,8 @@
       if (P.y <= g) {
         if (!P.onGround && P.vy < -4) { P.bump = 0.6; Snd.play('land'); }
         P.y = g; P.vy = 0; P.onGround = true; P.coyote = 0.1;
-        if (g > 1.4) unlock('surfer');
+        if (g > 1.4) { unlock('surfer'); if (!P.roof) missionEv('surf'); }
+        P.roof = g > 1.4;
       } else if (P.onGround && P.vy <= 0 && P.y - g < 0.2) { P.y = g; P.vy = 0; }   // walking down stairs
       else if (P.y > g + 0.03) P.onGround = false;
     }
@@ -3379,6 +3390,7 @@
           say('Welcome to the Maple Leaf Lounge', player.position, 'say');
           Snd.play('partner');
           unlock('lounge');
+          missionEv('lounge');
         }
       }
     }
@@ -3447,6 +3459,9 @@
   function win() {
     if (BAG.state !== 'held') { BAG.state = 'held'; BAG.mover = null; }
     state = 'won';
+    flight.bonusPct = Math.round(misBonus() * 100);
+    flight.bonus = Math.round(earned * misBonus());     // mission sets: a bonus on every flight you catch
+    if (flight.bonus) { earned += flight.bonus; save.balance += flight.bonus; save.stats.pts += flight.bonus; }
     const flightXp = Math.round(level.km / 10);
     const pointsXp = Math.round(earned / 2);
     const before = tierIdx();
@@ -3457,6 +3472,7 @@
     save.sel = nextOwned(levelIdx);
     if (!save.stats.crew.includes(save.char)) save.stats.crew.push(save.char);
     const spare = Math.ceil(timeLeft);
+    missionEv('win', { spare });
     save.best[level.code] = Math.max(save.best[level.code] || 0, earned);
     persist(); saveDirty = false;
     LB.submit();
@@ -3551,7 +3567,7 @@
     if (!a) { achBusy = false; return; }
     achBusy = true;
     const el = $('achToast');
-    el.innerHTML = `${disc(a.icon, 'red')}<div><small>Achievement unlocked</small><b>${a.name}</b></div>`;
+    el.innerHTML = `${disc(a.icon, 'red')}<div><small>${a.label || 'Achievement unlocked'}</small><b>${a.name}</b></div>`;
     el.classList.add('show');
     Snd.play('ach');
     setTimeout(() => { el.classList.remove('show'); setTimeout(nextAch, 400); }, 2400);
@@ -3562,6 +3578,8 @@
     if (t >= 5) unlock('super');
   }
   function renderAchs() {
+    $('misSub').textContent = misSub();
+    $('misList').innerHTML = misRows();
     const n = ACH.filter((a) => save.ach[a.id]).length;
     $('achCount').textContent = `${n} of ${ACH.length} unlocked`;
     $('achList').innerHTML = ACH.map((a) => {
@@ -3573,10 +3591,168 @@
   }
 
   /* =====================================================================
+     Missions: three goals at a time, each worth AEO points. Finish all three for a permanent
+     bonus on every flight you catch (+10% per set, up to +100%).
+     ===================================================================== */
+  const MIS_STEP = 0.1, MIS_MAX = 10;
+  const MISSIONS = {
+    partner: { w: 3, icon: (m) => (PARTNERS.find((p) => p.name === m.p) || PARTNERS[0]).product,
+      make: (L) => ({ p: pick(PARTNERS).name, n: 12 + 4 * L }), text: (m) => `Grab ${m.n} products from ${m.p}`,
+      on: (e, a, m) => (e === 'item' && a.partner && a.partner.name === m.p ? m.prog + 1 : null) },
+    items1: { w: 2, icon: () => 'shopbag', make: (L) => ({ n: 35 + 10 * L }), text: (m) => `Grab ${m.n} products in one flight`,
+      on: (e, a, m) => (e === 'item' ? Math.max(m.prog, itemsN) : null) },
+    points1: { w: 2, icon: () => 'trophy', make: (L) => ({ n: 60 + 40 * L }), text: (m) => `Earn ${m.n} AEO points in one flight`,
+      on: (e, a, m) => (e === 'item' ? Math.max(m.prog, earned) : null) },
+    flights: { w: 2, icon: () => 'takeoff', make: (L) => ({ n: 2 + L }), text: (m) => `Catch ${m.n} flights`,
+      on: (e, a, m) => (e === 'win' ? m.prog + 1 : null) },
+    clean: { w: 1.5, icon: () => 'halo', make: () => ({ n: 1 }), text: () => 'Catch a flight without bumping into anything',
+      on: (e) => (e === 'win' && flight.bumps === 0 ? 1 : null) },
+    spare: { w: 1.5, icon: () => 'sunrise', make: (L) => ({ n: 4 + Math.min(L, 6) }), text: (m) => `Catch a flight with ${m.n} s or more to spare`,
+      on: (e, a, m) => (e === 'win' ? Math.max(m.prog, a.spare) : null) },
+    surf: { w: 2, icon: () => 'shuttle', make: (L) => ({ n: 2 + L }), text: (m) => `Land on ${m.n} shuttle roofs`,
+      on: (e, a, m) => (e === 'surf' ? m.prog + 1 : null) },
+    power: { w: 2, icon: () => 'bolt', make: (L) => ({ n: 3 + L }), text: (m) => `Grab ${m.n} power-ups`,
+      on: (e, a, m) => (e === 'power' ? m.prog + 1 : null) },
+    lounge: { w: 1.5, icon: () => 'leaf', make: (L) => ({ n: 1 + Math.floor(L / 2) }),
+      text: (m) => (m.n > 1 ? `Step into the Maple Leaf Lounge ${m.n} times` : 'Step into the Maple Leaf Lounge'),
+      on: (e, a, m) => (e === 'lounge' ? m.prog + 1 : null) },
+    arch: { w: 2, icon: () => 'star', make: (L) => ({ n: 3 + L }), text: (m) => `Grab ${m.n} big products inside partner arches`,
+      on: (e, a, m) => (e === 'arch' ? m.prog + 1 : null) },
+    reward: { w: 1.5, icon: () => 'gift', make: (L) => ({ n: 2 + Math.floor(L / 2) }), text: (m) => `Use ${m.n} rewards`,
+      on: (e, a, m) => (e === 'reward' ? m.prog + 1 : null) },
+    harder: { w: 1.5, icon: () => 'mountain', make: () => ({ n: 1, min: save.owned.length > 4 && Math.random() < 0.5 ? 3 : 2 }),
+      text: (m) => (m.min >= 3 ? 'Catch a Hard or Expert flight' : 'Catch a Medium or harder flight'),
+      on: (e, a, m) => (e === 'win' && level.pts >= m.min ? 1 : null) },
+    gatechg: { w: 1, icon: () => 'plane', make: () => ({ n: 1 }), text: () => 'Catch a flight after a gate change',
+      on: (e) => (e === 'win' && flight.gateChanged ? 1 : null) },
+  };
+  function makeMissions(set) {
+    const L = Math.min(set, 8), list = [];
+    while (list.length < 3) {
+      const t = weighted(Object.entries(MISSIONS).filter(([k]) => !list.some((m) => m.t === k)).map(([k, D]) => [k, D.w]));
+      list.push(Object.assign({ t, prog: 0, done: false, pts: 20 + 10 * L }, MISSIONS[t].make(L)));
+    }
+    return list;
+  }
+  if (!save.missions || !Array.isArray(save.missions.list) || save.missions.list.length !== 3 || save.missions.list.some((m) => !MISSIONS[m.t])) {
+    save.missions = { set: 0, list: makeMissions(0) };
+  }
+  const misBonus = () => Math.min(save.missions.set, MIS_MAX) * MIS_STEP;
+  function missionEv(e, a) {
+    const M = save.missions;
+    for (const m of M.list) {
+      if (m.done) continue;
+      const v = MISSIONS[m.t].on(e, a || {}, m);
+      if (v == null || v <= m.prog) continue;
+      m.prog = Math.min(m.n, v); saveDirty = true;
+      if (m.prog >= m.n) {
+        m.done = true;
+        save.balance += m.pts; save.stats.pts += m.pts;
+        achQueue.push({ icon: MISSIONS[m.t].icon(m), name: MISSIONS[m.t].text(m), label: `Mission complete · +${m.pts} pts` });
+        if (!achBusy) nextAch();
+      }
+    }
+    if (M.list.every((m) => m.done)) {
+      M.set++;
+      M.list = makeMissions(M.set);
+      const b = Math.round(misBonus() * 100);
+      achQueue.push({ icon: 'trophy', name: `+${b}% points on every flight you catch`, label: `Mission set ${M.set} complete` });
+      if (!achBusy) nextAch();
+      persist();
+    }
+  }
+  function misRows() {
+    return save.missions.list.map((m) => {
+      const D = MISSIONS[m.t];
+      return `<div class="achRow ${m.done ? 'done' : 'locked'}"><span class="ai">${disc(D.icon(m), m.done ? '' : 'soft')}</span><div><b>${D.text(m)}</b><span>Reward: ${m.pts} AEO points</span></div><em>${m.done ? ico('check') : `${m.prog}/${m.n}`}</em></div>`;
+    }).join('');
+  }
+  function misSub() {
+    const s = save.missions.set, b = Math.round(misBonus() * 100);
+    if (s >= MIS_MAX) return `Set ${s + 1} · your bonus is maxed out at +${b}% on every flight you catch`;
+    return `Set ${s + 1} · ` + (b ? `your bonus is +${b}% on every flight you catch. Finish all three for +${b + 10}%` : 'finish all three for +10% points on every flight you catch');
+  }
+
+  /* =====================================================================
+     Flight events: most flights get a surprise or two, announced over the PA
+     ===================================================================== */
+  const EVENTS = { delay: 1.2, final: 2, gate: 2, wet: 1.6, dark: 1.6, rush: 1.6, promo: 2 };
+  const evt = { plan: [], wet: 0, dark: 0, darkK: 0, final: 0, promo: null, promoT: 0, rush: null };
+  const WET_T = 7, DARK_T = 8, FINAL_T = 6, PROMO_T = 10;
+  function planEvents() {
+    Object.assign(evt, { plan: [], wet: 0, dark: 0, final: 0, promo: null, promoT: 0, rush: null });
+    const n = [1, 2, 2, 3][(level.pts || 1) - 1] || 1;   // harder flights, more surprises
+    let pool = Object.entries(EVENTS);
+    for (let i = 0; i < n; i++) {
+      const k = weighted(pool);
+      pool = pool.filter(([q]) => q !== k);
+      evt.plan.push({ at: 0.16 + (0.6 / n) * (i + Math.random() * 0.7), k });
+    }
+  }
+  function pa(msg, icon) {
+    toast(msg, icon);
+    Snd.play('gate');
+  }
+  function fireEvent(k) {
+    if (k === 'gate' && !(level.len + P.z > 190)) k = 'delay';     // too close to the gate to move it
+    if (k === 'delay') {
+      timeLeft += 8;
+      pa(`Flight to ${level.toCity} delayed: +8 s on the clock`, 'clock');
+      say('+8 s', player.position, 'say');
+    } else if (k === 'final') {
+      evt.final = FINAL_T; fx.double = Math.max(fx.double, FINAL_T);
+      pa('Final boarding call! The clock runs fast, but products count double', 'double');
+    } else if (k === 'gate') {
+      level.gate = level.gate[0] + (parseInt(level.gate.slice(1), 10) + randInt(4, 12));
+      level.len += 60; timeLeft += 4; flight.gateChanged = true;
+      pa(`Gate change! Now boarding at gate ${level.gate}, 60 m further: +4 s`, 'plane');
+      say(`Gate ${level.gate}`, player.position, 'bad');
+    } else if (k === 'wet') {
+      evt.wet = WET_T;
+      pa('Wet floor! Lane changes slide for a few seconds', 'move');
+    } else if (k === 'dark') {
+      evt.dark = DARK_T;
+      pa('Power cut! Lights are out for a few seconds', 'bolt');
+    } else if (k === 'rush') {
+      evt.rush = { from: gen.z, to: gen.z - 140 };
+      pa('Rush hour: big crowds ahead', 'group');
+    } else if (k === 'promo') {
+      const p = pick(PARTNERS);
+      evt.promo = p.name; evt.promoT = PROMO_T;
+      pa(`${p.name} promo: their products count ×3 for ${PROMO_T} s`, p.product);
+    }
+  }
+  function eventsTick(dt) {
+    evt.wet = Math.max(0, evt.wet - dt);
+    evt.dark = Math.max(0, evt.dark - dt);
+    evt.final = Math.max(0, evt.final - dt);
+    if (evt.promoT > 0) { evt.promoT = Math.max(0, evt.promoT - dt); if (!evt.promoT) evt.promo = null; }
+    if (evt.plan.length && !P.auto && -P.z / level.len >= evt.plan[0].at) fireEvent(evt.plan.shift().k);
+  }
+  // Power cut: lights dim and the fog closes in, then everything comes back
+  const DARK_C = new THREE.Color('#15181f'), _fogC = new THREE.Color();
+  function eventsFx(dt) {
+    const target = evt.dark > 0 && state === 'play' ? 1 : 0, k0 = evt.darkK;
+    evt.darkK = clamp(k0 + clamp(target - k0, -dt * 1.2, dt * 3), 0, 1);
+    if (k0 === 0 && evt.darkK === 0) return;
+    const k = evt.darkK;
+    hemi.intensity = 0.66 * (1 - 0.7 * k); sun.intensity = 0.52 * (1 - 0.85 * k);
+    _fogC.set(level.theme.fog).lerp(DARK_C, 0.8 * k);
+    scene.fog.color.copy(_fogC); scene.background.copy(_fogC); renderer.setClearColor(_fogC);
+    scene.fog.near = 30 - 18 * k; scene.fog.far = 82 - 36 * k;
+  }
+  function resetEventsFx() {
+    evt.darkK = 0; evt.dark = 0;
+    hemi.intensity = 0.66; sun.intensity = 0.52;
+    scene.fog.near = 30; scene.fog.far = 82;
+  }
+
+  /* =====================================================================
      Per-frame updates
      ===================================================================== */
   function tick(dt) {
     for (const k in fx) if (fx[k] > 0) fx[k] = Math.max(0, fx[k] - dt);
+    eventsTick(dt);
     if (P.fly > 0) {
       P.fly -= dt;
       if (P.z < -level.len + 26) P.fly = 0;
@@ -3605,6 +3781,7 @@
       }
     }
     for (const ch of chunks) for (const a of ch.anims) a(time);
+    eventsFx(dt);
     TEX.chevron.offset.y -= dt * 1.4;
     for (const u of pickups) {
       if (u.taken) continue;
@@ -3846,6 +4023,10 @@
     if (P.shield) chips.push(['', 'kit', 'Amenity kit', '']);
     if (P.fly > 0) chips.push(['', 'fast', 'Fast Track', bar(P.fly, FLY_T)]);
     for (const k of ['magnet', 'sneakers', 'double']) if (fx[k] > 0) chips.push(['', POWER[k].icon, POWER[k].name, bar(fx[k], POWER[k].dur)]);
+    if (evt.final > 0) chips.push(['alert', 'clock', 'Final call', bar(evt.final, FINAL_T)]);
+    if (evt.wet > 0) chips.push(['', 'move', 'Wet floor', bar(evt.wet, WET_T)]);
+    if (evt.dark > 0) chips.push(['', 'bolt', 'Power cut', bar(evt.dark, DARK_T)]);
+    if (evt.promo) chips.push(['', (PARTNERS.find((p) => p.name === evt.promo) || PARTNERS[0]).product, `${evt.promo} ×3`, bar(evt.promoT, PROMO_T)]);
     const sig = chips.map((c) => c.join('')).join('|');
     if (sig !== effectsSig) { effectsSig = sig; els.effects.innerHTML = chips.map((c) => `<div class="chip ${c[0]}">${ico(c[1])}${c[2]}${c[3]}</div>`).join(''); }
   }
@@ -3897,7 +4078,7 @@
     const tip = $('homeTip'), bal = save.balance;
     const air = ROUTE.map((L, i) => ({ L, i })).filter((a) => a.L.price && !owns(a.i)).sort((a, b) => a.L.price - b.L.price)[0];
     const boosts = BOOSTS.filter((k) => !save.boosts[k.id] && k.price <= bal);
-    let html = '', icon = 'gift', hot = false;
+    let html = '', icon = 'gift', hot = false, go = 'shop';
     if (air && bal >= air.L.price) {
       hot = true; icon = 'plane';
       html = `Redeem <b>${air.L.price} pts</b> to unlock <b>${air.L.city}</b>`;
@@ -3905,16 +4086,24 @@
       const k = boosts.sort((a, b) => b.price - a.price)[0];
       hot = true; icon = k.icon;
       html = `Redeem <b>${k.price} pts</b>: ${k.name} for your next flight`;
+    } else if (save.missions.list.some((m) => !m.done)) {
+      const m = save.missions.list.find((q) => !q.done), D = MISSIONS[m.t];
+      icon = D.icon(m); go = 'mis';
+      html = `Mission: ${D.text(m)} <b>${m.prog}/${m.n}</b><i><u style="width:${Math.round((m.prog / m.n) * 100)}%"></u></i>`;
     } else if (air) {
       icon = 'plane';
       html = `<b>${(air.L.price - bal).toLocaleString('en-CA')} pts</b> to go to unlock ${air.L.city}<i><u style="width:${Math.round((bal / air.L.price) * 100)}%"></u></i>`;
     }
+    tip.dataset.go = go;
     tip.classList.toggle('hidden', !html);
     tip.classList.toggle('hot', hot);
     $('tipIco').innerHTML = ico(icon);
     $('tipTxt').innerHTML = html;
   }
-  $('homeTip').addEventListener('click', () => { armed = null; renderShop(); open('shop'); });
+  $('homeTip').addEventListener('click', () => {
+    if ($('homeTip').dataset.go === 'mis') { renderAchs(); open('achs'); return; }
+    armed = null; renderShop(); open('shop');
+  });
   // Computer: the top 5 in the corner of the home screen
   let boardAt = 0;
   async function renderHomeBoard(force) {
@@ -4209,6 +4398,7 @@
     const cost = perk.cost();
     if (state !== 'play' || P.fly > 0 || P.auto || charge < cost || !rewardOk(id)) return false;
     charge = 0; save.stats.rewards++; persist();
+    missionEv('reward');
     if (!started) startRun();
     const rw = REWARDS.find((r) => r.id === id);
     if (id === 'time') timeLeft += 10;
@@ -4251,6 +4441,7 @@
     state = 'paused';
     $('count').classList.add('hidden');
     $('pauseSub').textContent = `${level.code} → ${level.to}, ${fmtTime(timeLeft)} left`;
+    $('pauseMis').innerHTML = misRows();
     open('pause');
   }
   $('pauseBtn').addEventListener('click', (e) => { e.stopPropagation(); openPause(); });
@@ -4263,7 +4454,8 @@
     const d = winData;
     $('winRoute').textContent = d.route;
     $('winPts').textContent = earned;
-    $('winMult').textContent = level.pts > 1 ? ` ${level.diff} route: every product counted ×${level.pts}.` : '';
+    $('winMult').textContent = [level.pts > 1 ? `${level.diff} route: every product counted ×${level.pts}.` : '',
+      flight.bonus ? `Mission bonus +${flight.bonusPct}%: +${flight.bonus} pts.` : ''].filter(Boolean).join(' ');
     $('winMsg').classList.toggle('hidden', !earned);
     $('winZero').classList.toggle('hidden', !!earned);
     $('winTime').textContent = d.spare + 's';
@@ -4317,8 +4509,9 @@
      Level flow
      ===================================================================== */
   function loadLevel(i) {
-    levelIdx = i; level = ROUTE[i];
+    levelIdx = i; level = Object.assign({}, ROUTE[i]);       // a copy: a gate change only lasts for this flight
     clearWorld();
+    resetEventsFx();
     const fog = new THREE.Color(level.theme.fog);
     scene.fog.color.copy(fog); scene.background.copy(fog); renderer.setClearColor(fog);
     Object.assign(gen, {
@@ -4344,6 +4537,7 @@
     document.body.classList.add('ingame');
     timeLeft = level.time + perk.time();
     P.shield = perk.shield();
+    planEvents();
     flight.boosts = save.boosts; save.boosts = {}; persist();
     if (flight.boosts.time) timeLeft += 8;
     if (flight.boosts.kit) P.shield = true;
@@ -4478,7 +4672,7 @@
         simulate(dt);
         if (state === 'play') {
           checkBag(dt);
-          timeLeft -= dt;
+          timeLeft -= dt * (evt.final > 0 ? 1.5 : 1);     // final boarding call: the clock runs fast
           const sec = Math.ceil(timeLeft);
           if (sec <= 10 && sec !== lastTick && sec > 0) { lastTick = sec; Snd.play('tick'); }
           if (timeLeft <= 0) { timeLeft = 0; missed(); }
