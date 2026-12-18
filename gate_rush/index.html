@@ -510,6 +510,9 @@
   .tierRow .tn { font-family: var(--head); font-weight: 800; font-size: 15px; }
   .tierRow div { font-size: 13px; }
   .tierRow small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  #achCount b { font-family: var(--head); font-weight: 800; color: var(--ink); }
+  .achBar { display: block; height: 6px; border-radius: 6px; background: #e4e4e7; margin: 8px 12px 2px; overflow: hidden; }
+  .achBar u { display: block; height: 100%; background: var(--red); border-radius: 6px; }
   .achRow { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--soft); }
   .achRow .ai { display: flex; justify-content: center; }
   .achRow b { font-family: var(--head); font-weight: 800; font-size: 14px; display: block; }
@@ -4029,7 +4032,8 @@
   }
   function renderAchs() {
     const n = ACH.filter((a) => save.ach[a.id]).length;
-    $('achCount').textContent = `${n} of ${ACH.length} unlocked`;
+    const pct = Math.round((n / ACH.length) * 100);
+    $('achCount').innerHTML = `<b>${pct}% complete</b> · ${n} of ${ACH.length} unlocked<i class="achBar"><u style="width:${pct}%"></u></i>`;
     $('achList').innerHTML = ACH.map((a) => {
       const done = !!save.ach[a.id];
       let right = done ? ico('check') : ico('lock');
