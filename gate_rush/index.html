@@ -655,7 +655,7 @@
 <div id="tiers" class="overlay modal hidden">
   <div class="card">
     <div class="big">Status</div>
-    <p class="sub">Every flight earns XP: longer flights earn more, and so do the points you collect. Each status also needs as many lifetime AEO points, the score on the leaderboard: 25,000 for 25K, 50,000 for 50K, 100,000 for Super Elite.</p>
+    <p class="sub">Every flight earns XP: longer flights earn more, and so do the points you collect. Each status also needs as many lifetime AEO points, the score on the leaderboard: 25,000 for 25K, 50,000 for 50K, 100,000 for Super Elite. From 75K, progress slows: XP comes half as fast, product multipliers stack up to ×5 at most and the mission bonus stops at +30%.</p>
     <div id="tierList" class="list"></div>
     <div class="row-btns"><button id="tiersClose" class="btn wide">Got it</button></div>
   </div>
@@ -931,7 +931,7 @@
     { name: '25K',         xp: 200, pts: 25000,  perk: '+5 s on every boarding clock' },
     { name: '35K',         xp: 600, pts: 35000,  perk: 'Your reward bar fills faster' },
     { name: '50K',         xp: 1200, pts: 50000, perk: 'Start every flight with an amenity kit' },
-    { name: '75K',         xp: 2000, pts: 75000, perk: 'Partner products are worth double' },
+    { name: '75K',         xp: 2000, pts: 75000, perk: 'Partner products are worth double (up to ×5 in all)' },
     { name: 'Super Elite', xp: 3000, pts: 100000, perk: 'Golden luggage and another +5 s' },
   ];
 
@@ -1089,6 +1089,9 @@
 
   // A status needs its XP and as many lifetime AEO points (your leaderboard score): 25,000 for 25K, and so on
   const tierIdx = (xp = save.xp, pts = save.stats.pts) => { let i = 0; TIERS.forEach((t, k) => { if (xp >= t.xp && pts >= (t.pts || 0)) i = k; }); return i; };
+  // At the top (75K and Super Elite) progress slows: points multipliers stack up to ×5, mission bonus up to +30%, XP halved
+  const TOP_MULT = 5, TOP_MIS = 0.3;
+  const topTier = () => tierIdx() >= 4;
   const tierFrac = (a, b) => Math.min(clamp((save.xp - a.xp) / (b.xp - a.xp), 0, 1), clamp((save.stats.pts - a.pts) / (b.pts - a.pts), 0, 1));
   function tierGap(next) {
     const parts = [];
@@ -3688,7 +3691,8 @@
     c.taken = true;
     if (c.mesh) { scene.remove(c.mesh); c.mesh = null; }
     const raw = c.base * perk.mult() * (fx.double > 0 ? 2 : 1);
-    const v = raw * (level.pts || 1) * (evt.promo === c.partner.name ? 3 : 1);   // harder flights pay more, promos triple
+    let v = raw * (level.pts || 1) * (evt.promo === c.partner.name ? 3 : 1);     // harder flights pay more, promos triple
+    if (topTier()) v = Math.min(v, c.base * TOP_MULT);                            // from 75K, multipliers stack only up to ×5
     earned += v; itemsN++;
     save.balance += v; save.stats.pts += v; saveDirty = true;
     const full = perk.cost(), was = charge;
@@ -3884,8 +3888,9 @@
       earned += flight.streakBonus; save.balance += flight.streakBonus; save.stats.pts += flight.streakBonus;
     }
     save.stats.caught++; save.stats.km += level.km;
-    const flightXp = Math.round(level.km / 20);          // XP: 1 per 20 km flown + 1 per 5 points earned
-    const pointsXp = Math.round(earned / 5);
+    const xpK = topTier() ? 0.5 : 1;                    // from 75K, XP comes half as fast
+    const flightXp = Math.round(level.km / 20 * xpK);   // XP: 1 per 20 km flown + 1 per 5 points earned
+    const pointsXp = Math.round(earned / 5 * xpK);
     const before = tierIdx();
     save.xp += flightXp + pointsXp;
     if (!save.done.includes(levelIdx)) save.done.push(levelIdx);
@@ -3927,7 +3932,7 @@
   };
   function endRun(kind, sub, delay) {
     state = 'over'; overKind = kind;
-    save.xp += Math.round(earned / 5);
+    save.xp += Math.round(earned / 5 * (topTier() ? 0.5 : 1));
     save.best[level.code] = Math.max(save.best[level.code] || 0, earned);
     persist(); saveDirty = false;
     LB.submit();
@@ -4100,7 +4105,7 @@
     persist();
   }
   ensureDaily();
-  const misBonus = () => Math.min(save.missions.set, MIS_MAX) * MIS_STEP;
+  const misBonus = () => Math.min(Math.min(save.missions.set, MIS_MAX) * MIS_STEP, topTier() ? TOP_MIS : 1);
   function missionEv(e, a) {
     ensureDaily();
     const M = save.missions;
