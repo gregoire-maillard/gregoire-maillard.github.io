@@ -196,7 +196,7 @@
   .earn .e2 { font-family: var(--head); font-weight: 800; font-size: 14px; }
   .earn .e3 { font-size: 11px; color: var(--muted); font-weight: 700; }
   @keyframes floatUp { 0% { opacity: 0; margin-top: 8px; } 12% { opacity: 1; margin-top: 0; } 75% { opacity: 1; } 100% { opacity: 0; margin-top: -60px; } }
-  #earnLive { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; animation: none; opacity: 0; transform: translate(-50%, -50%) scale(.92); transition: opacity .3s, transform .3s; will-change: left, top; }
+  #earnLive { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; animation: none; opacity: 0; transform: translate(-50%, -50%) scale(.92); transition: opacity .3s, transform .3s; will-change: translate, transform; }
   #earnLive.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   #earnLive .pb { transition: background .25s; }
   #earnLive .e2 { display: inline-block; min-width: 3.4em; font-variant-numeric: tabular-nums; }
@@ -3528,7 +3528,7 @@
     rival.r.root.traverse((o) => { if (o.isMesh) o.castShadow = false; });
     rival.r.root.add(rivalTag);
     scene.add(rival.r.root);
-    Object.assign(rival, { z: 0.4, lane: pick([-1, 1]), y: 0, vy: 0, on: true, done: false, phase: 0, name: pick(RIVAL_NAMES), look: 0 });
+    Object.assign(rival, { slip: 0, z: 0.4, lane: pick([-1, 1]), y: 0, vy: 0, on: true, done: false, phase: 0, name: pick(RIVAL_NAMES), look: 0 });
     rival.x = rival.lane * LW;
     flight.rivalLost = false; flight.rivalWon = false; flight.rivalBonus = 0;
     rival.r.root.position.set(rival.x, 0, rival.z); rival.r.root.visible = true;
@@ -3546,7 +3546,7 @@
   // A slip (bump, snatched or missed bag) lets the rival through
   function rivalSlip() {
     if (!rival.on || rival.done || state !== 'play') return;
-    if (rival.z > P.z - RIVAL_SLIP) { rival.z = P.z - RIVAL_SLIP; say(`${rival.name} slips past you!`, player.position, 'bad'); }
+    if (rival.z > P.z - RIVAL_SLIP) { rival.slip = rival.z - (P.z - RIVAL_SLIP); say(`${rival.name} slips past you!`, player.position, 'bad'); }
   }
   function updateRival(dt) {
     const R = rival;
@@ -3555,6 +3555,7 @@
     const run = (state === 'play' && started) || state === 'won';
     if (run && !R.done) {
       R.z -= speedAt(Math.min(R.z, 0)) * RIVAL_PACE * dt;
+      if (R.slip > 0) { const k = Math.min(R.slip, 10 * dt); R.z -= k; R.slip -= k; }   // sprints past you, no jump
       R.look -= dt;
       if (R.look <= 0) {                      // a few times a second, take the clearest lane next to them
         R.look = 0.12;
@@ -4460,13 +4461,14 @@
       const pb = earnEl.querySelector('.pb');
       pb.style.background = partner.color; pb.innerHTML = ico(partner.product);
       const n = earnEl.querySelector('.e3');
-      n.textContent = partner.name; n.classList.remove('flick'); void n.offsetWidth; n.classList.add('flick');
+      n.textContent = partner.name; if (n.animate) n.animate([{ transform: 'translateY(-8px)', opacity: 0.25 }, { transform: 'none', opacity: 1 }], { duration: 90, easing: 'ease-out' });
     }
-    earnEl.classList.toggle('big', !!big);
+    if (earnEl._big !== !!big) { earnEl._big = !!big; earnEl.classList.toggle('big', !!big); }
     const e2 = earnEl.querySelector('.e2');
-    e2.classList.remove('bump'); void e2.offsetWidth; e2.classList.add('bump');
-    if (!live.on) { const [x, y] = screenOf(pos); live.x = x; live.y = y; earnEl.style.left = x + 'px'; earnEl.style.top = y + 'px'; }
-    live.on = true; earnEl.classList.add('on');
+    if (e2.animate) e2.animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
+    if (!live.on) { const [x, y] = screenOf(pos); live.x = x; live.y = y; earnEl.style.translate = `${x}px ${y}px`; }
+    if (!live.on) earnEl.classList.add('on');
+    live.on = true;
   }
   const earnHead = new THREE.Vector3();
   function updateEarn(dt) {
@@ -4480,7 +4482,7 @@
     const [x, y] = screenOf(earnHead);
     const k = 1 - Math.exp(-dt * 12);
     live.x += (x - live.x) * k; live.y += (y - live.y) * k;
-    earnEl.style.left = live.x.toFixed(1) + 'px'; earnEl.style.top = live.y.toFixed(1) + 'px';
+    earnEl.style.translate = `${live.x.toFixed(1)}px ${live.y.toFixed(1)}px`;
   }
   let toastTimer = 0;
   function toast(msg, icon) {
@@ -4507,7 +4509,7 @@
     setText(els.oNote, full ? 'Press Space to use it.' : 'Collect partner products to fill the bar.');
     els.fill.style.width = clamp(-P.z / level.len, 0, 1) * 100 + '%';
     const chips = [];
-    const bar = (t, d) => `<i><b style="width:${Math.round((t / d) * 100)}%"></b></i>`;
+    const bar = (t, d) => clamp(Math.round((t / d) * 100), 0, 100);
     if (rival.on && state === 'play' && started && !rival.done) {
       const d = Math.round(P.z - rival.z);
       chips.push(['', 'fast', d > 0 ? `${rival.name} ${d} m ahead` : d < 0 ? `${rival.name} ${-d} m behind` : `Neck and neck with ${rival.name}`, '']);
@@ -4523,8 +4525,15 @@
     if (evt.boost) chips.push([evt.boost.m < 1 ? 'alert' : '', evt.boost.icon || 'fast', evt.boost.chip || 'Boost', bar(evt.boost.t, evt.boost.T)]);
     if (evt.strike) chips.push(['', 'badge', 'Walkways stopped', '']);
     if (evt.promo) chips.push(['', (PARTNERS.find((p) => p.name === evt.promo) || PARTNERS[0]).product, `${evt.promo} ×3`, bar(evt.promoT, PROMO_T)]);
-    const sig = chips.map((c) => c.join('')).join('|');
-    if (sig !== effectsSig) { effectsSig = sig; els.effects.innerHTML = chips.map((c) => `<div class="chip ${c[0]}">${ico(c[1])}${c[2]}${c[3]}</div>`).join(''); }
+    const sig = chips.map((c) => c[0] + c[1] + (c[3] === '' ? '' : 'b')).join('|');
+    if (sig !== effectsSig) { effectsSig = sig; els.effects.innerHTML = chips.map((c) => `<div class="chip ${c[0]}">${ico(c[1])}<span class="ct"></span>${c[3] === '' ? '' : '<i><b></b></i>'}</div>`).join(''); }
+    chips.forEach((c, k) => {
+      const el = els.effects.children[k];
+      if (!el) return;
+      if (!el._t) { el._t = el.querySelector('.ct'); el._b = el.querySelector('b'); }
+      setText(el._t, c[2]);
+      if (el._b && el._w !== c[3]) { el._w = c[3]; el._b.style.width = c[3] + '%'; }
+    });
   }
 
   /* =====================================================================
@@ -5295,8 +5304,9 @@
   let dtS = 1 / 60;
   function frame(now) {
     const raw = (now - lastFrame) / 1000;
-    dtS += (Math.min(raw, 0.1) - dtS) * 0.3;              // a steadier step: uneven frame times read as judder
-    const dt = Math.min(0.05, raw > 0.1 ? raw : dtS);
+    dtS += (clamp(raw, dtS * 0.6, dtS * 1.6) - dtS) * 0.25;   // a steadier step; one long frame doesn't make the next ones rush
+    dtS = clamp(dtS, 1 / 240, 0.05);
+    const dt = dtS;
     perfTick(raw, state);
     lastFrame = now;
     if (state === 'count') {
