@@ -1,0 +1,251 @@
+{
+  "id": "a1-u05-l01",
+  "unit": "a1-u05",
+  "order": 1,
+  "title": "À la maison, à l’école",
+  "goal": "Dire où est quelqu’un avec -de, -da, -te et -ta.",
+  "points": ["gp-locative", "gp-consonant-assimilation"],
+  "intro": {
+    "text": "Ajoute `-de` ou `-da` à un nom pour dire où : *evde* (à la maison), *okulda* (à l’école). Après une consonne sourde (*f, s, t, k, ç, ş, h, p*), le *d* devient *t* : *parkta*, *ofiste*.",
+    "see": "gp-locative"
+  },
+  "vocab": [
+    {
+      "tr": "oda",
+      "fr": "pièce, chambre",
+      "pos": "noun",
+      "card": "fc-0249"
+    },
+    {
+      "tr": "mutfak",
+      "fr": "cuisine",
+      "pos": "noun"
+    },
+    {
+      "tr": "banyo",
+      "fr": "salle de bains",
+      "pos": "noun"
+    },
+    {
+      "tr": "bahçe",
+      "fr": "jardin, cour",
+      "pos": "noun",
+      "card": "fc-0930"
+    },
+    {
+      "tr": "ofis",
+      "fr": "bureau",
+      "pos": "noun",
+      "card": "fc-0562"
+    },
+    {
+      "tr": "park",
+      "fr": "parc",
+      "pos": "noun",
+      "card": "fc-0643"
+    },
+    {
+      "tr": "sınıf",
+      "fr": "salle de classe ; classe",
+      "pos": "noun",
+      "card": "fc-0604"
+    },
+    {
+      "tr": "nerede",
+      "fr": "où",
+      "pos": "adv",
+      "card": "fc-0064"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "a1-u05-l01-e01",
+      "type": "match",
+      "pairs": [
+        ["oda", "pièce"],
+        ["mutfak", "cuisine"],
+        ["banyo", "salle de bains"],
+        ["bahçe", "jardin"],
+        ["ofis", "bureau"],
+        ["nerede", "où"]
+      ]
+    },
+    {
+      "id": "a1-u05-l01-e02",
+      "type": "mcq",
+      "points": ["gp-locative", "gp-consonant-assimilation"],
+      "question": "Comment dit-on **à l’école** ?",
+      "options": ["okulda", "okulde", "okulta"],
+      "optionsLang": "tr",
+      "answer": 0,
+      "why": {
+        "1": "La dernière voyelle de *okul* est *u*, une voyelle postérieure : le suffixe prend *a*.",
+        "2": "La forme en *t* ne vient qu’après une consonne sourde, et *l* est sonore."
+      },
+      "explain": "Voyelle postérieure *u*, consonne sonore *l* : *okul* + *-da* = *okulda*."
+    },
+    {
+      "id": "a1-u05-l01-e03",
+      "type": "cloze",
+      "points": ["gp-locative", "gp-consonant-assimilation"],
+      "text": "Ali park___, Ayşe ev___.",
+      "fr": "Ali est au parc, Ayşe est à la maison.",
+      "blanks": [
+        {
+          "accept": ["ta"],
+          "reject": [
+            {
+              "answer": "da",
+              "why": "*k* est sourde : le *d* devient *t*, *parkta*."
+            },
+            {
+              "answer": "te",
+              "why": "La dernière voyelle de *park* est *a*, postérieure : *-ta*, pas *-te*."
+            }
+          ]
+        },
+        {
+          "options": ["de", "da", "te"],
+          "answer": 0
+        }
+      ],
+      "hint": "Le dernier son de *park* est-il sourd ou sonore ?",
+      "explain": "*Park* finit par *k*, sourde → *-ta* ; *ev* a une voyelle antérieure et finit par *v*, sonore → *-de*."
+    },
+    {
+      "id": "a1-u05-l01-e04",
+      "type": "translate",
+      "from": "fr",
+      "points": ["gp-locative", "gp-copula-present"],
+      "prompt": "Je suis à la maison.",
+      "accept": ["Evdeyim.", "Ben evdeyim."],
+      "reject": [
+        {
+          "answer": "Evdesin.",
+          "why": "*Evdesin* veut dire **tu es** à la maison. **Je suis** prend *-yim*."
+        },
+        {
+          "answer": "Evdeim.",
+          "why": "*Evde* finit par une voyelle : un *y* de liaison vient avant la terminaison, *evdeyim*."
+        }
+      ],
+      "explain": "*ev* + *-de* (à la maison) + *-yim* (je suis)."
+    },
+    {
+      "id": "a1-u05-l01-e05",
+      "type": "translate",
+      "from": "tr",
+      "points": ["gp-locative", "gp-consonant-assimilation"],
+      "prompt": "Mehmet ofiste.",
+      "accept": ["Mehmet est au bureau.", "Mehmet est dans le bureau."]
+    },
+    {
+      "id": "a1-u05-l01-e06",
+      "type": "wordbank",
+      "from": "fr",
+      "prompt": "Où est l’école ?",
+      "text": "Okul nerede?",
+      "answer": ["Okul", "nerede"],
+      "distractors": ["ev", "okulda", "neredesin"]
+    },
+    {
+      "id": "a1-u05-l01-e07",
+      "type": "listen",
+      "mode": "type",
+      "tr": "Öğretmen sınıfta.",
+      "fr": "Le professeur est en classe."
+    },
+    {
+      "id": "a1-u05-l01-e08",
+      "type": "conjugate",
+      "points": ["gp-locative", "gp-consonant-assimilation", "gp-copula-present"],
+      "base": "mutfakta",
+      "form": "copula-present",
+      "label": "*mutfakta* (dans la cuisine) + **être** : je suis dans la cuisine, tu es dans la cuisine…",
+      "cells": [
+        {
+          "p": "ben",
+          "accept": ["mutfaktayım"]
+        },
+        {
+          "p": "sen",
+          "accept": ["mutfaktasın"]
+        },
+        {
+          "p": "o",
+          "accept": ["mutfakta", "mutfaktadır"]
+        },
+        {
+          "p": "biz",
+          "accept": ["mutfaktayız"]
+        },
+        {
+          "p": "siz",
+          "accept": ["mutfaktasınız"]
+        },
+        {
+          "p": "onlar",
+          "accept": ["mutfaktalar", "mutfakta"]
+        }
+      ],
+      "explain": "*Mutfakta* finit par *a* : les terminaisons prennent *ı*, *-yım, -sın, -yız, -sınız*, avec un *y* de liaison devant une voyelle."
+    },
+    {
+      "id": "a1-u05-l01-e09",
+      "type": "morph",
+      "points": ["gp-locative", "gp-consonant-assimilation"],
+      "base": "kitap",
+      "gloss": "dans le livre",
+      "parts": ["kitap", "ta"],
+      "distractors": ["kitab", "da", "te"],
+      "result": "kitapta",
+      "explain": "*p* est sourde : le suffixe est *-ta*. Un suffixe qui commence par une consonne laisse le radical tel quel : *kitapta*."
+    },
+    {
+      "id": "a1-u05-l01-e10",
+      "type": "listen",
+      "mode": "choose",
+      "tr": "Evdeyiz.",
+      "fr": "Nous sommes à la maison.",
+      "options": ["Evdeyiz.", "Evdeyim.", "Evdesiniz."],
+      "answer": 0
+    },
+    {
+      "id": "a1-u05-l01-e11",
+      "type": "mcq",
+      "points": ["gp-locative", "gp-copula-present"],
+      "question": "Que veut dire *Bahçedeyiz* ?",
+      "options": ["Nous sommes dans le jardin.", "Ils sont dans le jardin.", "C’est dans le jardin ?"],
+      "optionsLang": "fr",
+      "answer": 0,
+      "explain": "*bahçe* + *-de* + *y* de liaison + *-iz* : nous sommes dans le jardin."
+    },
+    {
+      "id": "a1-u05-l01-e12",
+      "type": "translate",
+      "from": "fr",
+      "points": ["gp-locative", "gp-consonant-assimilation", "gp-question-mi"],
+      "prompt": "Tu es au bureau (ou vous êtes au bureau) ?",
+      "accept": ["Ofiste misin?", "Ofiste misiniz?", "Sen ofiste misin?", "Siz ofiste misiniz?"],
+      "reject": [
+        {
+          "answer": "Ofisde misin?",
+          "why": "*Ofis* finit par *s*, une consonne sourde : le *d* devient *t*, *ofiste*."
+        }
+      ]
+    },
+    {
+      "id": "a1-u05-l01-e13",
+      "type": "translate",
+      "from": "tr",
+      "points": ["gp-locative", "gp-degil"],
+      "prompt": "Ayşe mutfakta değil, bahçede.",
+      "accept": [
+        "Ayşe n’est pas dans la cuisine, elle est dans le jardin.",
+        "Ayşe n’est pas à la cuisine, elle est au jardin.",
+        "Ayşe n’est pas [dans la|à la] cuisine mais [dans le|au] jardin.",
+        "Ayşe est [dans le|au] jardin, pas [dans la|à la] cuisine."
+      ]
+    }
+  ]
+}

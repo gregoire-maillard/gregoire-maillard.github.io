@@ -1,0 +1,280 @@
+{
+  "id": "a1-u11-l02",
+  "unit": "a1-u11",
+  "order": 2,
+  "title": "Quel âge, quel prix ?",
+  "goal": "Compter jusqu’aux milliers, et demander un âge ou un prix.",
+  "points": ["gp-numbers", "gp-age-price"],
+  "intro": {
+    "text": "Les dizaines : *yirmi, otuz, kırk, elli, altmış, yetmiş, seksen, doksan*, chacune son mot, sans « soixante-dix » ni « quatre-vingts ». Puis *yüz* (100) et *bin* (1 000), sans *bir*, comme « cent » et « mille ». *Kaç yaşındasın?* (Quel âge as-tu ?) *Yirmi beş yaşındayım.* *Kaç lira?* (C’est combien ?)",
+    "see": "gp-age-price"
+  },
+  "vocab": [
+    {
+      "tr": "yirmi",
+      "fr": "vingt",
+      "pos": "num"
+    },
+    {
+      "tr": "otuz",
+      "fr": "trente",
+      "pos": "num"
+    },
+    {
+      "tr": "kırk",
+      "fr": "quarante",
+      "pos": "num"
+    },
+    {
+      "tr": "elli",
+      "fr": "cinquante",
+      "pos": "num"
+    },
+    {
+      "tr": "altmış",
+      "fr": "soixante",
+      "pos": "num"
+    },
+    {
+      "tr": "yetmiş",
+      "fr": "soixante-dix",
+      "pos": "num"
+    },
+    {
+      "tr": "seksen",
+      "fr": "quatre-vingts",
+      "pos": "num"
+    },
+    {
+      "tr": "doksan",
+      "fr": "quatre-vingt-dix",
+      "pos": "num"
+    },
+    {
+      "tr": "yüz",
+      "fr": "cent",
+      "pos": "num",
+      "card": "fc-0388"
+    },
+    {
+      "tr": "bin",
+      "fr": "mille",
+      "pos": "num",
+      "card": "fc-0419"
+    },
+    {
+      "tr": "yaş",
+      "fr": "âge ; an (pour l’âge)",
+      "pos": "noun",
+      "card": "fc-0276"
+    },
+    {
+      "tr": "lira",
+      "fr": "livre turque, la monnaie turque",
+      "pos": "noun"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "a1-u11-l02-e01",
+      "type": "match",
+      "pairs": [
+        ["yirmi", "vingt"],
+        ["otuz", "trente"],
+        ["kırk", "quarante"],
+        ["elli", "cinquante"],
+        ["seksen", "quatre-vingts"],
+        ["doksan", "quatre-vingt-dix"]
+      ]
+    },
+    {
+      "id": "a1-u11-l02-e02",
+      "type": "mcq",
+      "points": ["gp-numbers"],
+      "question": "Comment dit-on **100** ?",
+      "options": ["yüz", "bir yüz", "on on", "bin"],
+      "optionsLang": "tr",
+      "answer": 0,
+      "why": {
+        "1": "Pas de *bir* devant *yüz* ni *bin*, comme en français : 100, c’est *yüz*.",
+        "2": "Les dizaines ne se multiplient pas ainsi ; 100 a son propre mot.",
+        "3": "*Bin*, c’est 1 000."
+      },
+      "explain": "100 se dit *yüz* et 1 000 *bin* ; ni l’un ni l’autre ne prend *bir*, comme « cent » et « mille »."
+    },
+    {
+      "id": "a1-u11-l02-e03",
+      "type": "mcq",
+      "points": ["gp-numbers"],
+      "question": "Comment s’écrit *bin dokuz yüz yirmi üç* en chiffres ?",
+      "options": ["1923", "1932", "9123"],
+      "optionsLang": "fr",
+      "answer": 0,
+      "why": {
+        "1": "*Yirmi üç*, c’est 23, pas 32.",
+        "2": "*Bin* vient en premier : mille, neuf cents…"
+      },
+      "explain": "*Bin* (1 000) + *dokuz yüz* (900) + *yirmi üç* (23) = 1923, « mille neuf cent vingt-trois », dans le même ordre qu’en français."
+    },
+    {
+      "id": "a1-u11-l02-e04",
+      "type": "conjugate",
+      "points": ["gp-age-price", "gp-copula-present"],
+      "base": "yaşında",
+      "form": "copula-present",
+      "label": "*yaşında* + **être** : j’ai … ans, tu as … ans…",
+      "cells": [
+        {
+          "p": "ben",
+          "accept": ["yaşındayım"]
+        },
+        {
+          "p": "sen",
+          "accept": ["yaşındasın"]
+        },
+        {
+          "p": "o",
+          "accept": ["yaşında"]
+        },
+        {
+          "p": "biz",
+          "accept": ["yaşındayız"]
+        },
+        {
+          "p": "siz",
+          "accept": ["yaşındasınız"]
+        },
+        {
+          "p": "onlar",
+          "accept": ["yaşındalar", "yaşında"]
+        }
+      ],
+      "explain": "*Yaşında* finit par *a* : les terminaisons prennent des voyelles postérieures, *-yım, -sın, -yız, -sınız, -lar*."
+    },
+    {
+      "id": "a1-u11-l02-e05",
+      "type": "translate",
+      "points": ["gp-age-price"],
+      "from": "fr",
+      "prompt": "Quel âge as-tu (ou quel âge avez-vous) ?",
+      "accept": ["Kaç yaşındasın?", "Kaç yaşındasınız?", "Sen kaç yaşındasın?", "Siz kaç yaşındasınız?"],
+      "reject": [
+        {
+          "answer": "Kaç yaşın var?",
+          "why": "Le français dit « avoir », mais l’âge ne se dit pas avec *var* : *Kaç yaşındasın?*, mot à mot « tu es dans combien d’années ? »."
+        }
+      ]
+    },
+    {
+      "id": "a1-u11-l02-e06",
+      "type": "listen",
+      "mode": "type",
+      "tr": "Dedem seksen yaşında.",
+      "fr": "Mon grand-père a quatre-vingts ans."
+    },
+    {
+      "id": "a1-u11-l02-e07",
+      "type": "translate",
+      "points": ["gp-age-price"],
+      "from": "tr",
+      "prompt": "Bu ceket kaç lira?",
+      "accept": [
+        "Combien coûte cette veste ?",
+        "Cette veste coûte combien ?",
+        "Elle coûte combien, cette veste ?",
+        "C’est combien, cette veste ?",
+        "Cette veste, c’est combien ?",
+        "Cette veste fait combien ?",
+        "Combien de livres coûte cette veste ?",
+        "Cette veste coûte combien de livres ?"
+      ]
+    },
+    {
+      "id": "a1-u11-l02-e08",
+      "type": "cloze",
+      "points": ["gp-age-price", "gp-harmony-4way"],
+      "text": "Kaç yaşında___?",
+      "fr": "Quel âge as-tu (ou avez-vous) ?",
+      "blanks": [
+        {
+          "accept": ["sın", "sınız"],
+          "reject": [
+            {
+              "answer": "sin",
+              "why": "*Yaşında* finit par *a*, une voyelle postérieure : *-sın*."
+            },
+            {
+              "answer": "yım",
+              "why": "*Yaşındayım*, c’est **j’ai** … ans. **Tu as**, c’est *-sın*."
+            }
+          ]
+        }
+      ],
+      "explain": "*Yaşında* + *-sın* (tu es) : *Kaç yaşındasın?* En vouvoyant : *yaşındasınız*."
+    },
+    {
+      "id": "a1-u11-l02-e09",
+      "type": "wordbank",
+      "points": ["gp-age-price", "gp-numbers-singular"],
+      "from": "fr",
+      "prompt": "Le pain coûte vingt livres.",
+      "text": "Ekmek yirmi lira.",
+      "answer": ["Ekmek", "yirmi", "lira"],
+      "distractors": ["liralar", "otuz", "yaşında"]
+    },
+    {
+      "id": "a1-u11-l02-e10",
+      "type": "listen",
+      "mode": "choose",
+      "tr": "Kahve yetmiş beş lira.",
+      "fr": "Le café coûte soixante-quinze livres.",
+      "options": ["Kahve yetmiş beş lira.", "Kahve yetmiş lira.", "Kahve altmış beş lira."],
+      "answer": 0
+    },
+    {
+      "id": "a1-u11-l02-e11",
+      "type": "translate",
+      "points": ["gp-age-price", "gp-possessive-suffixes"],
+      "from": "fr",
+      "prompt": "Ma mère a cinquante-deux ans.",
+      "accept": ["Annem elli iki yaşında.", "Benim annem elli iki yaşında."],
+      "reject": [
+        {
+          "answer": "Annem elli iki yaş.",
+          "why": "Un âge prend *yaşında* : *elli iki yaşında*."
+        }
+      ]
+    },
+    {
+      "id": "a1-u11-l02-e12",
+      "type": "cloze",
+      "points": ["gp-numbers"],
+      "text": "Bu kitap ___ lira.",
+      "fr": "Ce livre coûte 150 TL.",
+      "blanks": [
+        {
+          "options": ["yüz elli", "bir yüz elli", "yüz beş"],
+          "answer": 0
+        }
+      ],
+      "explain": "150, c’est *yüz* + *elli*, sans *bir* devant *yüz*, comme « cent cinquante »."
+    },
+    {
+      "id": "a1-u11-l02-e13",
+      "type": "translate",
+      "points": ["gp-age-price", "gp-genitive-possessive"],
+      "from": "tr",
+      "prompt": "Domatesin kilosu kaç lira?",
+      "accept": [
+        "Combien coûte le kilo de tomates ?",
+        "Le kilo de tomates coûte combien ?",
+        "C’est combien, le kilo de tomates ?",
+        "Le kilo de tomates, c’est combien ?",
+        "Combien de livres coûte le kilo de tomates ?",
+        "Les tomates sont à combien le kilo ?",
+        "Les tomates, c’est combien le kilo ?"
+      ],
+      "explain": "*Domatesin kilosu*, « des tomates, le kilo » : la construction génitive de l’unité 10, dans l’ordre inverse du français."
+    }
+  ]
+}

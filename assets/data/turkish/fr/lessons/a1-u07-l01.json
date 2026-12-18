@@ -1,0 +1,254 @@
+{
+  "id": "a1-u07-l01",
+  "unit": "a1-u07",
+  "order": 1,
+  "title": "Tu vas où ?",
+  "goal": "Dire où vont les gens avec le datif -a, -e, -ya et -ye.",
+  "points": ["gp-dative", "gp-buffer-y-cases"],
+  "intro": {
+    "text": "Ajoute `-a` ou `-e` pour dire où l’on va : *okula* (à l’école), *eve* (à la maison). Après une voyelle, un *y* de liaison vient d’abord : *bankaya*, *müzeye*. Les noms propres gardent leur apostrophe : *Ankara'ya*.",
+    "see": "gp-dative"
+  },
+  "vocab": [
+    {
+      "tr": "nereye",
+      "fr": "où (pour y aller)",
+      "pos": "adv"
+    },
+    {
+      "tr": "sinema",
+      "fr": "cinéma",
+      "pos": "noun"
+    },
+    {
+      "tr": "iş",
+      "fr": "travail ; emploi",
+      "pos": "noun",
+      "card": "fc-0040"
+    },
+    {
+      "tr": "tatil",
+      "fr": "vacances",
+      "pos": "noun",
+      "card": "fc-0946"
+    },
+    {
+      "tr": "istasyon",
+      "fr": "gare, station",
+      "pos": "noun"
+    },
+    {
+      "tr": "tren",
+      "fr": "train",
+      "pos": "noun",
+      "card": "fc-0796"
+    },
+    {
+      "tr": "metro",
+      "fr": "métro",
+      "pos": "noun"
+    },
+    {
+      "tr": "taksi",
+      "fr": "taxi",
+      "pos": "noun"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "a1-u07-l01-e01",
+      "type": "match",
+      "pairs": [
+        ["nereye", "où (pour y aller)"],
+        ["sinema", "cinéma"],
+        ["iş", "travail"],
+        ["tatil", "vacances"],
+        ["istasyon", "gare"],
+        ["tren", "train"]
+      ]
+    },
+    {
+      "id": "a1-u07-l01-e02",
+      "type": "mcq",
+      "points": ["gp-dative"],
+      "question": "Comment dit-on **à l’école**, dans « je vais à l’école » ?",
+      "options": ["okula", "okulda", "okule", "okuldan"],
+      "optionsLang": "tr",
+      "answer": 0,
+      "why": {
+        "1": "*Okulda* veut dire **à l’école** au sens où l’on y est : c’est le locatif de l’unité 5.",
+        "2": "La dernière voyelle de *okul* est *u*, une voyelle postérieure : la terminaison est *-a*.",
+        "3": "*Okuldan* veut dire **de l’école** : ce sera la leçon suivante."
+      },
+      "explain": "Voyelle postérieure *u* : *okul* + *-a* = *okula*."
+    },
+    {
+      "id": "a1-u07-l01-e03",
+      "type": "cloze",
+      "points": ["gp-dative", "gp-buffer-y-cases"],
+      "text": "Bu akşam sinema___ gidiyoruz.",
+      "fr": "Ce soir, nous allons au cinéma.",
+      "blanks": [
+        {
+          "accept": ["ya"],
+          "reject": [
+            {
+              "answer": "a",
+              "why": "*Sinema* finit par une voyelle : un *y* de liaison vient d’abord, *sinemaya*."
+            },
+            {
+              "answer": "ye",
+              "why": "La dernière voyelle de *sinema* est *a*, postérieure : *-ya*."
+            },
+            {
+              "answer": "da",
+              "why": "*Sinemada* veut dire **au cinéma** au sens où l’on y est. Avec *gitmek* (aller), il faut le datif : *sinemaya*."
+            }
+          ]
+        }
+      ],
+      "hint": "*Sinema* finit-il par une voyelle ou par une consonne ?",
+      "explain": "*Sinema* finit par *a* : *y* de liaison, puis *-a*. *Sinemaya*."
+    },
+    {
+      "id": "a1-u07-l01-e04",
+      "type": "translate",
+      "from": "fr",
+      "points": ["gp-dative"],
+      "prompt": "Je vais à la maison.",
+      "accept": ["Eve gidiyorum.", "Ben eve gidiyorum."],
+      "reject": [
+        {
+          "answer": "Evde gidiyorum.",
+          "why": "*Evde* veut dire **à la maison** au sens où l’on y est. Pour l’endroit où l’on va, il faut le datif : *eve*."
+        }
+      ]
+    },
+    {
+      "id": "a1-u07-l01-e05",
+      "type": "listen",
+      "mode": "type",
+      "tr": "Ayşe işe gidiyor.",
+      "fr": "Ayşe va au travail."
+    },
+    {
+      "id": "a1-u07-l01-e06",
+      "type": "morph",
+      "points": ["gp-dative", "gp-buffer-y-cases"],
+      "base": "banka",
+      "gloss": "à la banque (pour y aller)",
+      "parts": ["banka", "y", "a"],
+      "distractors": ["e", "da", "n"],
+      "result": "bankaya",
+      "explain": "*Banka* finit par une voyelle : *y* de liaison, puis *-a* après la voyelle postérieure *a*."
+    },
+    {
+      "id": "a1-u07-l01-e07",
+      "type": "translate",
+      "from": "tr",
+      "points": ["gp-dative"],
+      "prompt": "Yarın Ankara'ya gidiyoruz.",
+      "accept": [
+        "Nous allons à Ankara demain.",
+        "[Nous partons|On va|On part] à Ankara demain.",
+        "Demain, [nous allons|nous partons|on va|on part] à Ankara.",
+        "[Nous partons|On part] pour Ankara demain.",
+        "Demain, [nous partons|on part] pour Ankara.",
+        "[Nous irons|On ira] à Ankara demain."
+      ]
+    },
+    {
+      "id": "a1-u07-l01-e08",
+      "type": "mcq",
+      "points": ["gp-dative", "gp-apostrophe"],
+      "question": "Quelle forme est juste pour **à Izmir**, dans « nous allons à Izmir » ?",
+      "options": ["İzmir'e", "İzmir'a", "İzmire", "İzmir'ye"],
+      "optionsLang": "tr",
+      "answer": 0,
+      "why": {
+        "1": "La dernière voyelle de *İzmir* est *i*, une voyelle antérieure : *-e*.",
+        "2": "Un nom propre garde l’apostrophe avant le suffixe : *İzmir'e*.",
+        "3": "*İzmir* finit par une consonne : pas de *y* de liaison."
+      },
+      "explain": "Voyelle antérieure *i* et consonne finale : *İzmir'e*."
+    },
+    {
+      "id": "a1-u07-l01-e09",
+      "type": "wordbank",
+      "from": "fr",
+      "points": ["gp-dative"],
+      "prompt": "Où vas-tu ce soir ?",
+      "text": "Bu akşam nereye gidiyorsun?",
+      "answer": ["Bu", "akşam", "nereye", "gidiyorsun"],
+      "distractors": ["nerede", "gidiyorum", "yarın"]
+    },
+    {
+      "id": "a1-u07-l01-e10",
+      "type": "listen",
+      "mode": "choose",
+      "tr": "İstasyona gidiyoruz.",
+      "fr": "Nous allons à la gare.",
+      "options": ["İstasyona gidiyoruz.", "İstasyonda bekliyoruz.", "İstasyona gidiyorum."],
+      "answer": 0
+    },
+    {
+      "id": "a1-u07-l01-e11",
+      "type": "cloze",
+      "points": ["gp-dative", "gp-harmony-2way"],
+      "text": "Ali ofis___, Elif okul___ gidiyor.",
+      "fr": "Ali va au bureau, Elif à l’école.",
+      "blanks": [
+        {
+          "options": ["e", "a", "ye"],
+          "answer": 0
+        },
+        {
+          "options": ["a", "e", "ya"],
+          "answer": 0
+        }
+      ],
+      "explain": "*Ofis* a la voyelle antérieure *i* : *ofise*. *Okul* a la voyelle postérieure *u* : *okula*. Les deux finissent par une consonne : pas de *y*."
+    },
+    {
+      "id": "a1-u07-l01-e12",
+      "type": "translate",
+      "from": "fr",
+      "points": ["gp-dative", "gp-question-mi"],
+      "prompt": "Tu pars en vacances (ou vous partez en vacances) ?",
+      "accept": ["Tatile gidiyor musun?", "Tatile gidiyor musunuz?", "Sen tatile gidiyor musun?", "Siz tatile gidiyor musunuz?"],
+      "reject": [
+        {
+          "answer": "Tatilde gidiyor musun?",
+          "why": "*Tatilde* veut dire **en vacances** au sens où l’on y est déjà. Pour partir en vacances, il faut le datif : *tatile*."
+        }
+      ]
+    },
+    {
+      "id": "a1-u07-l01-e13",
+      "type": "mcq",
+      "points": ["gp-dative"],
+      "context": [
+        {
+          "who": "Can",
+          "tr": "Nereye gidiyorsun?",
+          "fr": "Tu vas où ?"
+        },
+        {
+          "who": "Elif",
+          "tr": "Sinemaya gidiyorum. Sen de geliyor musun?",
+          "fr": "Je vais au cinéma. Tu viens aussi ?"
+        },
+        {
+          "who": "Can",
+          "tr": "Hayır, eve gidiyorum.",
+          "fr": "Non, je rentre à la maison."
+        }
+      ],
+      "question": "Où va Can ?",
+      "options": ["À la maison", "Au cinéma", "Au travail"],
+      "optionsLang": "fr",
+      "answer": 0,
+      "explain": "*Eve gidiyorum* : je rentre à la maison. C’est Elif qui va au cinéma."
+    }
+  ]
+}

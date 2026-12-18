@@ -1,0 +1,284 @@
+{
+  "id": "a1-u07-l04",
+  "unit": "a1-u07",
+  "order": 4,
+  "title": "Par où ?",
+  "goal": "Demander et indiquer un chemin simple, et dire ce qui est près ou loin.",
+  "points": ["gp-dative", "gp-ablative", "gp-pronoun-cases-dat-abl", "gp-buffer-y-cases"],
+  "intro": {
+    "text": "*Yakın* (près) demande le datif et *uzak* (loin) l’ablatif : *Otel buraya yakın* (L’hôtel est près d’ici), *Müze buradan uzak* (Le musée est loin d’ici). Pour le chemin : *sağa* (à droite), *sola* (à gauche), *düz* (tout droit).",
+    "see": "gp-pronoun-cases-dat-abl"
+  },
+  "vocab": [
+    {
+      "tr": "sağ",
+      "fr": "droite (le côté)",
+      "pos": "noun",
+      "card": "fc-0215"
+    },
+    {
+      "tr": "sol",
+      "fr": "gauche (le côté)",
+      "pos": "noun",
+      "card": "fc-0696"
+    },
+    {
+      "tr": "düz",
+      "fr": "droit, tout droit ; plat",
+      "pos": "adj"
+    },
+    {
+      "tr": "sonra",
+      "fr": "ensuite, plus tard ; après",
+      "pos": "adv",
+      "card": "fc-0055"
+    },
+    {
+      "tr": "yol",
+      "fr": "route, chemin",
+      "pos": "noun",
+      "card": "fc-0104"
+    },
+    {
+      "tr": "sokak",
+      "fr": "rue",
+      "pos": "noun",
+      "card": "fc-0565"
+    },
+    {
+      "tr": "yakın",
+      "fr": "proche, près",
+      "pos": "adj",
+      "card": "fc-0374"
+    },
+    {
+      "tr": "uzak",
+      "fr": "loin, éloigné",
+      "pos": "adj",
+      "card": "fc-0339"
+    },
+    {
+      "tr": "köprü",
+      "fr": "pont",
+      "pos": "noun"
+    },
+    {
+      "tr": "geçmek",
+      "fr": "passer, traverser",
+      "pos": "verb",
+      "card": "fc-0093"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "a1-u07-l04-e01",
+      "type": "mcq",
+      "points": ["gp-dative"],
+      "question": "Comment dit-on **à droite**, dans « tournez à droite » ?",
+      "options": ["sağa", "sağda", "sağdan"],
+      "optionsLang": "tr",
+      "answer": 0,
+      "why": {
+        "1": "*Sağda* veut dire **à droite** au sens de « sur la droite », là où se trouve quelque chose.",
+        "2": "*Sağdan* veut dire **par la droite**, ou **de la droite**."
+      },
+      "explain": "Une direction prend le datif : *sağ* + *-a* = *sağa*."
+    },
+    {
+      "id": "a1-u07-l04-e02",
+      "type": "translate",
+      "from": "tr",
+      "points": ["gp-dative", "gp-question-mi"],
+      "prompt": "Otel buraya yakın mı?",
+      "accept": [
+        "L’hôtel est près d’ici ?",
+        "L’hôtel est [proche d’ici|tout près|proche|à côté] ?",
+        "L’hôtel est-il [près d’ici|proche d’ici|tout près|proche] ?",
+        "C’est près d’ici, l’hôtel ?"
+      ],
+      "explain": "Le français dit **près de**, mais *yakın* demande le datif : *buraya yakın*, mot à mot « proche vers ici »."
+    },
+    {
+      "id": "a1-u07-l04-e03",
+      "type": "cloze",
+      "points": ["gp-ablative", "gp-pronoun-cases-dat-abl"],
+      "text": "Müze bura___ uzak mı?",
+      "fr": "Le musée est loin d’ici ?",
+      "blanks": [
+        {
+          "accept": ["dan"],
+          "reject": [
+            {
+              "answer": "ya",
+              "why": "*Uzak* demande l’ablatif : loin **d’ici**, *buradan*. *Buraya* va avec *yakın* (près)."
+            },
+            {
+              "answer": "da",
+              "why": "*Burada* veut dire **ici**. Loin d’ici, c’est *buradan uzak*."
+            }
+          ]
+        }
+      ],
+      "explain": "*Uzak* (loin) demande l’ablatif, comme le « de » de « loin de » : *buradan uzak*. Mais *yakın* (près) demande le datif : *buraya yakın*."
+    },
+    {
+      "id": "a1-u07-l04-e04",
+      "type": "listen",
+      "mode": "type",
+      "tr": "Sonra sağa dönüyorsunuz.",
+      "fr": "Ensuite, vous tournez à droite."
+    },
+    {
+      "id": "a1-u07-l04-e05",
+      "type": "wordbank",
+      "from": "fr",
+      "points": ["gp-ablative", "gp-pronoun-cases-dat-abl"],
+      "prompt": "La gare est loin d’ici.",
+      "text": "İstasyon buradan uzak.",
+      "answer": ["İstasyon", "buradan", "uzak"],
+      "distractors": ["buraya", "yakın", "burada"]
+    },
+    {
+      "id": "a1-u07-l04-e06",
+      "type": "mcq",
+      "points": ["gp-dative", "gp-ablative"],
+      "context": [
+        {
+          "who": "Anna",
+          "tr": "Pardon, müze nerede?",
+          "fr": "Pardon, où est le musée ?"
+        },
+        {
+          "who": "Selin",
+          "tr": "Müze mi? Buradan çok yakın. Düz gidiyorsunuz, köprüden geçiyorsunuz, sonra sola dönüyorsunuz.",
+          "fr": "Le musée ? C’est tout près d’ici. Vous allez tout droit, vous traversez le pont, puis vous tournez à gauche."
+        },
+        {
+          "who": "Anna",
+          "tr": "Teşekkür ederim!",
+          "fr": "Merci !"
+        },
+        {
+          "who": "Selin",
+          "tr": "Rica ederim.",
+          "fr": "Je vous en prie."
+        }
+      ],
+      "question": "Après le pont, de quel côté Anna tourne-t-elle ?",
+      "options": ["À gauche", "À droite", "Elle va tout droit"],
+      "optionsLang": "fr",
+      "answer": 0,
+      "explain": "*Sonra sola dönüyorsunuz* : puis vous tournez à gauche. *Sola*, c’est *sol* + *-a*."
+    },
+    {
+      "id": "a1-u07-l04-e07",
+      "type": "translate",
+      "from": "fr",
+      "points": ["gp-ablative"],
+      "prompt": "Nous traversons le pont.",
+      "accept": ["Köprüden geçiyoruz.", "Biz köprüden geçiyoruz."],
+      "reject": [
+        {
+          "answer": "Köprüde geçiyoruz.",
+          "why": "*Köprüde* veut dire **sur le pont**. Pour le traverser, l’ablatif, qui dit par où l’on passe : *köprüden*."
+        }
+      ],
+      "explain": "*Geçmek* + ablatif : on passe **par** le pont, *köprüden*."
+    },
+    {
+      "id": "a1-u07-l04-e08",
+      "type": "morph",
+      "points": ["gp-ablative", "gp-consonant-assimilation"],
+      "base": "sokak",
+      "gloss": "de la rue",
+      "parts": ["sokak", "tan"],
+      "distractors": ["sokağ", "dan", "a"],
+      "result": "sokaktan",
+      "explain": "*k* est sourde : *-tan*. Un suffixe qui commence par une consonne laisse le radical tel quel : *sokaktan*."
+    },
+    {
+      "id": "a1-u07-l04-e09",
+      "type": "translate",
+      "from": "tr",
+      "points": ["gp-dative"],
+      "prompt": "Okul eve çok yakın.",
+      "accept": ["L’école est très près de la maison.", "L’école est [très proche|tout près] de [la maison|chez moi|chez nous].", "L’école est très près de chez [moi|nous]."]
+    },
+    {
+      "id": "a1-u07-l04-e10",
+      "type": "listen",
+      "mode": "choose",
+      "tr": "Bu yol nereye gidiyor?",
+      "fr": "Où va cette route ?",
+      "options": ["Bu yol nereye gidiyor?", "Bu yol nereden geliyor?", "Bu yol nerede?"],
+      "answer": 0
+    },
+    {
+      "id": "a1-u07-l04-e11",
+      "type": "cloze",
+      "points": ["gp-ablative", "gp-dative", "gp-consonant-assimilation"],
+      "text": "Sabah___ akşam___ kadar çalışıyorum.",
+      "fr": "Je travaille du matin au soir.",
+      "blanks": [
+        {
+          "options": ["tan", "dan", "a"],
+          "answer": 0
+        },
+        {
+          "options": ["a", "dan", "da"],
+          "answer": 0
+        }
+      ],
+      "explain": "De … à : l’ablatif, puis le datif + *kadar*. *Sabah* finit par *h*, une consonne sourde : *sabahtan*."
+    },
+    {
+      "id": "a1-u07-l04-e12",
+      "type": "translate",
+      "from": "fr",
+      "points": ["gp-dative"],
+      "prompt": "Ensuite, tu tournes à gauche (ou vous tournez à gauche).",
+      "accept": ["Sonra sola dönüyorsun.", "Sonra sola dönüyorsunuz."],
+      "reject": [
+        {
+          "answer": "Sonra solda dönüyorsun.",
+          "why": "*Solda* veut dire **à gauche** au sens de « sur la gauche », là où se trouve quelque chose. Pour tourner, il faut le datif : *sola*."
+        }
+      ]
+    },
+    {
+      "id": "a1-u07-l04-e13",
+      "type": "conjugate",
+      "points": ["gp-pronoun-cases-dat-abl"],
+      "base": "ben",
+      "form": "pronoun-ablative",
+      "label": "Les pronoms personnels à l’ablatif : de moi, de toi…",
+      "cells": [
+        {
+          "p": "ben",
+          "accept": ["benden"]
+        },
+        {
+          "p": "sen",
+          "accept": ["senden"]
+        },
+        {
+          "p": "o",
+          "accept": ["ondan"]
+        },
+        {
+          "p": "biz",
+          "accept": ["bizden"]
+        },
+        {
+          "p": "siz",
+          "accept": ["sizden"]
+        },
+        {
+          "p": "onlar",
+          "accept": ["onlardan"]
+        }
+      ],
+      "explain": "Tous réguliers : *-den* après une voyelle antérieure, *-dan* après une postérieure. *O* ajoute un *n* : *ondan*."
+    }
+  ]
+}

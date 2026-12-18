@@ -1,0 +1,251 @@
+{
+  "id": "a1-u08-l01",
+  "unit": "a1-u08",
+  "order": 1,
+  "title": "Du café ou le café ?",
+  "goal": "Distinguer un COD défini d’un COD indéfini, et marquer le défini avec -(y)I.",
+  "points": ["gp-accusative"],
+  "intro": {
+    "text": "Un COD sans terminaison correspond à « un », « du », « des » : *Kahve içiyorum* (Je bois du café). Pour « le », « la », « les », ajoute `-(y)I`, en harmonie à quatre formes : *Kahveyi içiyorum* (Je bois le café). Les noms propres le prennent toujours : *Ayşe'yi*.",
+    "see": "gp-accusative"
+  },
+  "vocab": [
+    {
+      "tr": "almak",
+      "fr": "prendre ; acheter",
+      "pos": "verb",
+      "card": "fc-0027"
+    },
+    {
+      "tr": "görmek",
+      "fr": "voir",
+      "pos": "verb",
+      "card": "fc-0034"
+    },
+    {
+      "tr": "aramak",
+      "fr": "chercher ; appeler (au téléphone)",
+      "pos": "verb",
+      "card": "fc-0091"
+    },
+    {
+      "tr": "izlemek",
+      "fr": "regarder (un film, la télé)",
+      "pos": "verb",
+      "card": "fc-0295"
+    },
+    {
+      "tr": "tanımak",
+      "fr": "connaître (une personne) ; reconnaître",
+      "pos": "verb",
+      "card": "fc-0180"
+    },
+    {
+      "tr": "film",
+      "fr": "film",
+      "pos": "noun",
+      "card": "fc-0346"
+    },
+    {
+      "tr": "peynir",
+      "fr": "fromage",
+      "pos": "noun"
+    },
+    {
+      "tr": "zeytin",
+      "fr": "olive",
+      "pos": "noun"
+    },
+    {
+      "tr": "yumurta",
+      "fr": "œuf",
+      "pos": "noun"
+    },
+    {
+      "tr": "domates",
+      "fr": "tomate",
+      "pos": "noun"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "a1-u08-l01-e01",
+      "type": "match",
+      "pairs": [
+        ["almak", "prendre"],
+        ["görmek", "voir"],
+        ["aramak", "chercher"],
+        ["izlemek", "regarder (un film)"],
+        ["peynir", "fromage"],
+        ["yumurta", "œuf"]
+      ]
+    },
+    {
+      "id": "a1-u08-l01-e02",
+      "type": "mcq",
+      "points": ["gp-accusative"],
+      "question": "Quelle phrase veut dire **je bois le café** ?",
+      "options": ["Kahveyi içiyorum.", "Kahve içiyorum.", "Kahveyi içiyoruz."],
+      "optionsLang": "tr",
+      "answer": 0,
+      "why": {
+        "1": "Sans terminaison, *kahve* veut dire **du café** : je bois du café.",
+        "2": "*İçiyoruz* veut dire **nous** buvons."
+      },
+      "explain": "Un COD défini prend `-(y)I` : *kahve* + *y* + *-i* = *kahveyi*."
+    },
+    {
+      "id": "a1-u08-l01-e03",
+      "type": "cloze",
+      "points": ["gp-accusative", "gp-harmony-4way"],
+      "text": "Bu film___ izliyor musun?",
+      "fr": "Tu regardes ce film ?",
+      "blanks": [
+        {
+          "accept": ["i"],
+          "reject": [
+            {
+              "answer": "ı",
+              "why": "La dernière voyelle de *film* est *i*, une voyelle antérieure : la terminaison est *-i*."
+            },
+            {
+              "answer": "yi",
+              "why": "*Film* finit par une consonne : pas de *y* de liaison."
+            }
+          ]
+        }
+      ],
+      "hint": "Que t’apprend *bu* (ce) sur le COD ?",
+      "explain": "Après *bu*, le COD est défini, comme après « ce » : *bu filmi*. Dernière voyelle *i* : *-i*."
+    },
+    {
+      "id": "a1-u08-l01-e04",
+      "type": "translate",
+      "from": "fr",
+      "points": ["gp-accusative", "gp-apostrophe"],
+      "prompt": "Je cherche Ayşe.",
+      "accept": ["Ayşe'yi arıyorum.", "Ben Ayşe'yi arıyorum."],
+      "reject": [
+        {
+          "answer": "Ayşe arıyorum.",
+          "why": "Les noms propres sont toujours définis : comme COD, ils prennent l’accusatif, *Ayşe'yi*."
+        },
+        {
+          "answer": "Ayşe'ye arıyorum.",
+          "why": "*Aramak* a un COD, comme « chercher » : l’accusatif *Ayşe'yi*, pas le datif."
+        }
+      ]
+    },
+    {
+      "id": "a1-u08-l01-e05",
+      "type": "listen",
+      "mode": "type",
+      "tr": "Peyniri alıyorum.",
+      "fr": "Je prends le fromage."
+    },
+    {
+      "id": "a1-u08-l01-e06",
+      "type": "translate",
+      "from": "tr",
+      "points": ["gp-accusative"],
+      "prompt": "Ayşe'yi tanıyor musun?",
+      "accept": ["Tu connais Ayşe ?", "Tu reconnais Ayşe ?"],
+      "reject": [
+        {
+          "answer": "Vous connaissez Ayşe ?",
+          "why": "*-sun* tutoie : tu connais Ayşe ? Pour vouvoyer, on dirait *Ayşe'yi tanıyor musunuz?*"
+        }
+      ]
+    },
+    {
+      "id": "a1-u08-l01-e07",
+      "type": "morph",
+      "points": ["gp-accusative", "gp-buffer-y-cases"],
+      "base": "yumurta",
+      "gloss": "l’œuf (comme COD)",
+      "parts": ["yumurta", "y", "ı"],
+      "distractors": ["i", "da", "yi"],
+      "result": "yumurtayı",
+      "explain": "Une voyelle à la fin, donc *y* de liaison ; la dernière voyelle est *a*, donc *-ı* : *yumurtayı*."
+    },
+    {
+      "id": "a1-u08-l01-e08",
+      "type": "wordbank",
+      "from": "tr",
+      "points": ["gp-accusative"],
+      "prompt": "Zeytinleri kim istiyor?",
+      "text": "Qui veut les olives ?",
+      "answer": ["Qui", "veut", "les", "olives"],
+      "distractors": ["des", "olive", "mange"]
+    },
+    {
+      "id": "a1-u08-l01-e09",
+      "type": "cloze",
+      "points": ["gp-accusative"],
+      "text": "Masada bir gazete var. Gazete___ okuyor musun?",
+      "fr": "Il y a un journal sur la table. Tu lis le journal ?",
+      "blanks": [
+        {
+          "options": ["yi", "ye", "de"],
+          "answer": 0
+        }
+      ],
+      "explain": "Maintenant, le journal est connu : c’est celui de la table. Il prend l’accusatif, *gazeteyi*, au moment même où le français passe de « un » à « le »."
+    },
+    {
+      "id": "a1-u08-l01-e10",
+      "type": "translate",
+      "from": "fr",
+      "points": ["gp-accusative"],
+      "prompt": "Nous regardons un film.",
+      "accept": ["Film izliyoruz.", "Bir film izliyoruz.", "Biz (bir )film izliyoruz."],
+      "reject": [
+        {
+          "answer": "Filmi izliyoruz.",
+          "why": "*Filmi* veut dire **le** film. Pour **un** film, laisse le COD sans terminaison : *film izliyoruz*."
+        }
+      ]
+    },
+    {
+      "id": "a1-u08-l01-e11",
+      "type": "listen",
+      "mode": "choose",
+      "tr": "Ali'yi görüyorum.",
+      "fr": "Je vois Ali.",
+      "options": ["Ali'yi görüyorum.", "Ali'yi görüyoruz.", "Ali'ye bakıyorum."],
+      "answer": 0
+    },
+    {
+      "id": "a1-u08-l01-e12",
+      "type": "mcq",
+      "points": ["gp-accusative"],
+      "question": "Pourquoi dit-on *İstanbul'u seviyorum*, et non *İstanbul seviyorum* ?",
+      "options": ["Un nom propre COD prend toujours l’accusatif", "*İstanbul* est une grande ville", "*Sevmek* demande toujours le datif"],
+      "optionsLang": "fr",
+      "answer": 0,
+      "why": {
+        "1": "La taille n’y est pour rien : *Ayşe'yi seviyorum* marche de la même façon.",
+        "2": "*Sevmek* a un COD, comme « aimer » ; le datif serait *İstanbul'a*."
+      },
+      "explain": "Un nom propre est toujours défini : comme COD, il prend `-(y)I`, *İstanbul'u*. Le français n’a pas d’article devant Istanbul, mais c’est bien un COD défini."
+    },
+    {
+      "id": "a1-u08-l01-e13",
+      "type": "translate",
+      "from": "tr",
+      "points": ["gp-accusative"],
+      "prompt": "Ekmek ve peynir alıyoruz.",
+      "accept": ["Nous achetons du pain et du fromage.", "On achète du pain et du fromage.", "[Nous prenons|On prend] du pain et du fromage."],
+      "reject": [
+        {
+          "answer": "Nous achetons le pain et le fromage.",
+          "why": "Sans terminaison, *ekmek* et *peynir* sont indéfinis : **du** pain, **du** fromage. **Le** pain et **le** fromage, ce serait *ekmeği ve peyniri*."
+        },
+        {
+          "answer": "On achète le pain et le fromage.",
+          "why": "Sans terminaison, *ekmek* et *peynir* sont indéfinis : **du** pain, **du** fromage. **Le** pain et **le** fromage, ce serait *ekmeği ve peyniri*."
+        }
+      ]
+    }
+  ]
+}

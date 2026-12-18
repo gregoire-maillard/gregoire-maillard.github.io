@@ -1,0 +1,280 @@
+{
+  "id": "a1-u09-l02",
+  "unit": "a1-u09",
+  "order": 2,
+  "title": "Tu as… ?",
+  "goal": "Dire ce que tu as et ce que tu n’as pas, avec un possessif et var ou yok.",
+  "points": ["gp-possessive-have", "gp-possessive-suffixes"],
+  "intro": {
+    "text": "Le turc n’a pas de verbe **avoir**. Mets le possessif sur la chose, puis *var* ou *yok* : *Arabam var* (J’ai une voiture), *Zamanım yok* (Je n’ai pas le temps), *Kardeşin var mı?* (Tu as des frères et sœurs ?)",
+    "see": "gp-possessive-have"
+  },
+  "vocab": [
+    {
+      "tr": "para",
+      "fr": "argent",
+      "pos": "noun",
+      "card": "fc-0125"
+    },
+    {
+      "tr": "zaman",
+      "fr": "temps",
+      "pos": "noun",
+      "card": "fc-0035"
+    },
+    {
+      "tr": "soru",
+      "fr": "question",
+      "pos": "noun",
+      "card": "fc-0250"
+    },
+    {
+      "tr": "kedi",
+      "fr": "chat",
+      "pos": "noun",
+      "card": "fc-0851"
+    },
+    {
+      "tr": "dede",
+      "fr": "grand-père",
+      "pos": "noun"
+    },
+    {
+      "tr": "problem",
+      "fr": "problème",
+      "pos": "noun",
+      "card": "fc-0759"
+    },
+    {
+      "tr": "plan",
+      "fr": "projet, plan",
+      "pos": "noun",
+      "card": "fc-0367"
+    },
+    {
+      "tr": "misafir",
+      "fr": "invité, invitée",
+      "pos": "noun"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "a1-u09-l02-e01",
+      "type": "mcq",
+      "points": ["gp-possessive-have"],
+      "question": "Comment dit-on **j’ai un chat** ?",
+      "options": ["Bir kedim var.", "Ben bir kedi var.", "Bir kedi var.", "Bir kedin var."],
+      "optionsLang": "tr",
+      "answer": 0,
+      "why": {
+        "1": "Le turc n’a pas de verbe **avoir** : le possesseur va dans le suffixe, *kedim*.",
+        "2": "*Bir kedi var* veut dire **il y a un chat**.",
+        "3": "*Kedin*, c’est **ton** chat."
+      },
+      "explain": "Nom possédé + *var* : *Bir kedim var*, mot à mot « un chat à moi existe »."
+    },
+    {
+      "id": "a1-u09-l02-e02",
+      "type": "translate",
+      "from": "fr",
+      "points": ["gp-possessive-have"],
+      "prompt": "Je n’ai pas le temps.",
+      "accept": ["Zamanım yok.", "Benim zamanım yok."],
+      "reject": [
+        {
+          "answer": "Zaman yok.",
+          "why": "*Zaman yok* veut dire **il n’y a pas le temps**. Pour **je** n’ai pas, ajoute *-ım* : *zamanım yok*."
+        },
+        {
+          "answer": "Zamanım değil.",
+          "why": "La possession prend *yok*, pas *değil* : *zamanım yok*."
+        }
+      ]
+    },
+    {
+      "id": "a1-u09-l02-e03",
+      "type": "conjugate",
+      "points": ["gp-possessive-have"],
+      "base": "para",
+      "form": "possessive-var",
+      "label": "*para* (argent) + *var* : j’ai de l’argent, tu as de l’argent…",
+      "cells": [
+        {
+          "p": "ben",
+          "accept": ["param var"]
+        },
+        {
+          "p": "sen",
+          "accept": ["paran var"]
+        },
+        {
+          "p": "o",
+          "accept": ["parası var"]
+        },
+        {
+          "p": "biz",
+          "accept": ["paramız var"]
+        },
+        {
+          "p": "siz",
+          "accept": ["paranız var"]
+        },
+        {
+          "p": "onlar",
+          "accept": ["paraları var"]
+        }
+      ],
+      "explain": "Après une voyelle : *-m, -n, -sı, -mız, -nız, -ları*, puis *var*."
+    },
+    {
+      "id": "a1-u09-l02-e04",
+      "type": "listen",
+      "mode": "type",
+      "tr": "Bir sorum var.",
+      "fr": "J’ai une question."
+    },
+    {
+      "id": "a1-u09-l02-e05",
+      "type": "translate",
+      "from": "tr",
+      "points": ["gp-possessive-have"],
+      "prompt": "Kardeşin var mı?",
+      "accept": ["Tu as des frères et sœurs ?", "Tu as [des frères ou des sœurs|un frère ou une sœur] ?"],
+      "reject": [
+        {
+          "answer": "Vous avez des frères et sœurs ?",
+          "why": "*-in* tutoie : tu as des frères et sœurs ? Pour vouvoyer, on dirait *Kardeşiniz var mı?*"
+        }
+      ],
+      "explain": "*Kardeş* veut dire frère ou sœur : le français n’a pas de mot pour les deux. Et le turc garde le singulier là où le français dit « des frères et sœurs »."
+    },
+    {
+      "id": "a1-u09-l02-e06",
+      "type": "cloze",
+      "points": ["gp-possessive-have", "gp-harmony-4way"],
+      "text": "Bu akşam plan___ var mı?",
+      "fr": "Tu as des projets ce soir ?",
+      "blanks": [
+        {
+          "accept": ["ın"],
+          "reject": [
+            {
+              "answer": "ım",
+              "why": "*Planım*, c’est **mon** projet. La question parle de toi : *planın*."
+            },
+            {
+              "answer": "in",
+              "why": "La dernière voyelle de *plan* est *a* : *-ın*."
+            }
+          ]
+        }
+      ],
+      "explain": "*Plan* + *-ın* (ton), puis *var mı?* : *Planın var mı?*"
+    },
+    {
+      "id": "a1-u09-l02-e07",
+      "type": "wordbank",
+      "from": "tr",
+      "points": ["gp-possessive-have"],
+      "prompt": "Bugün misafirimiz var.",
+      "text": "Nous avons des invités aujourd’hui.",
+      "answer": ["Nous", "avons", "des", "invités", "aujourd’hui"],
+      "distractors": ["un", "ils", "a"],
+      "accept": ["Aujourd’hui, nous avons des invités."]
+    },
+    {
+      "id": "a1-u09-l02-e08",
+      "type": "mcq",
+      "points": ["gp-possessive-have"],
+      "context": [
+        {
+          "who": "Selin",
+          "tr": "Bu akşam zamanın var mı?",
+          "fr": "Tu as le temps ce soir ?"
+        },
+        {
+          "who": "Emre",
+          "tr": "Hayır, yok. İşim var.",
+          "fr": "Non. J’ai du travail."
+        },
+        {
+          "who": "Selin",
+          "tr": "Yarın?",
+          "fr": "Et demain ?"
+        },
+        {
+          "who": "Emre",
+          "tr": "Yarın var. Neden?",
+          "fr": "Demain, oui. Pourquoi ?"
+        },
+        {
+          "who": "Selin",
+          "tr": "Bir planım var: sinema!",
+          "fr": "J’ai une idée : le cinéma !"
+        }
+      ],
+      "question": "Quand Emre est-il libre ?",
+      "options": ["Demain", "Ce soir", "Ni l’un ni l’autre"],
+      "optionsLang": "fr",
+      "answer": 0,
+      "explain": "*Bu akşam … İşim var* (j’ai du travail), mais *Yarın var* : demain, il a le temps."
+    },
+    {
+      "id": "a1-u09-l02-e09",
+      "type": "translate",
+      "from": "fr",
+      "points": ["gp-possessive-have"],
+      "prompt": "Vous avez une voiture (ou tu as une voiture) ?",
+      "accept": ["Arabanız var mı?", "Araban var mı?", "Bir araba[nız|n] var mı?", "[Senin|Sizin] (bir) [araban|arabanız] var mı?"]
+    },
+    {
+      "id": "a1-u09-l02-e10",
+      "type": "listen",
+      "mode": "choose",
+      "tr": "Kedimiz yok.",
+      "fr": "Nous n’avons pas de chat.",
+      "options": ["Kedimiz yok.", "Kedimiz var.", "Kedim yok."],
+      "answer": 0
+    },
+    {
+      "id": "a1-u09-l02-e11",
+      "type": "translate",
+      "from": "tr",
+      "points": ["gp-possessive-have"],
+      "prompt": "Parası yok ama çok mutlu.",
+      "accept": [
+        "Il n’a pas d’argent, mais il est très heureux.",
+        "Elle n’a pas d’argent, mais elle est très heureuse.",
+        "Il n’a pas d’argent, mais il est très content.",
+        "Elle n’a pas d’argent, mais elle est très contente.",
+        "Il n’a pas [un sou|un rond], mais il est très heureux.",
+        "Elle n’a pas [un sou|un rond], mais elle est très heureuse."
+      ]
+    },
+    {
+      "id": "a1-u09-l02-e12",
+      "type": "morph",
+      "points": ["gp-possessive-suffixes"],
+      "base": "dede",
+      "gloss": "notre grand-père",
+      "parts": ["dede", "miz"],
+      "distractors": ["imiz", "si", "niz"],
+      "result": "dedemiz",
+      "explain": "Après une voyelle, **notre** se dit `-mIz` : *dedemiz*."
+    },
+    {
+      "id": "a1-u09-l02-e13",
+      "type": "mcq",
+      "points": ["gp-possessive-have", "gp-degil"],
+      "question": "Quelle phrase veut dire **je n’ai pas de voiture** ?",
+      "options": ["Arabam yok.", "Arabam değil.", "Araba yok."],
+      "optionsLang": "tr",
+      "answer": 0,
+      "why": {
+        "1": "*Arabam değil* veut dire **ce n’est pas ma voiture**.",
+        "2": "*Araba yok* veut dire **il n’y a pas de voiture**."
+      },
+      "explain": "Avoir, c’est exister : nom possédé + *yok*, *Arabam yok*."
+    }
+  ]
+}

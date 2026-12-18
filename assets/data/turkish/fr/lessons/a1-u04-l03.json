@@ -1,0 +1,252 @@
+{
+  "id": "a1-u04-l03",
+  "unit": "a1-u04",
+  "order": 3,
+  "title": "Qui est-ce ?",
+  "goal": "Demander qui, quoi, comment, quel et pourquoi, et répondre avec parce que.",
+  "points": ["gp-question-words"],
+  "intro": {
+    "text": "Un mot interrogatif fait à lui seul une question : il ne prend donc jamais `mI`. *Bu kim?* (Qui est-ce ?), *Nasılsın?* (Comment vas-tu ?). Comme les autres mots, il peut porter la terminaison d’**être** : *Sen kimsin?* (Qui es-tu ?).",
+    "see": "gp-question-words"
+  },
+  "vocab": [
+    {
+      "tr": "kim",
+      "fr": "qui",
+      "pos": "pron",
+      "card": "fc-0070"
+    },
+    {
+      "tr": "nasıl",
+      "fr": "comment",
+      "pos": "adv",
+      "card": "fc-0046"
+    },
+    {
+      "tr": "kaç",
+      "fr": "combien",
+      "pos": "det",
+      "card": "fc-0287"
+    },
+    {
+      "tr": "hangi",
+      "fr": "quel, quelle",
+      "pos": "det",
+      "card": "fc-0334"
+    },
+    {
+      "tr": "neden",
+      "fr": "pourquoi",
+      "pos": "adv",
+      "card": "fc-0044"
+    },
+    {
+      "tr": "niçin",
+      "fr": "pourquoi (un peu soutenu)",
+      "pos": "adv",
+      "card": "fc-0974"
+    },
+    {
+      "tr": "niye",
+      "fr": "pourquoi (familier)",
+      "pos": "adv",
+      "card": "fc-0318"
+    },
+    {
+      "tr": "çünkü",
+      "fr": "parce que",
+      "pos": "conj",
+      "card": "fc-0106"
+    },
+    {
+      "tr": "Kaç kişisiniz?",
+      "fr": "Vous êtes combien ? (au restaurant)",
+      "pos": "phrase"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "a1-u04-l03-e01",
+      "type": "match",
+      "pairs": [
+        ["kim", "qui"],
+        ["ne", "quoi"],
+        ["nasıl", "comment"],
+        ["hangi", "quel"],
+        ["neden", "pourquoi"],
+        ["çünkü", "parce que"]
+      ]
+    },
+    {
+      "id": "a1-u04-l03-e02",
+      "type": "mcq",
+      "points": ["gp-question-words"],
+      "question": "Comment demande-t-on **qui est-ce ?**",
+      "options": ["Bu kim?", "Bu kim mi?", "Bu ne?", "Bu nasıl?"],
+      "optionsLang": "tr",
+      "answer": 0,
+      "why": {
+        "1": "Un mot interrogatif fait déjà une question : il ne prend jamais `mI`.",
+        "2": "*Bu ne?* demande **ce que** c’est.",
+        "3": "*Bu nasıl?* demande **comment** c’est."
+      },
+      "explain": "*Kim* veut dire **qui**. Avec un mot interrogatif, pas de `mI` : *Bu kim?*"
+    },
+    {
+      "id": "a1-u04-l03-e03",
+      "type": "translate",
+      "from": "fr",
+      "points": ["gp-question-words", "gp-copula-present"],
+      "prompt": "Qui es-tu (ou qui êtes-vous) ?",
+      "accept": ["Sen kimsin?", "Kimsin?", "Siz kimsiniz?", "Kimsiniz?"],
+      "reject": [
+        {
+          "answer": "Kim misin?",
+          "why": "Un mot interrogatif ne prend jamais `mI`. La terminaison va sur *kim* lui-même : *Kimsin?*"
+        }
+      ]
+    },
+    {
+      "id": "a1-u04-l03-e04",
+      "type": "cloze",
+      "points": ["gp-question-words", "gp-harmony-4way"],
+      "text": "Nasıl___? İyiyim, teşekkürler.",
+      "fr": "Comment allez-vous ? Je vais bien, merci.",
+      "blanks": [
+        {
+          "accept": ["sınız"],
+          "reject": [
+            {
+              "answer": "siniz",
+              "why": "La dernière voyelle de *nasıl* est *ı* : la terminaison est *-sınız*."
+            },
+            {
+              "answer": "sın",
+              "why": "*-sın* tutoie : il s’adresse à une personne que tu connais bien. Pour vouvoyer, c’est *-sınız*."
+            }
+          ]
+        }
+      ],
+      "explain": "La terminaison de *siz* est `-sInIz`, avec *ı* après *nasıl* : *Nasılsınız?*"
+    },
+    {
+      "id": "a1-u04-l03-e05",
+      "type": "listen",
+      "mode": "type",
+      "tr": "Hangi kitap yeni?",
+      "fr": "Quel livre est neuf ?"
+    },
+    {
+      "id": "a1-u04-l03-e06",
+      "type": "mcq",
+      "points": ["gp-question-words"],
+      "question": "Quelle question veut dire **pourquoi es-tu triste ?**",
+      "options": ["Neden üzgünsün?", "Kim üzgün?", "Hangi öğrenci üzgün?"],
+      "optionsLang": "tr",
+      "answer": 0,
+      "why": {
+        "1": "*Kim üzgün?* veut dire **qui est triste ?**",
+        "2": "*Hangi öğrenci üzgün?* veut dire **quel élève est triste ?**"
+      },
+      "explain": "*Neden* veut dire **pourquoi**. *Niye* et *niçin* aussi : *Niye üzgünsün?*"
+    },
+    {
+      "id": "a1-u04-l03-e07",
+      "type": "translate",
+      "from": "tr",
+      "prompt": "Niye kızgınsın?",
+      "accept": ["Pourquoi tu es fâché ?", "Pourquoi tu es fâchée ?", "Pourquoi tu es en colère ?", "Tu es [fâché|fâchée|en colère] pourquoi ?"],
+      "reject": [
+        {
+          "answer": "Pourquoi êtes-vous fâché ?",
+          "why": "*Kızgınsın* tutoie : pourquoi es-tu fâché ? Pour vouvoyer, il faudrait *-sınız*."
+        }
+      ],
+      "explain": "*Niye* est le « pourquoi » familier : la traduction naturelle tutoie et garde l’ordre de l’oral, « Pourquoi tu es fâché ? »."
+    },
+    {
+      "id": "a1-u04-l03-e08",
+      "type": "wordbank",
+      "from": "fr",
+      "points": ["gp-question-words"],
+      "prompt": "Quel stylo est rouge ?",
+      "text": "Hangi kalem kırmızı?",
+      "answer": ["Hangi", "kalem", "kırmızı"],
+      "distractors": ["kim", "kalemler", "mi"]
+    },
+    {
+      "id": "a1-u04-l03-e09",
+      "type": "mcq",
+      "points": ["gp-question-words"],
+      "context": [
+        {
+          "who": "Garson",
+          "tr": "Kaç kişisiniz?",
+          "fr": "Vous êtes combien ?"
+        }
+      ],
+      "question": "Que demande le serveur ?",
+      "options": ["combien de personnes vous êtes", "qui vous êtes", "comment vous allez"],
+      "optionsLang": "fr",
+      "answer": 0,
+      "explain": "*Kaç* demande **combien**. *Kaç kişisiniz?*, c’est ce que demande un serveur à l’entrée d’un restaurant."
+    },
+    {
+      "id": "a1-u04-l03-e10",
+      "type": "translate",
+      "from": "fr",
+      "points": ["gp-question-words"],
+      "prompt": "Pourquoi es-tu triste (ou pourquoi êtes-vous triste) ?",
+      "accept": ["Neden üzgünsün?", "[Niye|Niçin] üzgünsün?", "[Neden|Niye|Niçin] üzgünsünüz?", "Sen [neden|niye|niçin] üzgünsün?", "Siz [neden|niye|niçin] üzgünsünüz?"]
+    },
+    {
+      "id": "a1-u04-l03-e11",
+      "type": "cloze",
+      "points": ["gp-question-words"],
+      "text": "Öğretmen ___? Ayşe Hanım.",
+      "fr": "Qui est le professeur ? Ayşe Hanım.",
+      "blanks": [
+        {
+          "options": ["kim", "ne", "nasıl"],
+          "answer": 0
+        }
+      ],
+      "explain": "*Kim* demande **qui**. Il se met là où vient la réponse, à la fin, comme dans « Le professeur, c’est qui ? » : *Öğretmen kim? Öğretmen Ayşe Hanım.*"
+    },
+    {
+      "id": "a1-u04-l03-e12",
+      "type": "listen",
+      "mode": "choose",
+      "tr": "Neden?",
+      "fr": "Pourquoi ?",
+      "options": ["Neden?", "Ne?", "Kim?"],
+      "answer": 0
+    },
+    {
+      "id": "a1-u04-l03-e13",
+      "type": "translate",
+      "from": "tr",
+      "prompt": "Yeni öğretmen nasıl?",
+      "accept": [
+        "Comment est le nouveau professeur ?",
+        "Comment [est|va] [la nouvelle professeure|le nouveau prof|la nouvelle prof|le nouvel enseignant|la nouvelle enseignante] ?",
+        "Comment va le nouveau professeur ?",
+        "Il est comment, le nouveau [professeur|prof] ?",
+        "Elle est comment, la nouvelle [professeure|prof] ?",
+        "[Le nouveau professeur|Le nouveau prof|La nouvelle professeure|La nouvelle prof] est comment ?"
+      ]
+    },
+    {
+      "id": "a1-u04-l03-e14",
+      "type": "translate",
+      "from": "tr",
+      "points": ["gp-question-words"],
+      "prompt": "Neden yorgunsun? Çünkü hastayım.",
+      "accept": [
+        "Pourquoi es-tu fatigué ? Parce que je suis malade.",
+        "Pourquoi es-tu fatiguée ? Parce que je suis malade.",
+        "Tu es [fatigué|fatiguée] pourquoi ? Parce que je suis malade."
+      ]
+    }
+  ]
+}
