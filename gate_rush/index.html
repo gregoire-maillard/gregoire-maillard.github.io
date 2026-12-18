@@ -444,6 +444,14 @@
   .acctRow { display: flex; justify-content: flex-start; margin-top: 8px; }
   .linkBtn { border: 0; background: none; color: var(--red); font-family: var(--head); font-weight: 800; font-size: 13px; padding: 10px 2px 0; cursor: pointer; display: block; }
   #nickForm.hidden { display: none; }
+  .homeAcct .misSub { color: #c9c9cf; font-size: 12px; margin: 0 0 4px; }
+  .homeAcct .acctForm input { background: rgba(255,255,255,.14); color: #fff; font-size: 13px; padding: 9px 12px; }
+  .homeAcct .acctForm input::placeholder { color: #a1a1a6; }
+  .homeAcct .acctForm .btn { font-size: 13px; padding: 9px 12px; }
+  .homeAcct .btn.ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px #fff; }
+  .homeAcct .linkBtn { color: #ff6b78; font-size: 12px; padding-top: 8px; }
+  @media (min-width: 980px) and (hover: hover) and (pointer: fine) { .homeAcct.on { right: auto; left: 16px; } }
+
   .winRank { font-size: 13px; color: #3a3a3f; margin: 10px 0 0; display: flex; align-items: center; justify-content: center; gap: 6px; }
   .winRank .ico { color: var(--red); font-size: 16px; }
   .xpbar { height: 5px; background: rgba(255,255,255,.18); border-radius: 5px; margin: 10px 0 5px; overflow: hidden; position: relative; z-index: 1; }
@@ -563,6 +571,7 @@
     <div style="display:flex;gap:8px"><button id="homeShare" class="iconbtn" aria-label="Share" data-icon="share"></button><button id="homeMute" class="iconbtn" aria-label="Sound"></button></div>
   </header>
   <div id="homeBoard" class="homeBoard" role="region" aria-label="Leaderboard"></div>
+  <div id="homeAcct" class="homeBoard homeAcct" role="region" aria-label="Your account"></div>
   <div class="homeMain">
     <button id="statusCard" class="statusCard" aria-label="Status details">
       <div class="scTop">
@@ -4649,6 +4658,7 @@
     renderHome();
     $('home').classList.remove('hidden');
     renderHomeBoard();
+    renderAcct();
   }
 
   let tutStep = 0, tutThen = null;
@@ -4856,35 +4866,40 @@
     },
   };
   onPersist = Acct.queue;
+  // Drawn in the leaderboard window, and on a computer also in a panel on the left of the home screen
   function renderAcct() {
-    const box = $('acctBox');
-    if (!box) return;
     $('nickForm').classList.toggle('hidden', Acct.on());
+    acctInto($('acctBox'), 'acct', false);
+    const h = $('homeAcct');
+    if (h) { h.classList.toggle('on', LB.ready() && isDesk()); if (LB.ready() && isDesk()) acctInto(h, 'hAcct', true); }
+  }
+  function acctInto(box, P, panel) {
+    if (!box) return;
     if (!LB.ready()) { box.innerHTML = ''; return; }
     if (Acct.on()) {
-      box.innerHTML = `<div class="sect">Your account</div><p class="misSub">Signed in as <b>${esc(acct.nick)}</b>. Your progress is saved online: sign in with the same nickname and password on any browser to pick up where you left off.</p>
-        <div class="acctRow"><button id="acctOut" class="btn ghost sm" type="button">Sign out</button></div>`;
-      $('acctOut').addEventListener('click', () => Acct.out());
+      box.innerHTML = `<div class="${panel ? 'hbHead' : 'sect'}"><span>Your account</span>${panel ? ico('lock') : ''}</div><p class="misSub">Signed in as <b>${esc(acct.nick)}</b>. Your progress is saved online: sign in with the same nickname and password on any browser to pick up where you left off.</p>
+        <div class="acctRow"><button id="${P}Out" class="btn ghost sm" type="button">Sign out</button></div>`;
+      $(P + 'Out').addEventListener('click', () => Acct.out());
       return;
     }
     const create = acctMode === 'create';
-    box.innerHTML = `<div class="sect">${create ? 'Play on any browser' : 'Sign in'}</div>
+    box.innerHTML = `<div class="${panel ? 'hbHead' : 'sect'}"><span>${create ? 'Play on any browser' : 'Sign in'}</span>${panel ? ico('lock') : ''}</div>
       <p class="misSub">${create ? 'Pick a password to keep your points, status, airports and streak, and play with your nickname on any browser. No email needed.' : 'Sign in with your nickname and password to bring your progress to this browser.'}</p>
-      <form id="acctForm" class="acctForm" autocomplete="on">
-        <input id="acctNick" maxlength="16" placeholder="Nickname" aria-label="Nickname" autocomplete="username" spellcheck="false" value="${esc(create ? save.nick : '')}">
-        <input id="acctPass" type="password" maxlength="64" placeholder="${create ? 'Password (4+ characters)' : 'Password'}" aria-label="Password" autocomplete="${create ? 'new-password' : 'current-password'}">
-        <button id="acctGo" class="btn red" type="submit">${create ? 'Create account' : 'Sign in'}</button>
+      <form id="${P}Form" class="acctForm" autocomplete="on">
+        <input id="${P}Nick" maxlength="16" placeholder="Nickname" aria-label="Nickname" autocomplete="username" spellcheck="false" value="${esc(create ? save.nick : '')}">
+        <input id="${P}Pass" type="password" maxlength="64" placeholder="${create ? 'Password (4+ characters)' : 'Password'}" aria-label="Password" autocomplete="${create ? 'new-password' : 'current-password'}">
+        <button id="${P}Go" class="btn red" type="submit">${create ? 'Create account' : 'Sign in'}</button>
       </form>
-      <button id="acctSwitch" class="linkBtn" type="button">${create ? 'Already have an account? Sign in' : 'New here? Create an account'}</button>`;
-    $('acctSwitch').addEventListener('click', () => { acctMode = create ? 'login' : 'create'; acctArmed = false; renderAcct(); });
-    $('acctForm').addEventListener('submit', (e) => { e.preventDefault(); create ? acctCreate() : acctLogin(); });
-    $('acctForm').addEventListener('pointerdown', (e) => e.stopPropagation());
+      <button id="${P}Switch" class="linkBtn" type="button">${create ? 'Already have an account? Sign in' : 'New here? Create an account'}</button>`;
+    $(P + 'Switch').addEventListener('click', () => { acctMode = create ? 'login' : 'create'; acctArmed = false; renderAcct(); });
+    $(P + 'Form').addEventListener('submit', (e) => { e.preventDefault(); create ? acctCreate(P) : acctLogin(P); });
+    $(P + 'Form').addEventListener('pointerdown', (e) => e.stopPropagation());
   }
-  async function acctCreate() {
-    const nick = $('acctNick').value.trim().replace(/\s+/g, ' '), pass = $('acctPass').value;
-    if (!NICK_OK.test(nick)) { toast('Nickname: 2 to 16 letters, numbers, spaces, dots or dashes', 'help'); $('acctNick').focus(); return; }
-    if (pass.length < 4) { toast('Pick a password of at least 4 characters', 'lock'); $('acctPass').focus(); return; }
-    $('acctGo').disabled = true;
+  async function acctCreate(P = 'acct') {
+    const nick = $(P + 'Nick').value.trim().replace(/\s+/g, ' '), pass = $(P + 'Pass').value;
+    if (!NICK_OK.test(nick)) { toast('Nickname: 2 to 16 letters, numbers, spaces, dots or dashes', 'help'); $(P + 'Nick').focus(); return; }
+    if (pass.length < 4) { toast('Pick a password of at least 4 characters', 'lock'); $(P + 'Pass').focus(); return; }
+    $(P + 'Go').disabled = true;
     try {
       if (nick !== save.nick) { save.nick = nick; persist(); }
       const r = await LB.call('gate_rush_register', { p_nick: nick, p_pass: pass, p_player: save.pid, p_save: save });
@@ -4893,14 +4908,14 @@
       Acct.keep(r.nick, r.token);
       toast(`Account created! Sign in as ${r.nick} on any browser.`, 'check');
       LB.submit();
-      renderRank();
+      renderRank(); renderAcct(); renderHomeBoard(true);
     } catch (e) { toast('Can’t reach the server right now. Try again in a moment.', 'help'); }
-    finally { const b = $('acctGo'); if (b) b.disabled = false; }
+    finally { const b = $(P + 'Go'); if (b) b.disabled = false; }
   }
-  async function acctLogin() {
-    const nick = $('acctNick').value.trim(), pass = $('acctPass').value;
+  async function acctLogin(P = 'acct') {
+    const nick = $(P + 'Nick').value.trim(), pass = $(P + 'Pass').value;
     if (!nick || !pass) { toast('Enter your nickname and password', 'lock'); return; }
-    $('acctGo').disabled = true;
+    $(P + 'Go').disabled = true;
     try {
       const r = await LB.call('gate_rush_login', { p_nick: nick, p_pass: pass });
       if (r.error === 'locked') { toast('Too many tries. Wait 5 minutes and try again.', 'lock'); return; }
@@ -4908,15 +4923,15 @@
       const theirs = (r.save && r.save.stats && r.save.stats.pts) || 0;
       if (r.save && save.stats.pts > 0 && !acctArmed) {      // this browser has progress of its own: ask once
         acctArmed = true;
-        $('acctGo').textContent = 'Replace this browser’s progress';
+        $(P + 'Go').textContent = 'Replace this browser’s progress';
         toast(`This browser’s ${save.stats.pts.toLocaleString('en-CA')} pts will be replaced by ${r.nick}’s ${theirs.toLocaleString('en-CA')} pts. Tap again to confirm.`, 'help');
         return;
       }
       toast(`Welcome back, ${r.nick}!`, 'check');
       Acct.adopt(r.nick, r.token, r.save);
-      renderRank();
+      renderRank(); renderAcct(); renderHomeBoard(true);
     } catch (e) { toast('Can’t reach the server right now. Try again in a moment.', 'help'); }
-    finally { const b = $('acctGo'); if (b) b.disabled = false; }
+    finally { const b = $(P + 'Go'); if (b) b.disabled = false; }
   }
   // On start: if another browser saved more recently, continue from there
   async function acctStartup() {
