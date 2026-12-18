@@ -447,7 +447,7 @@ const DLG_LEVELS = ["a1", "a2", "b1", "b2"];
 // The schemas, for the English files (L "en") and for the French tree (L "fr", FR.md 5.2: the learner's language is in
 // the "fr" key, and a language value "en" is "fr"). Progress files are the same in both editions.
 const SEO_TITLE = { en: /^(?=.*\bTurkish\b).{10,48}$/u, fr: /^(?=.*(?<![\p{L}])turc(?![\p{L}])).{10,48}$/iu };
-function schemaSet(L) {
+function schemaSet(L, maxRank = 1000) {
   const TL = T[L];
   const lang = S.oneOfLit(["tr", L]);
   const dia = S.oneOfLit(["strict", "lenient"]);
@@ -496,9 +496,9 @@ function schemaSet(L) {
     grammar: S.obj({ id: S.str({ re: RE.grammar }), unit: S.str({ re: RE.unit }), title: TL, "seoTitle?": S.str({ text: L, re: SEO_TITLE[L] }), intro: T.rich, sections: S.arr(S.obj({ point: gpId, title: TL, blocks: S.arr(BLOCK, { min: 1 }) }), { min: 1 }), summary: S.arr(T.rich, { min: 3, max: 8 }) }),
     culture: S.obj({ id: S.str({ re: RE.culture }), unit: S.str({ re: RE.unit }), title: TL, kicker: TL, format: S.oneOfLit([L, "parallel", "tr"]), minutes: S.int({ min: 2, max: 10 }), blocks: S.arr(BLOCK, { min: 1 }), vocab: S.arr(gloss, { min: 4, max: 15 }), "questions?": S.arr(mcqQ, { max: 3 }), sources: S.arr(S.obj({ title: TL, "publisher?": TL, "url?": S.str({ re: /^https?:\/\/\S+$/ }), "note?": TL }), { min: 1 }) }),
     flashcards: S.obj({
-      deck: S.lit("core-1000"), range: S.tuple([S.int({ min: 1, max: 1000 }), S.int({ min: 1, max: 1000 })]), source: TL,
+      deck: S.lit("core-1000"), range: S.tuple([S.int({ min: 1, max: maxRank }), S.int({ min: 1, max: maxRank })]), source: TL,
       cards: S.arr(S.obj({
-        id: S.str({ re: RE.card }), rank: S.int({ min: 1, max: 1000 }), tr: T.tr, pos: S.oneOfLit(POS), "sense?": S.int({ min: 1, max: 9 }),
+        id: S.str({ re: RE.card }), rank: S.int({ min: 1, max: maxRank }), tr: T.tr, pos: S.oneOfLit(POS), "sense?": S.int({ min: 1, max: 9 }),
         [L]: S.arr(TL, { min: 1, max: 4 }), ex: S.obj({ tr: T.tr, [L]: TL }),
         "forms?": S.obj({ "acc?": T.tr, "poss3?": T.tr, "pl?": T.tr, "aor?": T.tr, "prog?": T.tr, "past?": T.tr, "fut?": T.tr }),
         "note?": T.rich, "tags?": S.arr(S.str({ re: RE.slug }), { min: 1, unique: true }), "level?": S.oneOfLit(LEVELS), "unit?": S.str({ re: RE.unit }),
@@ -590,6 +590,7 @@ function schemaSet(L) {
   return SCHEMA;
 }
 const SCHEMA = schemaSet("en"), SCHEMA_FR = schemaSet("fr");
+const SCHEMA_FR_APP = schemaSet("fr", 1015);   // the app's 15 extra cards, ranks 1001–1015 (FR.md 14.2; FR-FC-2)
 
 // Runs a schema, then the text checks it collected. Returns true when the structure is valid.
 function validate(kind, value, file, cx0 = {}) {
@@ -1661,6 +1662,7 @@ function englishWords() {
   const walk = v => { if (typeof v === "string") for (const x of trLower(v).match(/[\p{L}-]+/gu) || []) TR_WORDS.add(x); else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === "object") Object.values(v).forEach(walk); };
   for (const m of [C.levels, C.units, C.lessons, C.grammar, C.culture, C.cardFiles, C.exams, C.dialogues]) for (const r of m.values()) walk(r.v);
   for (const r of [C.timeline, C.regions]) if (r) walk(r.v);
+  try { walk(JSON.parse(fs.readFileSync(APP_CARDS, "utf8"))); } catch (e) { /* the app's cards: optional here */ }
   return TR_WORDS;
 }
 // a word the engine builds from one of the deck's words (FR.md 14.3: form() for every slug and person, decline()); only
@@ -1721,7 +1723,7 @@ function loadFrFile(kind, fp, enPath) {
   if (raw.charCodeAt(0) === 0xfeff) err(label, "starts with a byte-order mark");
   let v;
   try { v = JSON.parse(raw); } catch (e) { err(label, `invalid JSON: ${e.message}`); return; }
-  const base = path.basename(fp, ".json"), ok = validate(kind, v, label, { schema: SCHEMA_FR, lang: "fr" });
+  const base = path.basename(fp, ".json"), ok = validate(kind, v, label, { schema: enPath ? SCHEMA_FR_APP : SCHEMA_FR, lang: "fr" });
   const expect = { level: base, unit: base, lesson: base, grammar: `${base}-grammar`, culture: `${base}-culture`, exam: base, dialogue: base }[kind];
   if (expect && v && v.id !== expect) { err(label, `id “${v.id}” should be “${expect}” to match the file name`); return; }
   const rec = { v, file: label, ok, fp, en: enPath || path.join(DATA, path.relative(FR_DATA, fp)) };

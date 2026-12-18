@@ -227,6 +227,7 @@
   .stats small { font-family: var(--body); font-weight: 600; font-size: 12px; color: var(--muted); }
   .congrats { font-family: var(--head); font-weight: 800; font-size: 17px; line-height: 1.35; margin: 10px 0 4px; }
   .congrats em { font-style: normal; color: var(--red); }
+  #winMult { display: block; font-family: var(--body); font-weight: 600; font-size: 13px; color: var(--muted); margin-top: 2px; }
 
   /* Home: a boarding pass */
   #home {
@@ -279,6 +280,12 @@
   .passHead { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
   .passHead b { color: var(--ink); font-family: var(--head); font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
   .passHead .ico { color: var(--red); stroke-width: 2.6; }
+  .diffTag { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .02em; vertical-align: 1px; background: #e7f5ec; color: #1f7a45; }
+  .diffTag.Medium { background: #fff4d6; color: #8a5a00; }
+  .diffTag.Hard { background: #ffe6d9; color: #b23c00; }
+  .diffTag.Expert { background: #fde2e4; color: #b0001e; }
+  .passTop.locked .diffTag { filter: grayscale(1); opacity: .6; }
+  #introAp .diffTag { white-space: nowrap; text-transform: none; }
   .passRoute { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 10px 0 12px; }
   .city b { display: block; font-family: var(--head); font-weight: 800; font-size: 46px; line-height: 1; letter-spacing: -.02em; }
   .city span { font-size: 14px; color: var(--muted); }
@@ -552,7 +559,7 @@
     <button id="homeTip" class="homeTip hidden"><span class="disc" id="tipIco"></span><span class="tt" id="tipTxt"></span><span data-icon="chevR"></span></button>
     <div class="pass">
       <div class="passTop">
-        <div class="passHead"><span>Boarding pass</span><b id="passFlight">GR 201</b></div>
+        <div class="passHead"><span>Boarding pass <i class="diffTag" id="passDiff">Easy · ×1 pts</i></span><b id="passFlight">GR 201</b></div>
         <div class="passRoute">
           <div class="city"><b id="passFrom">YUL</b><span id="passFromCity">Montréal</span></div>
           <div class="legs">
@@ -663,7 +670,7 @@
     <div class="disc red lg hero" data-icon="plane"></div>
     <div class="label" id="winRoute">YUL → YYZ</div>
     <div class="big">Flight caught!</div>
-    <p id="winMsg" class="congrats">Congrats, you accumulated <em><span id="winPts">0</span> AEO points</em>!</p>
+    <p id="winMsg" class="congrats">Congrats, you accumulated <em><span id="winPts">0</span> AEO points</em>!<span id="winMult"></span></p>
     <p id="winZero" class="congrats hidden">You made it! Grab partner products next time to earn AEO points.</p>
     <div class="stats">
       <div><span id="winTime">0s</span><small>to spare</small></div>
@@ -712,76 +719,77 @@
      Content: route, partners, rewards, status, crew
      ===================================================================== */
   // One entry per flight. len = metres of concourse to run, time = boarding clock in seconds.
+  // diff = difficulty shown on the boarding pass, pts = points multiplier on every product (harder flights pay more).
   // Each airport has its own look: colours, signage, a few set pieces and what you see outside.
   const ROUTE = [
     { code: 'YUL', city: 'Montréal', airport: 'Montréal–Trudeau', welcome: 'BIENVENUE  ·  WELCOME  —  MONTRÉAL–TRUDEAU', to: 'YYZ', toCity: 'Toronto', gate: 'A52', km: 508,
-      len: 360, time: 53, speed: [8.2, 10.2], gap: [1.25, 1.85],
+      len: 360, time: 46, speed: [9, 11.2], gap: [1.12, 1.66], diff: 'Easy', pts: 1,
       gateWord: (g) => `PORTE ${g} GATE`,
       theme: { floor: ['#dcdcd8', '#d2d2cd'], side: '#b9c7d4', accent: '#0b2545', wall: '#e9e2d0', signBg: '#0b2545', signFg: '#ffffff', fog: '#dfe5ea' },
       outside: { ground: '#e3e9ee', line: '#c3ccd4', snow: true },
       pieces: [['greenwall', 3], ['birch', 3], ['planter', 2]],
-      mix: { small1: 3.6, small2: 1, row3: 0.5, trams: 0.9, walkers: 0.8, trolley: 0, buggy: 0, movingTram: 0, big: 0.15 },
-      crowd: { families: false, scrubbers: false, walk: [0.5, 0.9] } },
+      mix: { small1: 3, small2: 1.5, row3: 0.8, trams: 1.1, walkers: 1, trolley: 0, buggy: 0, movingTram: 0, big: 0.3 },
+      crowd: { families: false, scrubbers: false, walk: [0.6, 1.05] } },
     { code: 'YYZ', city: 'Toronto', airport: 'Toronto Pearson', welcome: 'WELCOME TO TORONTO PEARSON  ·  BIENVENUE', to: 'YVR', toCity: 'Vancouver', gate: 'D24', km: 3343,
-      len: 450, time: 58, speed: [8.5, 11], gap: [1.06, 1.56],
+      len: 450, time: 51, speed: [9.3, 12], gap: [0.95, 1.4], diff: 'Easy', pts: 1,
       gateWord: (g) => `GATE ${g}  ·  PORTE`, lightBands: true,
       theme: { floor: ['#eef0f2', '#e4e7ea'], side: '#c3cdd6', accent: '#2b2f36', wall: '#e9edf1', signBg: '#2b2f36', signFg: '#ffffff', fog: '#d3d8de' },
       outside: { ground: '#5b626c', line: '#e9c46a', skyline: true },
       pieces: [['treecolumn', 3], ['hangsign', 3]],
-      mix: { small1: 3, small2: 2, row3: 1, trams: 1.5, walkers: 1.2, trolley: 0.8, buggy: 0, movingTram: 0, big: 0.4 },
-      crowd: { families: true, scrubbers: true, walk: [0.6, 1.1] } },
+      mix: { small1: 2.6, small2: 2.3, row3: 1.3, trams: 1.8, walkers: 1.35, trolley: 1, buggy: 0.5, movingTram: 0, big: 0.5 },
+      crowd: { families: true, scrubbers: true, walk: [0.7, 1.25] } },
     { code: 'YVR', city: 'Vancouver', airport: 'Vancouver International', welcome: 'WELCOME TO VANCOUVER  ·  YVR', to: 'YYC', toCity: 'Calgary', gate: 'C38', km: 687,
-      len: 510, time: 60, speed: [9, 11.8], gap: [0.98, 1.45],
+      len: 510, time: 53, speed: [9.8, 12.9], gap: [0.88, 1.3], diff: 'Medium', pts: 2,
       gateWord: (g) => `GATE ${g}`,
       theme: { floor: ['#efe6d4', '#e6dbc6'], side: '#86ad94', accent: '#0f4c5c', wall: '#d9c3a0', signBg: '#0f4c5c', signFg: '#ffffff', fog: '#d2e1e6' },
       outside: { ground: '#5b626c', line: '#e9c46a', sea: true, mountains: true },
       pieces: [['aquarium', 2], ['jelly', 2], ['stream', 3], ['woodbench', 2]],
-      mix: { small1: 2.5, small2: 2, row3: 1.2, trams: 1.8, walkers: 1.2, trolley: 1, buggy: 0.9, movingTram: 0, big: 0.5 },
-      crowd: { families: true, scrubbers: true, walk: [0.6, 1.2] } },
+      mix: { small1: 2.1, small2: 2.3, row3: 1.5, trams: 2.1, walkers: 1.35, trolley: 1.15, buggy: 1.1, movingTram: 0.5, big: 0.6 },
+      crowd: { families: true, scrubbers: true, walk: [0.7, 1.35] } },
     { code: 'YYC', city: 'Calgary', airport: 'Calgary International', welcome: 'HOWDY!  WELCOME TO CALGARY  ·  YYC', to: 'LHR', toCity: 'London', gate: 'E7', km: 7020,
-      len: 570, time: 63, speed: [9.4, 12.5], gap: [0.92, 1.37],
+      len: 570, time: 55, speed: [10.3, 13.6], gap: [0.83, 1.23], diff: 'Medium', pts: 2,
       gateWord: (g) => `GATE ${g}`, hats: 0.22,
       theme: { floor: ['#f1e8de', '#e8dccf'], side: '#c79b7a', accent: '#b3261e', wall: '#e8d9c4', signBg: '#7a1f1f', signFg: '#ffffff', fog: '#dce4ec' },
       outside: { ground: '#5b626c', line: '#e9c46a', mountains: true },
       pieces: [['whitehat', 4], ['woodbench', 2]],
-      mix: { small1: 2.2, small2: 2.1, row3: 1.3, trams: 2, walkers: 1.25, trolley: 1, buggy: 1.1, movingTram: 0.7, big: 0.55 },
-      crowd: { families: true, scrubbers: true, walk: [0.7, 1.3] } },
+      mix: { small1: 1.9, small2: 2.35, row3: 1.6, trams: 2.3, walkers: 1.4, trolley: 1.2, buggy: 1.3, movingTram: 1, big: 0.66 },
+      crowd: { families: true, scrubbers: true, walk: [0.8, 1.45] } },
     { code: 'LHR', city: 'London', airport: 'London Heathrow', welcome: 'WELCOME TO LONDON HEATHROW', to: 'YUL', toCity: 'Montréal', gate: 'B42', km: 5220,
       price: 400, blurb: 'Rain, red phone boxes and a cup of tea.',
-      len: 620, time: 64, speed: [9.8, 13.1], gap: [0.88, 1.31],
+      len: 620, time: 57, speed: [10.7, 14.3], gap: [0.79, 1.18], diff: 'Hard', pts: 3,
       gateWord: (g) => `Gate ${g}`, serif: true,
       theme: { floor: ['#e3e3e6', '#d9d9dd'], side: '#9aa0a8', accent: '#111111', wall: '#e6e6ea', signBg: '#ffd200', signFg: '#111111', fog: '#bfc4ca' },
       outside: { ground: '#454b53', line: '#d9c46a', puddles: true, rain: true },
       pieces: [['yellowsign', 3], ['phonebox', 1.5], ['tea', 1.5]],
-      mix: { small1: 2, small2: 2.2, row3: 1.4, trams: 2.1, walkers: 1.3, trolley: 1.1, buggy: 1.25, movingTram: 0.95, big: 0.6 },
-      crowd: { families: true, scrubbers: true, walk: [0.7, 1.4] } },
+      mix: { small1: 1.7, small2: 2.4, row3: 1.7, trams: 2.4, walkers: 1.45, trolley: 1.3, buggy: 1.45, movingTram: 1.2, big: 0.72 },
+      crowd: { families: true, scrubbers: true, walk: [0.8, 1.55] } },
     { code: 'MEX', city: 'Mexico City', airport: 'Mexico City International', welcome: 'BIENVENIDOS A LA CIUDAD DE MÉXICO  ·  WELCOME', to: 'YYZ', toCity: 'Toronto', gate: 'B36', km: 3270,
       price: 550, blurb: 'Papel picado, cactus gardens and blue talavera tiles.',
-      len: 660, time: 65, speed: [10.2, 13.7], gap: [0.85, 1.26],
+      len: 660, time: 57, speed: [11.1, 14.9], gap: [0.77, 1.13], diff: 'Hard', pts: 3,
       gateWord: (g) => `PUERTA ${g}  ·  GATE`, gatesWord: (r) => `PUERTAS ${r}  ·  GATES`, papel: true, wood: true,
       theme: { floor: ['#f2e6d3', '#e9dcc6'], side: '#c98b6b', accent: '#c2185b', wall: '#f3e4cf', signBg: '#c2185b', signFg: '#ffffff', fog: '#efe2d3' },
       outside: { ground: '#6b5f55', line: '#e9c46a', volcano: true },
       pieces: [['cactus', 3], ['talavera', 2], ['woodbench', 1.5]],
-      mix: { small1: 1.9, small2: 2.25, row3: 1.5, trams: 2.2, walkers: 1.35, trolley: 1.2, buggy: 1.4, movingTram: 1.15, big: 0.66 },
-      crowd: { families: true, scrubbers: true, walk: [0.7, 1.4] } },
+      mix: { small1: 1.6, small2: 2.45, row3: 1.8, trams: 2.5, walkers: 1.5, trolley: 1.35, buggy: 1.6, movingTram: 1.4, big: 0.78 },
+      crowd: { families: true, scrubbers: true, walk: [0.85, 1.6] } },
     { code: 'CDG', city: 'Paris', airport: 'Paris–Charles de Gaulle', welcome: 'BIENVENUE À PARIS–CHARLES DE GAULLE  ·  WELCOME', to: 'YUL', toCity: 'Montréal', gate: 'K45', km: 5530,
       price: 700, blurb: 'A concrete vault, café tables and macarons.',
-      len: 700, time: 65, speed: [10.6, 14.3], gap: [0.82, 1.21],
+      len: 700, time: 58, speed: [11.5, 15.5], gap: [0.74, 1.09], diff: 'Expert', pts: 4,
       gateWord: (g) => `PORTE ${g}  ·  GATE`, gatesWord: (r) => `PORTES ${r}  ·  GATES`, vault: true,
       theme: { floor: ['#efe9df', '#e6dfd3'], side: '#a9bf96', accent: '#1f2a44', wall: '#efe8dc', signBg: '#1f2a44', signFg: '#ffd23f', fog: '#e6e4da' },
       outside: { ground: '#6f8f5c', line: '#e9e4c8', eiffel: true }, pieceChance: 0.55, flowers: true, brightCeiling: true,
       pieces: [['parterre', 3], ['orangerie', 3], ['bistro', 2], ['macaron', 1.5]],
-      mix: { small1: 1.8, small2: 2.3, row3: 1.6, trams: 2.3, walkers: 1.4, trolley: 1.25, buggy: 1.5, movingTram: 1.3, big: 0.72 },
-      crowd: { families: true, scrubbers: true, walk: [0.7, 1.4] } },
+      mix: { small1: 1.5, small2: 2.5, row3: 1.9, trams: 2.6, walkers: 1.55, trolley: 1.4, buggy: 1.7, movingTram: 1.55, big: 0.85 },
+      crowd: { families: true, scrubbers: true, walk: [0.85, 1.6] } },
     { code: 'NRT', city: 'Tokyo', airport: 'Tokyo Narita', welcome: 'WELCOME TO TOKYO NARITA', to: 'YVR', toCity: 'Vancouver', gate: 'C64', km: 7520,
       price: 900, blurb: 'Cherry blossoms, paper lanterns and vending machines.',
-      len: 740, time: 65, speed: [11, 14.9], gap: [0.79, 1.16],
+      len: 740, time: 59, speed: [11.9, 16.1], gap: [0.71, 1.04], diff: 'Expert', pts: 4,
       gateWord: (g) => `GATE ${g}`, lanterns: true,
       theme: { floor: ['#eeeae4', '#e4dfd7'], side: '#9e8f86', accent: '#bc002d', wall: '#efe9e1', signBg: '#20242c', signFg: '#ffd400', fog: '#e6e1ea' },
       outside: { ground: '#4f565f', line: '#e9c46a', fuji: true },
       pieces: [['sakura', 3], ['vending', 2], ['woodbench', 1]],
-      mix: { small1: 1.7, small2: 2.35, row3: 1.7, trams: 2.4, walkers: 1.45, trolley: 1.3, buggy: 1.6, movingTram: 1.45, big: 0.8 },
-      crowd: { families: true, scrubbers: true, walk: [0.75, 1.45] } },
+      mix: { small1: 1.4, small2: 2.55, row3: 2, trams: 2.7, walkers: 1.6, trolley: 1.45, buggy: 1.8, movingTram: 1.7, big: 0.92 },
+      crowd: { families: true, scrubbers: true, walk: [0.9, 1.65] } },
   ];
   const FREE = ['YUL', 'YYZ', 'YVR', 'YYC'];          // open from the start; the others are bought with AEO points
   // Online leaderboard (Supabase). Leave empty and the leaderboard stays local until it is switched on.
@@ -848,7 +856,7 @@
 
   const TUTORIAL = [
     { art: [['move', 'ink']], title: 'Swipe to move', touch: 'You run on your own. Swipe left or right to change lanes, up to jump over barriers, down to roll under them.', kbd: 'You run on your own. ← → (or A, D) change lanes, ↑ (or W) jumps over barriers, ↓ (or S) rolls under them.' },
-    { art: [['wine', 'LCBO'], ['coffee', 'Starbucks'], ['car', 'Uber']], title: 'Earn with partners', touch: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… They fill your reward bar: when it’s full, tap the reward to use it. Back home, spend your points on new airports and boosts.', kbd: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… They fill your reward bar: when it’s full, press Space to use the reward. Back home, spend your points on new airports and boosts.' },
+    { art: [['wine', 'LCBO'], ['coffee', 'Starbucks'], ['car', 'Uber']], title: 'Earn with partners', touch: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… They fill your reward bar: when it’s full, tap the reward to use it. Harder airports pay up to 4× points. Back home, spend your points on new airports and boosts.', kbd: 'Grab partner products to earn AEO points: wine from LCBO, coffee from Starbucks, a ride from Uber… They fill your reward bar: when it’s full, press Space to use the reward. Harder airports pay up to 4× points. Back home, spend your points on new airports and boosts.' },
     { art: [['magnet', 'red'], ['sneaker', 'ink'], ['double', 'ink']], title: 'Grab power-ups', touch: 'Magnets pull products in, Super Sneakers jump higher, 2× doubles your points. Run up the yellow belt loaders to surf on the shuttle roofs!', kbd: 'Magnets pull products in, Super Sneakers jump higher, 2× doubles your points. Run up the yellow belt loaders to surf on the shuttle roofs!' },
     { art: [['bag', 'red']], title: 'Watch your bag', touch: 'Traffic can snag the bag you pull behind you. Lost & found drops it further ahead: grab it, you can’t board without it!', kbd: 'Traffic can snag the bag you pull behind you. Lost & found drops it further ahead: grab it, you can’t board without it!' },
     { art: [['clock', 'ink'], ['leaf', 'red']], title: 'Catch your flight', touch: 'Reach your gate before boarding closes. Each bump costs seconds, two in a row and security stops you. Take the stairs up to the Maple Leaf Lounge to skip the crowds.', kbd: 'Reach your gate before boarding closes. Each bump costs seconds, two in a row and security stops you. Take the stairs up to the Maple Leaf Lounge to skip the crowds.' },
@@ -2067,7 +2075,7 @@
     },
     trams(z) {
       const p = prog(z), T = level.theme, r = Math.random();
-      const n = r < 0.45 ? 1 : (r < 0.85 || levelIdx < 2) ? 2 : 3;
+      const n = r < 0.42 ? 1 : (r < 0.8 || levelIdx < 1) ? 2 : 3;
       const lanes = shuffled().slice(0, n);
       const rampLane = n === 3 || Math.random() < 0.6 ? lanes[0] : null;
       const maxCars = 1 + Math.min(2, Math.floor(p * 3 + levelIdx * 0.5));
@@ -3229,11 +3237,12 @@
   function collectItem(c) {
     c.taken = true;
     if (c.mesh) { scene.remove(c.mesh); c.mesh = null; }
-    const v = c.base * perk.mult() * (fx.double > 0 ? 2 : 1);
+    const raw = c.base * perk.mult() * (fx.double > 0 ? 2 : 1);
+    const v = raw * (level.pts || 1);                   // harder flights pay more
     earned += v; itemsN++;
     save.balance += v; save.stats.pts += v; saveDirty = true;
     const full = perk.cost(), was = charge;
-    charge = Math.min(full, charge + v);
+    charge = Math.min(full, charge + raw);              // the reward bar fills at the same pace everywhere
     if (charge >= full && was < full && state === 'play') rewardReady();
     const st = save.stats.items; st[c.partner.name] = (st[c.partner.name] || 0) + 1;
     earnPop(v, c.partner, new THREE.Vector3(P.x, P.y + 1.35, P.z), c.big);
@@ -3815,6 +3824,8 @@
     $('passFrom').textContent = L.code; $('passFromCity').textContent = L.city;
     $('passTo').textContent = L.to; $('passToCity').textContent = L.toCity;
     $('passGate').textContent = L.gate;
+    const dt = $('passDiff'); dt.textContent = `${L.diff} · ×${L.pts} pts`; dt.className = 'diffTag ' + L.diff;
+    dt.title = L.pts > 1 ? `Every partner product is worth ${L.pts}× on this flight` : 'Harder flights pay more points';
     $('passTime').textContent = fmtTime(L.time + perk.time());
     $('passKm').textContent = L.km.toLocaleString('en-CA') + ' km';
     $('passCharName').textContent = CHARACTERS.find((k) => k.id === save.char).name;
@@ -4211,6 +4222,7 @@
     const d = winData;
     $('winRoute').textContent = d.route;
     $('winPts').textContent = earned;
+    $('winMult').textContent = level.pts > 1 ? ` ${level.diff} route: every product counted ×${level.pts}.` : '';
     $('winMsg').classList.toggle('hidden', !earned);
     $('winZero').classList.toggle('hidden', !!earned);
     $('winTime').textContent = d.spare + 's';
@@ -4304,6 +4316,8 @@
     $('route').textContent = `${level.code} → ${level.to}`;
     $('introAp').textContent = level.airport + ' · ' + level.code;
     $('introTo').textContent = `Flight to ${level.toCity} · Gate ${level.gate}`;
+    const it = document.createElement('i'); it.className = 'diffTag ' + level.diff; it.textContent = `${level.diff} · ×${level.pts} pts`;
+    $('introAp').append(' ', it);
     $('introGo').firstChild.textContent = `Boarding closes in ${fmtTime(timeLeft)}. `;
     $('intro').classList.remove('gone');
     $('count').classList.add('hidden');

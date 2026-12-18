@@ -1,0 +1,17 @@
+C = {
+1001: (["pain"], "J’ai acheté du pain frais à la boulangerie.", "Le *k* devient *ğ* devant une voyelle : *ekmeği, ekmeğim*. *Ekmek parası* = le gagne-pain, mot à mot « l’argent du pain »."),
+1002: (["lait"], "Tu veux du lait dans ton café ?", "*Sütlü kahve* = café au lait ; *sütlaç* = riz au lait."),
+1003: (["pomme"], "Je mange une pomme tous les jours.", "*Elma suyu* = jus de pomme."),
+1004: (["fromage"], "Au petit-déjeuner, il y a du fromage façon feta et des olives.", "Le *beyaz peynir*, mot à mot « fromage blanc », est le fromage salé en saumure du petit-déjeuner turc, proche de la feta : rien à voir avec le fromage blanc français. Le *kaşar* est un fromage jaune doux."),
+1005: (["fruit"], "Prenons des fruits au marché.", "*Meyve suyu* = jus de fruit. *Meyveler* pour plusieurs sortes de fruits."),
+1006: (["stylo, crayon"], "Tu as un stylo ? Le mien n’écrit plus.", "*Tükenmez kalem* = stylo à bille ; *renkli kalemler* = crayons de couleur."),
+1007: (["chaise"], "Cette chaise est libre ?", "Un fauteuil est un *koltuk*."),
+1008: (["cuisine", "cuisine (la gastronomie)"], "Ma mère fait à manger dans la cuisine.", "Le *k* devient *ğ* devant une voyelle : *mutfağa, mutfağı*. *Türk mutfağı* = la cuisine turque. Faire la cuisine se dit *yemek yapmak*."),
+1009: (["gare, station"], "Où est la gare ?", "Une grande gare se dit aussi *gar*, du français ; un arrêt de bus est un *durak*."),
+1010: (["pont"], "Nous avons traversé le pont à pied.", "Les ponts sur le Bosphore relient les rives européenne et asiatique d’Istanbul."),
+1011: (["parapluie", "parasol"], "Il pleut, prends ton parapluie.", "*Şemsiye açmak* = ouvrir son parapluie. Aussi un parasol : le turc a un seul mot pour les deux."),
+1012: (["soupe"], "Prenons d’abord une soupe de lentilles.", "La soupe se « boit » : *çorba içmek*. *Mercimek çorbası* = soupe de lentilles."),
+1013: (["vélo, bicyclette"], "Le week-end, on fait du vélo.", "Du français « bicyclette ». *Bisiklete binmek* = faire du vélo, avec le datif, comme pour monter dans un bus : *otobüse binmek*."),
+1014: (["petit-déjeuner"], "Le dimanche, on prend notre petit-déjeuner tard.", "*Kahvaltı yapmak* = prendre le petit-déjeuner. De *kahve altı*, ce qu’on mange avant le café."),
+1015: (["pluie"], "Il va pleuvoir demain ?", "En turc, la pluie « pleut » : *yağmur yağmak*. *Yağmurlu* = pluvieux."),
+}
