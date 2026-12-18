@@ -49,9 +49,18 @@
   html, body {
     margin: 0; height: 100%; overflow: hidden; background: #111;
     font-family: var(--body); color: var(--ink);
-    touch-action: none; user-select: none; -webkit-user-select: none; overscroll-behavior: none;
+    user-select: none; -webkit-user-select: none; overscroll-behavior: none; -webkit-text-size-adjust: 100%;
   }
-  canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  canvas#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  input { -webkit-user-select: text; user-select: text; }
+  .card, #home { touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  /* Phones on their side: the game is made for portrait */
+  #rotate { display: none; }
+  @media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+    #rotate { display: flex; position: fixed; inset: 0; z-index: 50; background: #111; color: #fff; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 24px; font-family: var(--head); font-weight: 800; font-size: 18px; }
+    #rotate .ico { font-size: 44px; color: #ff4d5e; transform: rotate(90deg); }
+    #rotate small { font-family: var(--body); font-weight: 600; font-size: 14px; color: #c9c9cf; }
+  }
   button { font-family: var(--head); cursor: pointer; }
   .hidden { display: none !important; }
   .ico { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.16em; flex: none; }
@@ -660,6 +669,22 @@
     <div class="sect">For your next flight</div>
     <div id="shopBoost" class="list"></div>
     <div class="row-btns"><button id="shopClose" class="btn wide">Done</button></div>
+  </div>
+</div>
+
+<div id="rotate"><span data-icon="move"></span><div>Turn your phone upright</div><small>Gate Rush is made to be played in portrait.</small></div>
+
+<div id="welcome" class="overlay modal hidden">
+  <div class="card">
+    <div class="disc lg hero red" data-icon="plane"></div>
+    <div class="big">Welcome to Gate Rush!</div>
+    <p class="sub">Already played on another device? Sign in to pick up where you left off. New here? Create an account to keep your points, status and streak on any browser.</p>
+    <div id="welChoice" class="row-btns">
+      <button id="welUp" class="btn red wide" type="button">Create an account</button>
+      <button id="welIn" class="btn ghost wide" type="button">Sign in</button>
+    </div>
+    <div id="welBox"></div>
+    <button id="welGuest" class="linkBtn" type="button" style="margin:6px auto 0;color:var(--muted)">Play as a guest for now</button>
   </div>
 </div>
 
@@ -4886,6 +4911,11 @@
   function renderAcct() {
     $('nickForm').classList.toggle('hidden', Acct.on());
     acctInto($('acctBox'), 'acct', false);
+    // First visit: the welcome card carries the same form once a choice is made
+    if (!$('welcome').classList.contains('hidden')) {
+      if (Acct.on()) closeWelcome();
+      else if (welPicked) { $('welChoice').classList.add('hidden'); acctInto($('welBox'), 'wAcct', false); }
+    }
     const h = $('homeAcct');
     if (h) { h.classList.toggle('on', LB.ready() && isDesk()); if (LB.ready() && isDesk()) acctInto(h, 'hAcct', true); }
   }
@@ -4960,6 +4990,22 @@
     } catch (e) { toast('Can’t reach the server right now. Try again in a moment.', 'help'); }
     finally { const b = $(P + 'Go'); if (b) b.disabled = false; }
   }
+  // First time on this browser: offer to sign in or sign up before playing
+  const WEL_KEY = 'gateRush.welcomed';
+  let welPicked = false;
+  function maybeWelcome() {
+    let seen = false; try { seen = !!localStorage.getItem(WEL_KEY); } catch (e) { seen = true; }
+    if (seen || Acct.on() || !LB.ready() || state !== 'home') return;
+    welPicked = false; $('welChoice').classList.remove('hidden'); $('welBox').innerHTML = '';
+    open('welcome');
+  }
+  function closeWelcome() {
+    try { localStorage.setItem(WEL_KEY, '1'); } catch (e) { /* ignore */ }
+    close('welcome');
+  }
+  $('welUp').addEventListener('click', () => { welPicked = true; acctMode = 'create'; acctArmed = false; renderAcct(); });
+  $('welIn').addEventListener('click', () => { welPicked = true; acctMode = 'login'; acctArmed = false; renderAcct(); });
+  $('welGuest').addEventListener('click', closeWelcome);
   // On start: if another browser saved more recently, continue from there
   async function acctStartup() {
     if (sessionStorage.getItem('gateRush.adopted')) { sessionStorage.removeItem('gateRush.adopted'); toast(`Signed in as ${acct ? acct.nick : ''}: your progress is here`, 'check'); return; }
@@ -5362,6 +5408,7 @@
     showHome();
     requestAnimationFrame(frame);
     acctStartup();
+    maybeWelcome();
   });
 
   // Handy for testing from the browser console
