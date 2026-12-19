@@ -740,6 +740,7 @@
   function progressCheck(obj) {
     if (!isObj(obj)) return { fatal: [t("core.notProgress")], fixable: [] };
     if (obj.app === "daily-turkmen") return { fatal: [t("core.turkmenFile")], fixable: [] };
+    if (obj.app === "daily-uzbek") return { fatal: ["This is a Daily Uzbek progress file. Import it in the Uzbek course; the Turkish course only takes Daily Turkish files."], fixable: [] };
     var parts = ["course", "cards", "settings"], fatal = [];
     var newer = [obj.schema].concat(parts.map(function (n) { return isObj(obj[n]) ? obj[n].schema : null; }))
       .some(function (n) { return typeof n === "number" && n > 1; });
